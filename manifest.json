@@ -1,0 +1,25 @@
+{
+  "name": "e-Kartu Paket Lebaran",
+  "short_name": "e-Kartu Lebaran",
+  "description": "Kartu Peserta & Setoran Paket Lebaran Digital",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F0FDF9",
+  "theme_color": "#0F766E",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230F766E'/%3E%3Cpath fill='%23FDE68A' d='M96 42l14 28 31 5-22 22 5 31-28-15-28 15 5-31-22-22 31-5z'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='104' fill='%230F766E'/%3E%3Cpath fill='%23FDE68A' d='M256 112l37 75 83 12-60 58 14 83-74-39-74 39 14-83-60-58 83-12z'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

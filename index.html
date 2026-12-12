@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e-Paket Lebaran — Form, Checklist 1–48, Kartu JPEG &amp; Rekap Isi Paket</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    main input::placeholder,
+    main textarea::placeholder {
+      color: #64748B;
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-amber-50/60 text-slate-800 min-h-screen">
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-200 px-2.5 py-1 rounded-full">
+          <span>Draf — Kartu JPEG + Rekap Paket &amp; Kas</span>
+          <span>•</span>
+          <span>Koordinator 50–100 Anggota</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold mt-1">e-Paket Lebaran</h1>
+        <p class="text-xs text-emerald-100/90">
+          Form anggota, cicilan harian / mingguan / bulanan, checklist 1–48, kartu JPEG &amp; rekap belanja parcel
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span id="headerLeaderBadge" class="bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl font-semibold">
+          Ketua: Ibu Koordinator
+        </span>
+        <button
+          type="button"
+          id="btnResetSample"
+          class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl transition"
+        >
+          Muat Contoh Data
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- Ringkasan Cepat Kas & Anggota -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white border border-amber-200/80 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-semibold text-slate-500">Total Anggota</div>
+        <div id="statTotalMembers" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+        <div id="statMemberBreakdown" class="text-[11px] text-slate-400 mt-0.5">0 Lunas • 0 Berjalan</div>
+      </div>
+      <div class="bg-white border border-amber-200/80 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-semibold text-slate-500">Total Kas Terkumpul</div>
+        <div id="statTotalCollected" class="text-2xl font-extrabold text-emerald-700 mt-1">Rp 0</div>
+        <div id="statCollectedPct" class="text-[11px] text-slate-400 mt-0.5">0% dari target keseluruhan</div>
+      </div>
+      <div class="bg-white border border-amber-200/80 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-semibold text-slate-500">Target Kas Keseluruhan</div>
+        <div id="statTotalTarget" class="text-2xl font-extrabold text-slate-900 mt-1">Rp 0</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Akumulasi seluruh paket anggota</div>
+      </div>
+      <div class="bg-white border border-amber-200/80 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-semibold text-slate-500">Sisa Kekurangan Kas</div>
+        <div id="statTotalRemaining" class="text-2xl font-extrabold text-amber-700 mt-1">Rp 0</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Belum terbayar</div>
+      </div>
+    </section>
+
+    <!-- Layout Utama: Kiri Daftar Anggota (50-100), Kanan Form, Checklist 1-48 & Kartu JPEG -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Kolom Kiri: Daftar & Pencarian Anggota -->
+      <div class="lg:col-span-4 bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Daftar Anggota</h2>
+            <p class="text-xs text-slate-500">Klik nama untuk membuka checklist &amp; kartu JPEG.</p>
+          </div>
+          <button
+            type="button"
+            id="btnNewMember"
+            title="Kosongkan form dan lompat ke bagian Tambah Anggota Baru"
+            class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition"
+          >
+            + Reset Form
+          </button>
+        </div>
+
+        <!-- Pencarian & Filter Pola Cicilan -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input
+            type="text"
+            id="searchMemberInput"
+            placeholder="Cari nama atau No. WA..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
+          />
+          <select
+            id="filterFrequencySelect"
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-700"
+          >
+            <option value="all">Semua Cicilan</option>
+            <option value="harian">Harian</option>
+            <option value="mingguan">Mingguan</option>
+            <option value="bulanan">Bulanan</option>
+          </select>
+        </div>
+
+        <div id="memberListContainer" class="space-y-2 max-h-[680px] overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Kolom Kanan: Form Anggota, Checklist Setoran 1-48 & Kartu Output Ber-Background JPEG -->
+      <div class="lg:col-span-8 space-y-6">
+        <!-- Master Katalog Paket Barang (Diinput Ketua) -->
+        <div id="catalogCard" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Master Paket Barang (Input Ketua)</h2>
+              <p class="text-xs text-slate-500">
+                Buat pilihan paket barang di sini agar saat input/edit anggota, anggota cukup memilih paket sesuai kemampuannya.
+              </p>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900" id="catalogCountBadge">
+              0 Paket
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+            <div class="md:col-span-5 space-y-3 bg-amber-50/60 border border-amber-200/80 rounded-2xl p-3.5">
+              <div>
+                <label for="catalogPkgNameInput" class="block text-xs font-bold text-slate-700 mb-1">
+                  Nama Paket Barang *
+                </label>
+                <input
+                  type="text"
+                  id="catalogPkgNameInput"
+                  placeholder="Contoh: Paket Hemat A / Parcel Sultan"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
+                />
+              </div>
+              <div>
+                <label for="catalogPkgAmountInput" class="block text-xs font-bold text-slate-700 mb-1">
+                  Rekomendasi Nominal Setoran (Rp)
+                </label>
+                <input
+                  type="number"
+                  id="catalogPkgAmountInput"
+                  min="500"
+                  step="500"
+                  placeholder="Contoh: 10000"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold"
+                />
+              </div>
+              <div>
+                <label for="catalogPkgItemsInput" class="block text-xs font-bold text-slate-700 mb-1">
+                  Isi Barang Paket (1 baris = 1 item)
+                </label>
+                <textarea
+                  id="catalogPkgItemsInput"
+                  rows="3"
+                  placeholder="Beras 5 kg&#10;Minyak goreng 2 liter&#10;Sirup 2 botol"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs"
+                ></textarea>
+              </div>
+              <button
+                type="button"
+                id="btnAddCatalogPackage"
+                class="w-full px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+              >
+                + Simpan ke Pilihan Paket Ketua
+              </button>
+            </div>
+
+            <div class="md:col-span-7">
+              <div id="catalogPackagesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Biodata & Paket Anggota -->
+        <form id="memberForm" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 id="formTitle" class="text-base font-extrabold text-slate-900">Tambah Anggota Baru</h2>
+              <p class="text-xs text-slate-500">Isi data anggota baru di bawah ini, atau klik salah satu nama di <strong>Daftar Anggota</strong> untuk mengedit.</p>
+            </div>
+            <span id="activeMemberBadge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+              Mode Edit
+            </span>
+          </div>
+
+          <input type="hidden" id="memberIdInput" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="memberNameInput" class="block text-xs font-bold text-slate-700 mb-1">
+                Nama Anggota *
+              </label>
+              <input
+                type="text"
+                id="memberNameInput"
+                required
+                placeholder="Contoh: Ibu Siti Aminah"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-semibold"
+              />
+            </div>
+
+            <div>
+              <label for="memberPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">
+                No. WhatsApp
+              </label>
+              <input
+                type="text"
+                id="memberPhoneInput"
+                placeholder="Contoh: 081234567890"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-semibold"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="packageChoiceSelect" class="block text-xs font-bold text-slate-700 mb-1">
+                Pilihan Paket Barang (Input Ketua) *
+              </label>
+              <select
+                id="packageChoiceSelect"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-bold text-slate-800"
+              ></select>
+              <input
+                type="text"
+                id="packageLabelInput"
+                required
+                placeholder="Nama paket bebas diisi ketua (misal: Paket Lebaran A / Berkah 1)"
+                class="mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
+              />
+              <p class="text-[11px] text-slate-500 mt-1">Nama paket &amp; nama ketua bebas diisi sesuai kesepakatan tiap ketua kelompok.</p>
+            </div>
+
+            <div>
+              <label for="leaderNameInput" class="block text-xs font-bold text-slate-700 mb-1">
+                Nama Ketua / Kelompok (Tampil di Bawah Kartu)
+              </label>
+              <input
+                type="text"
+                id="leaderNameInput"
+                placeholder="Contoh: Ibu Leni — Paguyuban Melati"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-semibold"
+              />
+              <p class="text-[11px] text-slate-500 mt-1">Setiap kelompok bisa mengisi nama ketuanya sendiri di kartu peserta.</p>
+            </div>
+          </div>
+
+          <!-- Pola Cicilan & Pilihan Nominal Setoran Sesuai Kemampuan Anggota -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4">
+            <div>
+              <label for="frequencyInput" class="block text-xs font-bold text-slate-700 mb-1">
+                Pola Cicilan *
+              </label>
+              <select
+                id="frequencyInput"
+                class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-bold text-slate-800"
+              >
+                <option value="harian">Harian</option>
+                <option value="mingguan" selected>Mingguan</option>
+                <option value="bulanan">Bulanan</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="installmentPresetSelect" class="block text-xs font-bold text-slate-700 mb-1">
+                Pilihan Nominal Setoran (Kemampuan) *
+              </label>
+              <select
+                id="installmentPresetSelect"
+                class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-bold text-slate-800"
+              >
+                <option value="2000">Rp 2.000 / setoran</option>
+                <option value="5000">Rp 5.000 / setoran</option>
+                <option value="10000" selected>Rp 10.000 / setoran</option>
+                <option value="15000">Rp 15.000 / setoran</option>
+                <option value="20000">Rp 20.000 / setoran</option>
+                <option value="25000">Rp 25.000 / setoran</option>
+                <option value="50000">Rp 50.000 / setoran</option>
+                <option value="100000">Rp 100.000 / setoran</option>
+                <option value="custom">Nominal Bebas (Custom)...</option>
+              </select>
+              <input
+                type="number"
+                id="installmentAmountInput"
+                min="500"
+                step="500"
+                required
+                value="10000"
+                placeholder="Nominal Rp"
+                class="mt-2 w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-900"
+              />
+            </div>
+
+            <div>
+              <label for="installmentCountInput" class="block text-xs font-bold text-slate-700 mb-1">
+                Jumlah Cicilan Aktif (1–48) *
+              </label>
+              <input
+                type="number"
+                id="installmentCountInput"
+                min="1"
+                max="48"
+                required
+                value="48"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-bold text-slate-900"
+              />
+              <p class="text-[11px] text-slate-500 mt-1">Standar kartu setoran: 1 s.d. 48.</p>
+            </div>
+          </div>
+
+          <!-- Rincian Isi Paket & Daftar Barang yang Disiapkan Ketua -->
+          <div class="space-y-3">
+            <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-extrabold text-emerald-950">Daftar Barang Siap Pilih (Input Ketua)</div>
+                  <p class="text-[11px] text-slate-600">
+                    Ketua menyiapkan daftar barang di sini; klik barang untuk memasukkan ke paket anggota, atau tambah item baru.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  id="btnApplyCheckedGoods"
+                  class="px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition"
+                >
+                  Masukkan Barang Terpilih
+                </button>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  id="newMasterGoodInput"
+                  placeholder="Tambah barang baru buatan ketua, misal: Kopi bubuk 250 gr"
+                  class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold text-slate-900"
+                />
+                <button
+                  type="button"
+                  id="btnAddMasterGood"
+                  class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition whitespace-nowrap"
+                >
+                  + Tambah ke Daftar Barang
+                </button>
+              </div>
+
+              <div id="masterGoodsPickerList" class="flex flex-wrap gap-1.5 pt-1"></div>
+            </div>
+
+            <div>
+              <label for="packageItemsInput" class="block text-xs font-bold text-slate-700 mb-1">
+                Rincian Isi Paket Anggota (1 baris = 1 item; bisa tulis angka jumlah di awal/akhir, misal: "Beras 5 kg" atau "Sirup 2 botol")
+              </label>
+              <textarea
+                id="packageItemsInput"
+                rows="3"
+                placeholder="Contoh:&#10;Beras 5 kg&#10;Minyak goreng 2 liter&#10;Sirup 2 botol"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button
+              type="button"
+              id="btnDeleteMember"
+              class="hidden px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 transition"
+            >
+              Hapus Anggota
+            </button>
+            <div class="flex items-center gap-2 ml-auto">
+              <button
+                type="button"
+                id="btnClearForm"
+                class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+              >
+                Bersihkan
+              </button>
+              <button
+                type="submit"
+                class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+              >
+                Simpan Anggota
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Checklist Setoran 1-48 -->
+        <div id="checklistCard" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">
+                Checklist Setoran <span id="checklistPeriodLabel">Minggu ke 1–48</span>
+              </h2>
+              <p id="checklistSubtitle" class="text-xs text-slate-500">
+                Pilih atau simpan anggota terlebih dahulu untuk mencentang setoran.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1">
+                <label for="quickPaySlotsInput" class="font-extrabold text-amber-950 whitespace-nowrap">
+                  Bayar Cicilan Ke:
+                </label>
+                <input
+                  type="text"
+                  id="quickPaySlotsInput"
+                  placeholder="misal: 1,2 atau 1-5"
+                  class="w-28 px-2 py-1 rounded-lg bg-white border border-amber-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-900"
+                />
+                <button
+                  type="button"
+                  id="btnApplyQuickPay"
+                  class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold transition whitespace-nowrap"
+                >
+                  Centang Otomatis
+                </button>
+              </div>
+              <button
+                type="button"
+                id="btnMarkNextSlot"
+                class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold transition"
+              >
+                + Berikutnya
+              </button>
+            </div>
+          </div>
+
+          <!-- Progres Anggota Terpilih -->
+          <div id="memberProgressBox" class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-xs">
+            <div>
+              <div class="text-slate-500 font-semibold">Setoran Masuk</div>
+              <div id="progPaidCount" class="text-base font-extrabold text-emerald-700 mt-0.5">0 / 0</div>
+            </div>
+            <div>
+              <div class="text-slate-500 font-semibold">Uang Terkumpul</div>
+              <div id="progCollected" class="text-base font-extrabold text-slate-900 mt-0.5">Rp 0</div>
+            </div>
+            <div>
+              <div class="text-slate-500 font-semibold">Sisa Kekurangan</div>
+              <div id="progRemaining" class="text-base font-extrabold text-amber-700 mt-0.5">Rp 0</div>
+            </div>
+            <div>
+              <div class="text-slate-500 font-semibold">Status Paket</div>
+              <div id="progStatus" class="text-base font-extrabold text-slate-700 mt-0.5">-</div>
+            </div>
+          </div>
+
+          <!-- Grid Kotak 1-48 -->
+          <div id="slotsGrid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2"></div>
+        </div>
+
+        <!-- Kartu Output Ber-Background & Unduh JPEG -->
+        <div id="cardOutputSection" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Kartu Output Ber-Background &amp; Unduh JPEG</h2>
+              <p class="text-xs text-slate-500">
+                Pilih tema warna kartu seperti desain Lebaran, lalu unduh sebagai file JPEG untuk dikirim ke anggota via WA.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                id="btnDownloadJpeg"
+                class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition"
+              >
+                Unduh Kartu JPEG
+              </button>
+              <a
+                id="btnShareWaLink"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition"
+              >
+                Buka Chat WA Anggota
+              </a>
+            </div>
+          </div>
+
+          <!-- Pilihan Tema Warna -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700">Pilihan Tema Background Kartu:</span>
+              <span id="activeThemeName" class="font-extrabold text-emerald-800">Krem Lentera</span>
+            </div>
+            <div id="themeSelectorGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
+          </div>
+
+          <!-- Pratinjau Kartu Interaktif + Canvas Export JPEG -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+            <div class="xl:col-span-7">
+              <div class="text-[11px] font-bold text-slate-500 mb-2">Pratinjau Kartu Anggota</div>
+              <div id="cardPreviewWrapper" class="rounded-2xl overflow-hidden border border-slate-200 shadow-md"></div>
+            </div>
+            <div class="xl:col-span-5 space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
+                <span>Hasil Render JPEG (HD 1200×760)</span>
+                <span class="text-emerald-700">Siap Simpan .JPG</span>
+              </div>
+              <canvas
+                id="cardExportCanvas"
+                width="1200"
+                height="760"
+                class="w-full h-auto rounded-2xl border border-slate-200 shadow-sm bg-slate-100"
+              ></canvas>
+              <p id="jpegStatusHint" class="text-[11px] text-slate-500">
+                Klik <strong>Unduh Kartu JPEG</strong> untuk menyimpan gambar kartu anggota.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian Rekap Isi Paket (Belanja Parcel) & Total Setoran (Kas) -->
+    <section id="recapSection" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full">
+            Rekap Belanja &amp; Kas Kelompok
+          </span>
+          <h2 class="text-lg font-extrabold text-slate-900 mt-1.5">
+            Rekap Isi Paket &amp; Total Setoran Seluruh Anggota
+          </h2>
+          <p class="text-xs text-slate-500">
+            Akumulasi kebutuhan barang belanja parcel dari seluruh anggota serta rincian kas per pola cicilan.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="btnCopyShoppingRecap"
+            class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+          >
+            Salin Daftar Belanja WA
+          </button>
+          <a
+            id="btnWaShoppingRecap"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition"
+          >
+            Kirim Rekap ke WA
+          </a>
+        </div>
+      </div>
+
+      <!-- Ringkasan Kas per Pola Cicilan (Harian / Mingguan / Bulanan) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="frequencyRecapCards"></div>
+
+      <!-- Dua Panel Rekap: Kiri Akumulasi Barang Belanja Parcel, Kanan Rekap Jenis Paket & Status Setoran -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Akumulasi Barang Isi Paket (Belanja Parcel) -->
+        <div class="lg:col-span-7 bg-amber-50/50 border border-amber-200/80 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Akumulasi Barang Isi Paket (Daftar Belanja)</h3>
+              <p class="text-[11px] text-slate-500">
+                Dihitung otomatis dari rincian <em>ISI PAKET</em> semua anggota (satuan yang sama digabung otomatis).
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <button
+                type="button"
+                data-scope="all"
+                class="recap-scope-btn px-2.5 py-1 rounded-lg bg-emerald-800 text-white font-bold"
+              >
+                Semua Anggota
+              </button>
+              <button
+                type="button"
+                data-scope="paid_full"
+                class="recap-scope-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold"
+              >
+                Sudah Lunas
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-amber-200 text-slate-600">
+                  <th class="py-2 pr-2 font-extrabold">Item Barang</th>
+                  <th class="py-2 px-2 font-extrabold text-right">Total Kuantitas</th>
+                  <th class="py-2 pl-2 font-extrabold text-right">Jumlah Anggota</th>
+                </tr>
+              </thead>
+              <tbody id="shoppingItemsTableBody" class="divide-y divide-amber-200/60"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Rekap Per Jenis Paket & Ringkasan Kas -->
+        <div class="lg:col-span-5 bg-slate-50 border border-slate-200/90 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Rekap Per Jenis Paket</h3>
+            <p class="text-[11px] text-slate-500">Jumlah peserta, kas terkumpul, dan target tiap varian paket.</p>
+          </div>
+          <div id="packageBreakdownList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'epakets_lebaran_draft_v1';
+      const MAX_SLOTS = 48;
+      let shoppingScope = 'all';
+
+      const FREQ_CONFIG = {
+        harian: { label: 'Harian', unitPrefix: 'Hari ke', shortUnit: 'H' },
+        mingguan: { label: 'Mingguan', unitPrefix: 'Minggu ke', shortUnit: 'Mgg' },
+        bulanan: { label: 'Bulanan', unitPrefix: 'Bulan ke', shortUnit: 'Bln' }
+      };
+
+      const CARD_THEMES = {
+        krem_lentera: {
+          name: 'Krem Lentera',
+          bgGradient: ['#F9E2C2', '#F3D2A6'],
+          leftPanelBg: '#FDF2E2',
+          accentPrimary: '#A67548',
+          accentSecondary: '#2F5D50',
+          ornamentFill: '#C7935B',
+          ornamentHighlight: '#F7C862',
+          boxBg: '#FFF8EC',
+          boxBorder: '#E5C79C',
+          textDark: '#2A2118',
+          textMuted: '#6B5844',
+          badgeBg: '#E6F4EA',
+          badgeText: '#1E6B3B'
+        },
+        pink_kubah: {
+          name: 'Pink Kubah',
+          bgGradient: ['#FBC8D8', '#F6B2C8'],
+          leftPanelBg: '#FDE4EC',
+          accentPrimary: '#B83268',
+          accentSecondary: '#1B5E7A',
+          ornamentFill: '#E36B9B',
+          ornamentHighlight: '#FCD05B',
+          boxBg: '#FFF7FA',
+          boxBorder: '#F2B8CC',
+          textDark: '#2E1822',
+          textMuted: '#73475A',
+          badgeBg: '#E3F6EC',
+          badgeText: '#196844'
+        },
+        toska_parade: {
+          name: 'Toska Lebaran',
+          bgGradient: ['#1495A6', '#0B7384'],
+          leftPanelBg: '#1AA6B8',
+          accentPrimary: '#FDE68A',
+          accentSecondary: '#F48FB1',
+          ornamentFill: '#0A5E6C',
+          ornamentHighlight: '#FCD34D',
+          boxBg: '#FFFDF7',
+          boxBorder: '#9CE0E8',
+          textDark: '#0F2930',
+          textMuted: '#3B5F68',
+          badgeBg: '#DCFCE7',
+          badgeText: '#166534'
+        },
+        zamrud_emas: {
+          name: 'Zamrud Emas',
+          bgGradient: ['#0F5132', '#198754'],
+          leftPanelBg: '#EBF7F0',
+          accentPrimary: '#0F5132',
+          accentSecondary: '#D97706',
+          ornamentFill: '#FBBF24',
+          ornamentHighlight: '#FDE68A',
+          boxBg: '#FFFFFF',
+          boxBorder: '#A7F3D0',
+          textDark: '#102A1E',
+          textMuted: '#426655',
+          badgeBg: '#FEF3C7',
+          badgeText: '#92400E'
+        },
+        ungu_senja: {
+          name: 'Ungu Senja',
+          bgGradient: ['#4C1D95', '#6D28D9'],
+          leftPanelBg: '#F3E8FF',
+          accentPrimary: '#5B21B6',
+          accentSecondary: '#F59E0B',
+          ornamentFill: '#A78BFA',
+          ornamentHighlight: '#FDE047',
+          boxBg: '#FAF5FF',
+          boxBorder: '#DDD6FE',
+          textDark: '#231144',
+          textMuted: '#5B467D',
+          badgeBg: '#EDE9FE',
+          badgeText: '#4C1D95'
+        },
+        biru_langit: {
+          name: 'Biru Safir',
+          bgGradient: ['#1E3A8A', '#1D4ED8'],
+          leftPanelBg: '#EFF6FF',
+          accentPrimary: '#1E40AF',
+          accentSecondary: '#FBBF24',
+          ornamentFill: '#60A5FA',
+          ornamentHighlight: '#FDE047',
+          boxBg: '#FFFFFF',
+          boxBorder: '#BFDBFE',
+          textDark: '#12224A',
+          textMuted: '#475E8C',
+          badgeBg: '#DBEAFE',
+          badgeText: '#1E40AF'
+        },
+        terakota_hangat: {
+          name: 'Terakota Hangat',
+          bgGradient: ['#9A3412', '#C2410C'],
+          leftPanelBg: '#FFF7ED',
+          accentPrimary: '#9A3412',
+          accentSecondary: '#FBBF24',
+          ornamentFill: '#FB923C',
+          ornamentHighlight: '#FDE68A',
+          boxBg: '#FFFFFF',
+          boxBorder: '#FED7AA',
+          textDark: '#381508',
+          textMuted: '#783E28',
+          badgeBg: '#FFEDD5',
+          badgeText: '#9A3412'
+        },
+        olive_zaitun: {
+          name: 'Hijau Zaitun',
+          bgGradient: ['#3F6212', '#4D7C0F'],
+          leftPanelBg: '#F7FEE7',
+          accentPrimary: '#365314',
+          accentSecondary: '#EAB308',
+          ornamentFill: '#A3E635',
+          ornamentHighlight: '#FEF08A',
+          boxBg: '#FFFFFF',
+          boxBorder: '#D9F99D',
+          textDark: '#1D2B0B',
+          textMuted: '#4D6130',
+          badgeBg: '#ECFCCB',
+          badgeText: '#3F6212'
+        }
+      };
+
+      const DEFAULT_MASTER_GOODS = [
+        'Beras 5 kg',
+        'Minyak goreng 2 liter',
+        'Gula pasir 1 kg',
+        'Sirup 2 botol',
+        'Biskuit kaleng 1 kaleng',
+        'Wafer kaleng 1 kaleng',
+        'Teh & kopi sachet',
+        'Sarung 1 pcs'
+      ];
+
+      const DEFAULT_CATALOG_PACKAGES = [
+        {
+          id: 'pkg-1',
+          name: 'Paket A (Isi Bebas Ketua)',
+          defaultAmount: 5000,
+          items: ['Beras 5 kg', 'Minyak goreng 1 liter', 'Gula pasir 1 kg']
+        },
+        {
+          id: 'pkg-2',
+          name: 'Paket B (Isi Bebas Ketua)',
+          defaultAmount: 10000,
+          items: ['Beras 5 kg', 'Minyak goreng 2 liter', 'Sirup 2 botol', 'Biskuit kaleng 1 kaleng']
+        }
+      ];
+
+      const SAMPLE_DATA = {
+        leaderName: 'ROYAL PARCEL — Ibu Leni',
+        themeKey: 'krem_lentera',
+        packages: JSON.parse(JSON.stringify(DEFAULT_CATALOG_PACKAGES)),
+        members: [
+          {
+            id: 'm-1',
+            name: 'Ibu Nurhayati',
+            phone: '081288112233',
+            packageLabel: 'Paket Sembako & Kue Lebaran',
+            leaderName: 'ROYAL PARCEL — Ibu Leni',
+            frequency: 'mingguan',
+            amount: 10000,
+            totalSlots: 48,
+            packageItems: ['Beras 5 kg', 'Minyak goreng 2 liter', 'Sirup 2 botol', 'Biskuit kaleng 1 kaleng'],
+            paidSlots: { 1: '2026-01-10', 2: '2026-01-17', 3: '2026-01-24', 4: '2026-01-31' }
+          },
+          {
+            id: 'm-2',
+            name: 'Ibu Rahmawati',
+            phone: '085677441100',
+            packageLabel: 'Paket Harian Keluarga',
+            leaderName: 'ROYAL PARCEL — Ibu Leni',
+            frequency: 'harian',
+            amount: 5000,
+            totalSlots: 48,
+            packageItems: ['Beras 5 kg', 'Gula pasir 2 kg', 'Sirup 1 botol', 'Wafer kaleng 1 kaleng'],
+            paidSlots: { 1: '2026-02-01', 2: '2026-02-02', 3: '2026-02-03', 4: '2026-02-04', 5: '2026-02-05' }
+          },
+          {
+            id: 'm-3',
+            name: 'Ibu Wulandari',
+            phone: '087899001122',
+            packageLabel: 'Paket Spesial Parcel',
+            leaderName: 'ROYAL PARCEL — Ibu Leni',
+            frequency: 'bulanan',
+            amount: 100000,
+            totalSlots: 12,
+            packageItems: ['Beras 10 kg', 'Minyak goreng 4 liter', 'Sirup 3 botol', 'Sarung 1 pcs'],
+            paidSlots: { 1: '2026-01-15', 2: '2026-02-15' }
+          }
+        ]
+      };
+
+      let state = loadState();
+      let selectedMemberId = state.members[0]?.id || null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.members)) {
+              return {
+                leaderName: parsed.leaderName || 'Ibu Koordinator',
+                themeKey: CARD_THEMES[parsed.themeKey] ? parsed.themeKey : 'krem_lentera',
+                masterGoods: Array.isArray(parsed.masterGoods) && parsed.masterGoods.length
+                  ? parsed.masterGoods
+                  : [...DEFAULT_MASTER_GOODS],
+                packages: Array.isArray(parsed.packages) && parsed.packages.length
+                  ? parsed.packages
+                  : JSON.parse(JSON.stringify(DEFAULT_CATALOG_PACKAGES)),
+                members: parsed.members
+              };
+            }
+          }
+        } catch (_) {}
+        return {
+          leaderName: SAMPLE_DATA.leaderName,
+          themeKey: SAMPLE_DATA.themeKey,
+          masterGoods: [...DEFAULT_MASTER_GOODS],
+          packages: JSON.parse(JSON.stringify(DEFAULT_CATALOG_PACKAGES)),
+          members: JSON.parse(JSON.stringify(SAMPLE_DATA.members))
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function formatRupiah(num) {
+        return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+      }
+
+      function formatQty(num) {
+        const n = Number(num || 0);
+        return Number.isInteger(n) ? String(n) : n.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+      }
+
+      function todayIso() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function getPaidCount(member) {
+        const paid = member.paidSlots || {};
+        return Object.keys(paid).filter((k) => {
+          const idx = Number(k);
+          return idx >= 1 && idx <= member.totalSlots && Boolean(paid[k]);
+        }).length;
+      }
+
+      function isMemberPaidFull(member) {
+        const total = Math.max(1, Number(member.totalSlots || MAX_SLOTS));
+        return getPaidCount(member) >= total;
+      }
+
+      function getActiveTheme() {
+        return CARD_THEMES[state.themeKey] || CARD_THEMES.krem_lentera;
+      }
+
+      // Mengurai baris isi paket seperti "Beras 5 kg", "Sirup 2 botol", atau "Biskuit kaleng"
+      function parsePackageItemLine(line) {
+        const clean = String(line || '').trim().replace(/^[•\-*]\s*/, '');
+        if (!clean) return null;
+
+        // Pola 1: "<Nama Barang> <angka> <satuan opsional>" misal "Beras 5 kg" atau "Sirup 2 botol"
+        const trailingMatch = clean.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)(?:\s+([a-zA-Z0-9.%]+))?$/);
+        if (trailingMatch) {
+          const itemName = trailingMatch[1].trim();
+          const qty = Number(trailingMatch[2].replace(',', '.'));
+          const unit = (trailingMatch[3] || 'pcs').toLowerCase();
+          if (itemName && !Number.isNaN(qty)) {
+            return {
+              key: `${itemName.toLowerCase()}__${unit}`,
+              displayName: itemName,
+              unit,
+              qty,
+              hasNumericQty: true
+            };
+          }
+        }
+
+        // Pola 2: "<angka> <satuan opsional> <Nama Barang>" misal "2 kg beras"
+        const leadingMatch = clean.match(/^(\d+(?:[.,]\d+)?)(?:\s+([a-zA-Z0-9.%]+))?\s+(.+)$/);
+        if (leadingMatch) {
+          const qty = Number(leadingMatch[1].replace(',', '.'));
+          const unit = (leadingMatch[2] || 'pcs').toLowerCase();
+          const itemName = leadingMatch[3].trim();
+          if (itemName && !Number.isNaN(qty)) {
+            return {
+              key: `${itemName.toLowerCase()}__${unit}`,
+              displayName: itemName,
+              unit,
+              qty,
+              hasNumericQty: true
+            };
+          }
+        }
+
+        // Pola 3: Tanpa angka eksplisit -> dihitung 1 paket/item
+        return {
+          key: `${clean.toLowerCase()}__item`,
+          displayName: clean,
+          unit: 'item',
+          qty: 1,
+          hasNumericQty: false
+        };
+      }
+
+      function computeShoppingItems(members) {
+        const map = new Map();
+        members.forEach((m) => {
+          const items = Array.isArray(m.packageItems) ? m.packageItems : [];
+          const seenInMember = new Set();
+          items.forEach((line) => {
+            const parsed = parsePackageItemLine(line);
+            if (!parsed) return;
+            const current = map.get(parsed.key) || {
+              key: parsed.key,
+              displayName: parsed.displayName,
+              unit: parsed.unit,
+              totalQty: 0,
+              memberCount: 0,
+              hasNumericQty: parsed.hasNumericQty
+            };
+            current.totalQty += parsed.qty;
+            if (!seenInMember.has(parsed.key)) {
+              current.memberCount += 1;
+              seenInMember.add(parsed.key);
+            }
+            map.set(parsed.key, current);
+          });
+        });
+
+        return Array.from(map.values()).sort((a, b) => b.memberCount - a.memberCount || a.displayName.localeCompare(b.displayName, 'id'));
+      }
+
+      function renderThemeSelector() {
+        const grid = document.getElementById('themeSelectorGrid');
+        const activeTheme = getActiveTheme();
+        document.getElementById('activeThemeName').textContent = activeTheme.name;
+
+        grid.innerHTML = Object.entries(CARD_THEMES)
+          .map(([key, theme]) => {
+            const active = key === state.themeKey;
+            const c1 = theme.bgGradient[0];
+            const c2 = theme.bgGradient[1];
+            return `
+              <button
+                type="button"
+                data-theme-key="${key}"
+                class="theme-btn p-2 rounded-xl border text-left transition flex flex-col gap-1.5 ${
+                  active
+                    ? 'border-emerald-700 ring-2 ring-emerald-500/40 bg-emerald-50/50'
+                    : 'border-slate-200 hover:border-slate-300 bg-white'
+                }"
+              >
+                <span
+                  class="block h-5 w-full rounded-lg border border-black/10"
+                  style="background: linear-gradient(135deg, ${c1}, ${c2});"
+                ></span>
+                <span class="block text-[10px] font-extrabold text-slate-800 truncate">${escapeHtml(theme.name)}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        grid.querySelectorAll('.theme-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-theme-key');
+            if (CARD_THEMES[key]) {
+              state.themeKey = key;
+              saveState();
+              renderAll();
+            }
+          });
+        });
+      }
+
+      function renderSummary() {
+        let collected = 0;
+        let target = 0;
+        let paidFullCount = 0;
+
+        state.members.forEach((m) => {
+          const paidCount = getPaidCount(m);
+          const amt = Number(m.amount || 0);
+          const slots = Number(m.totalSlots || 0);
+          collected += paidCount * amt;
+          target += slots * amt;
+          if (slots > 0 && paidCount >= slots) paidFullCount += 1;
+        });
+
+        const remaining = Math.max(0, target - collected);
+        const pct = target > 0 ? Math.round((collected / target) * 100) : 0;
+        const ongoingCount = Math.max(0, state.members.length - paidFullCount);
+
+        document.getElementById('statTotalMembers').textContent = String(state.members.length);
+        document.getElementById('statMemberBreakdown').textContent = `${paidFullCount} Lunas • ${ongoingCount} Berjalan`;
+        document.getElementById('statTotalCollected').textContent = formatRupiah(collected);
+        document.getElementById('statCollectedPct').textContent = `${pct}% dari target keseluruhan`;
+        document.getElementById('statTotalTarget').textContent = formatRupiah(target);
+        document.getElementById('statTotalRemaining').textContent = formatRupiah(remaining);
+        document.getElementById('headerLeaderBadge').textContent = `Ketua: ${state.leaderName || 'Ibu Koordinator'}`;
+      }
+
+      function renderRecapSection() {
+        // 1. Kartu Kas per Pola Cicilan (Harian / Mingguan / Bulanan)
+        const freqCardsEl = document.getElementById('frequencyRecapCards');
+        const freqKeys = ['harian', 'mingguan', 'bulanan'];
+
+        freqCardsEl.innerHTML = freqKeys
+          .map((fkey) => {
+            const cfg = FREQ_CONFIG[fkey];
+            const list = state.members.filter((m) => m.frequency === fkey);
+            let fCollected = 0;
+            let fTarget = 0;
+            list.forEach((m) => {
+              const p = getPaidCount(m);
+              const amt = Number(m.amount || 0);
+              const sl = Number(m.totalSlots || 0);
+              fCollected += p * amt;
+              fTarget += sl * amt;
+            });
+
+            return `
+              <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">${cfg.label}</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">${list.length} Anggota</span>
+                </div>
+                <div class="text-lg font-extrabold text-emerald-700">${formatRupiah(fCollected)}</div>
+                <div class="text-[11px] text-slate-500">Target kas: <strong class="text-slate-700">${formatRupiah(fTarget)}</strong></div>
+              </div>
+            `;
+          })
+          .join('');
+
+        // 2. Akumulasi Barang Isi Paket (Daftar Belanja)
+        const scopedMembers =
+          shoppingScope === 'paid_full'
+            ? state.members.filter((m) => isMemberPaidFull(m))
+            : state.members;
+
+        const shoppingItems = computeShoppingItems(scopedMembers);
+        const tbody = document.getElementById('shoppingItemsTableBody');
+
+        if (shoppingItems.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="3" class="py-6 text-center text-slate-400">
+                Belum ada rincian isi paket pada kelompok anggota ini.
+              </td>
+            </tr>
+          `;
+        } else {
+          tbody.innerHTML = shoppingItems
+            .map((it) => {
+              const qtyLabel = it.unit === 'item'
+                ? `${formatQty(it.totalQty)} paket/item`
+                : `${formatQty(it.totalQty)} ${escapeHtml(it.unit)}`;
+              return `
+                <tr>
+                  <td class="py-2.5 pr-2 font-bold text-slate-800">${escapeHtml(it.displayName)}</td>
+                  <td class="py-2.5 px-2 text-right font-extrabold text-emerald-800">${qtyLabel}</td>
+                  <td class="py-2.5 pl-2 text-right text-slate-600 font-semibold">${it.memberCount} orang</td>
+                </tr>
+              `;
+            })
+            .join('');
+        }
+
+        // 3. Rekap Per Jenis Paket
+        const pkgMap = new Map();
+        state.members.forEach((m) => {
+          const pkgName = (m.packageLabel || 'Paket Tanpa Nama').trim();
+          const p = getPaidCount(m);
+          const amt = Number(m.amount || 0);
+          const sl = Number(m.totalSlots || 0);
+          const cur = pkgMap.get(pkgName) || {
+            pkgName,
+            members: 0,
+            collected: 0,
+            target: 0
+          };
+          cur.members += 1;
+          cur.collected += p * amt;
+          cur.target += sl * amt;
+          pkgMap.set(pkgName, cur);
+        });
+
+        const pkgBreakdownEl = document.getElementById('packageBreakdownList');
+        const pkgRows = Array.from(pkgMap.values()).sort((a, b) => b.members - a.members);
+
+        if (pkgRows.length === 0) {
+          pkgBreakdownEl.innerHTML = '<div class="text-xs text-slate-400 py-4 text-center">Belum ada data paket.</div>';
+        } else {
+          pkgBreakdownEl.innerHTML = pkgRows
+            .map(
+              (r) => `
+                <div class="p-3 rounded-xl bg-white border border-slate-200/80 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-slate-900">${escapeHtml(r.pkgName)}</span>
+                    <span class="text-[11px] font-bold text-emerald-800">${r.members} peserta</span>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px] text-slate-600">
+                    <span>Kas masuk: <strong class="text-emerald-700">${formatRupiah(r.collected)}</strong></span>
+                    <span>Target: <strong>${formatRupiah(r.target)}</strong></span>
+                  </div>
+                </div>
+              `
+            )
+            .join('');
+        }
+
+        // Update link WA Rekap Belanja & Kas
+        const recapText = buildShoppingRecapMessage(shoppingItems, scopedMembers);
+        document.getElementById('btnWaShoppingRecap').href = `https://wa.me/?text=${encodeURIComponent(recapText)}`;
+      }
+
+      function buildShoppingRecapMessage(shoppingItems, scopedMembers) {
+        let totalCollected = 0;
+        let totalTarget = 0;
+        state.members.forEach((m) => {
+          const p = getPaidCount(m);
+          const amt = Number(m.amount || 0);
+          const sl = Number(m.totalSlots || 0);
+          totalCollected += p * amt;
+          totalTarget += sl * amt;
+        });
+
+        const scopeTitle = shoppingScope === 'paid_full' ? 'Anggota Sudah Lunas' : 'Semua Anggota Terdaftar';
+        const lines = [
+          `*REKAP KAS & BELANJA PARCEL — ${state.leaderName || 'Koordinator'}*`,
+          `• Total Anggota: ${state.members.length} orang`,
+          `• Total Kas Terkumpul: *${formatRupiah(totalCollected)}* / ${formatRupiah(totalTarget)}`,
+          ``,
+          `*Daftar Kebutuhan Barang (${scopeTitle} — ${scopedMembers.length} anggota):*`
+        ];
+
+        if (shoppingItems.length === 0) {
+          lines.push('- Belum ada item paket tercatat');
+        } else {
+          shoppingItems.forEach((it) => {
+            const qtyLabel = it.unit === 'item'
+              ? `${formatQty(it.totalQty)} paket/item`
+              : `${formatQty(it.totalQty)} ${it.unit}`;
+            lines.push(`• ${it.displayName}: *${qtyLabel}* (${it.memberCount} org)`);
+          });
+        }
+
+        return lines.join('\n');
+      }
+
+      function renderMemberList() {
+        const container = document.getElementById('memberListContainer');
+        const q = (document.getElementById('searchMemberInput').value || '').trim().toLowerCase();
+        const freqFilter = document.getElementById('filterFrequencySelect').value;
+
+        const filtered = state.members.filter((m) => {
+          const matchText =
+            !q ||
+            String(m.name || '').toLowerCase().includes(q) ||
+            String(m.phone || '').toLowerCase().includes(q) ||
+            String(m.packageLabel || '').toLowerCase().includes(q);
+          const matchFreq = freqFilter === 'all' || m.frequency === freqFilter;
+          return matchText && matchFreq;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML =
+            '<div class="text-xs text-slate-400 text-center py-8 border border-dashed border-slate-200 rounded-2xl">Belum ada anggota yang cocok dengan pencarian.</div>';
+          return;
+        }
+
+        container.innerHTML = filtered
+          .map((m) => {
+            const isSelected = m.id === selectedMemberId;
+            const paidCount = getPaidCount(m);
+            const totalSlots = Number(m.totalSlots || 0);
+            const cfg = FREQ_CONFIG[m.frequency] || FREQ_CONFIG.mingguan;
+            const collected = paidCount * Number(m.amount || 0);
+            const target = totalSlots * Number(m.amount || 0);
+
+            return `
+              <button
+                type="button"
+                data-member-id="${m.id}"
+                class="member-item w-full text-left p-3.5 rounded-2xl border transition ${
+                  isSelected
+                    ? 'bg-emerald-50 border-emerald-600 shadow-sm'
+                    : 'bg-slate-50/70 hover:bg-white border-slate-200'
+                }"
+              >
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-extrabold text-slate-900">${escapeHtml(m.name)}</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(m.packageLabel || '-')}</div>
+                  </div>
+                  <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+                    ${cfg.label}
+                  </span>
+                </div>
+                <div class="flex items-center justify-between text-[11px] mt-2.5 pt-2 border-t border-slate-200/70">
+                  <span class="font-bold text-emerald-700">${paidCount}/${totalSlots} setoran (${formatRupiah(m.amount)}/${cfg.shortUnit})</span>
+                  <span class="font-bold text-slate-700">${formatRupiah(collected)} / ${formatRupiah(target)}</span>
+                </div>
+              </button>
+            `;
+          })
+          .join('');
+
+        container.querySelectorAll('.member-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-member-id');
+            selectMember(id);
+          });
+        });
+      }
+
+      function syncInstallmentPresetSelect(amountVal) {
+        const sel = document.getElementById('installmentPresetSelect');
+        if (!sel) return;
+        const num = String(Number(amountVal || 0));
+        const hasOption = Array.from(sel.options).some((opt) => opt.value === num);
+        sel.value = hasOption ? num : 'custom';
+      }
+
+      function renderCatalogPackages(selectedPkgName = '') {
+        const listEl = document.getElementById('catalogPackagesList');
+        const selectEl = document.getElementById('packageChoiceSelect');
+        const badgeEl = document.getElementById('catalogCountBadge');
+        const pkgs = Array.isArray(state.packages) ? state.packages : [];
+
+        if (badgeEl) badgeEl.textContent = `${pkgs.length} Paket`;
+
+        if (selectEl) {
+          const optionsHtml = [
+            '<option value="">-- Pilih Paket Barang (Input Ketua) --</option>',
+            ...pkgs.map(
+              (p) =>
+                `<option value="${escapeHtml(p.id)}" ${p.name === selectedPkgName ? 'selected' : ''}>${escapeHtml(p.name)}${
+                  p.defaultAmount ? ` (${formatRupiah(p.defaultAmount)})` : ''
+                }</option>`
+            ),
+            `<option value="__manual__" ${
+              selectedPkgName && !pkgs.some((p) => p.name === selectedPkgName) ? 'selected' : ''
+            }>Ketik Nama / Isi Paket Manual...</option>`
+          ];
+          selectEl.innerHTML = optionsHtml.join('');
+        }
+
+        if (!listEl) return;
+        if (pkgs.length === 0) {
+          listEl.innerHTML =
+            '<div class="col-span-2 text-xs text-slate-400 text-center py-6 border border-dashed border-slate-200 rounded-2xl">Belum ada paket barang dari ketua. Tambahkan di form kiri.</div>';
+          return;
+        }
+
+        listEl.innerHTML = pkgs
+          .map(
+            (p) => `
+              <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50/80 flex flex-col justify-between gap-2">
+                <div>
+                  <div class="flex items-start justify-between gap-1.5">
+                    <div class="text-xs font-extrabold text-slate-900">${escapeHtml(p.name)}</div>
+                    <button
+                      type="button"
+                      data-del-pkg="${p.id}"
+                      title="Hapus paket dari daftar ketua"
+                      class="del-pkg-btn text-[10px] font-bold text-rose-600 hover:text-rose-800 px-1.5 py-0.5 rounded"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                  ${
+                    p.defaultAmount
+                      ? `<div class="text-[11px] font-bold text-emerald-700 mt-0.5"> Saran setoran: ${formatRupiah(p.defaultAmount)}</div>`
+                      : ''
+                  }
+                  <div class="text-[11px] text-slate-600 mt-1 line-clamp-2">
+                    ${escapeHtml((p.items || []).join(', ') || '-')}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-use-pkg="${p.id}"
+                  class="use-pkg-btn w-full py-1.5 px-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-extrabold transition"
+                >
+                  Pakai Paket Ini di Form
+                </button>
+              </div>
+            `
+          )
+          .join('');
+
+        listEl.querySelectorAll('.use-pkg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const pkgId = btn.getAttribute('data-use-pkg');
+            applyCatalogPackageToForm(pkgId);
+          });
+        });
+
+        listEl.querySelectorAll('.del-pkg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const pkgId = btn.getAttribute('data-del-pkg');
+            state.packages = (state.packages || []).filter((p) => p.id !== pkgId);
+            saveState();
+            renderCatalogPackages(document.getElementById('packageLabelInput').value);
+          });
+        });
+      }
+
+      function applyCatalogPackageToForm(pkgId) {
+        const pkg = (state.packages || []).find((p) => p.id === pkgId);
+        if (!pkg) return;
+        document.getElementById('packageChoiceSelect').value = pkg.id;
+        document.getElementById('packageLabelInput').value = pkg.name || '';
+        document.getElementById('packageItemsInput').value = (pkg.items || []).join('\n');
+        if (pkg.defaultAmount && Number(pkg.defaultAmount) >= 500) {
+          document.getElementById('installmentAmountInput').value = Number(pkg.defaultAmount);
+          syncInstallmentPresetSelect(Number(pkg.defaultAmount));
+        }
+      }
+
+      function selectMember(id) {
+        selectedMemberId = id;
+        const member = state.members.find((m) => m.id === id);
+        if (!member) {
+          clearForm();
+          renderMemberList();
+          renderChecklist();
+          renderCardSection();
+          return;
+        }
+
+        document.getElementById('formTitle').textContent = `Edit Anggota: ${member.name}`;
+        document.getElementById('activeMemberBadge').classList.remove('hidden');
+        document.getElementById('btnDeleteMember').classList.remove('hidden');
+
+        document.getElementById('memberIdInput').value = member.id;
+        document.getElementById('memberNameInput').value = member.name || '';
+        document.getElementById('memberPhoneInput').value = member.phone || '';
+        document.getElementById('packageLabelInput').value = member.packageLabel || '';
+        document.getElementById('leaderNameInput').value = member.leaderName || state.leaderName || '';
+        document.getElementById('frequencyInput').value = member.frequency || 'mingguan';
+        document.getElementById('installmentAmountInput').value = member.amount || 10000;
+        syncInstallmentPresetSelect(member.amount || 10000);
+        renderCatalogPackages(member.packageLabel || '');
+        document.getElementById('installmentCountInput').value = member.totalSlots || MAX_SLOTS;
+        document.getElementById('packageItemsInput').value = (member.packageItems || []).join('\n');
+
+        renderMemberList();
+        renderChecklist();
+        renderCardSection();
+      }
+
+      function clearForm() {
+        selectedMemberId = null;
+        document.getElementById('formTitle').textContent = 'Tambah Anggota Baru';
+        document.getElementById('activeMemberBadge').classList.add('hidden');
+        document.getElementById('btnDeleteMember').classList.add('hidden');
+
+        document.getElementById('memberIdInput').value = '';
+        document.getElementById('memberNameInput').value = '';
+        document.getElementById('memberPhoneInput').value = '';
+        document.getElementById('packageLabelInput').value = '';
+        document.getElementById('leaderNameInput').value = state.leaderName || '';
+        document.getElementById('frequencyInput').value = 'mingguan';
+        document.getElementById('installmentAmountInput').value = 10000;
+        syncInstallmentPresetSelect(10000);
+        renderCatalogPackages('');
+        document.getElementById('installmentCountInput').value = 48;
+        document.getElementById('packageItemsInput').value = '';
+
+        renderMemberList();
+        renderChecklist();
+        renderCardSection();
+      }
+
+      function renderChecklist() {
+        const member = state.members.find((m) => m.id === selectedMemberId);
+        const grid = document.getElementById('slotsGrid');
+        const subtitle = document.getElementById('checklistSubtitle');
+        const periodLabel = document.getElementById('checklistPeriodLabel');
+
+        if (!member) {
+          periodLabel.textContent = '1–48';
+          subtitle.textContent = 'Pilih anggota dari daftar kiri atau simpan anggota baru untuk mencentang setoran.';
+          document.getElementById('progPaidCount').textContent = '0 / 0';
+          document.getElementById('progCollected').textContent = 'Rp 0';
+          document.getElementById('progRemaining').textContent = 'Rp 0';
+          document.getElementById('progStatus').textContent = '-';
+          grid.innerHTML = '';
+          return;
+        }
+
+        const cfg = FREQ_CONFIG[member.frequency] || FREQ_CONFIG.mingguan;
+        const totalSlots = Math.max(1, Math.min(MAX_SLOTS, Number(member.totalSlots || MAX_SLOTS)));
+        const paidSlots = member.paidSlots || {};
+        const paidCount = getPaidCount(member);
+        const amount = Number(member.amount || 0);
+        const collected = paidCount * amount;
+        const target = totalSlots * amount;
+        const remaining = Math.max(0, target - collected);
+
+        periodLabel.textContent = `${cfg.unitPrefix} 1–${totalSlots}`;
+        subtitle.textContent = `${member.name} • ${cfg.label} ${formatRupiah(amount)} per setoran`;
+
+        document.getElementById('progPaidCount').textContent = `${paidCount} / ${totalSlots}`;
+        document.getElementById('progCollected').textContent = formatRupiah(collected);
+        document.getElementById('progRemaining').textContent = formatRupiah(remaining);
+
+        const statusEl = document.getElementById('progStatus');
+        if (paidCount >= totalSlots) {
+          statusEl.textContent = 'LUNAS';
+          statusEl.className = 'text-base font-extrabold text-emerald-700 mt-0.5';
+        } else {
+          statusEl.textContent = `Kurang ${totalSlots - paidCount}x`;
+          statusEl.className = 'text-base font-extrabold text-amber-700 mt-0.5';
+        }
+
+        let html = '';
+        for (let i = 1; i <= totalSlots; i++) {
+          const isPaid = Boolean(paidSlots[i]);
+          const dateVal = paidSlots[i] || '';
+          html += `
+            <button
+              type="button"
+              data-slot="${i}"
+              title="${isPaid ? `Lunas (${dateVal}) — klik untuk batal` : `Belum bayar — klik untuk centang`}"
+              class="slot-btn p-2 rounded-xl border text-center transition flex flex-col items-center justify-center ${
+                isPaid
+                  ? 'bg-emerald-600 border-emerald-700 text-white shadow-sm'
+                  : 'bg-slate-50 hover:bg-amber-50 border-slate-200 text-slate-700'
+              }"
+            >
+              <span class="text-xs font-extrabold">${i}</span>
+              <span class="text-[9px] font-semibold opacity-90 mt-0.5">${isPaid ? 'Lunas' : cfg.shortUnit}</span>
+            </button>
+          `;
+        }
+        grid.innerHTML = html;
+
+        grid.querySelectorAll('.slot-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const slotNum = Number(btn.getAttribute('data-slot'));
+            toggleSlot(member.id, slotNum);
+          });
+        });
+      }
+
+      function toggleSlot(memberId, slotNum) {
+        const member = state.members.find((m) => m.id === memberId);
+        if (!member) return;
+        if (!member.paidSlots || typeof member.paidSlots !== 'object') {
+          member.paidSlots = {};
+        }
+
+        if (member.paidSlots[slotNum]) {
+          delete member.paidSlots[slotNum];
+        } else {
+          member.paidSlots[slotNum] = todayIso();
+        }
+
+        saveState();
+        renderAll();
+      }
+
+      function markNextSlot() {
+        const member = state.members.find((m) => m.id === selectedMemberId);
+        if (!member) {
+          alert('Pilih anggota terlebih dahulu.');
+          return;
+        }
+        const totalSlots = Math.max(1, Math.min(MAX_SLOTS, Number(member.totalSlots || MAX_SLOTS)));
+        if (!member.paidSlots || typeof member.paidSlots !== 'object') {
+          member.paidSlots = {};
+        }
+
+        for (let i = 1; i <= totalSlots; i++) {
+          if (!member.paidSlots[i]) {
+            member.paidSlots[i] = todayIso();
+            saveState();
+            renderAll();
+            return;
+          }
+        }
+        alert('Semua kotak setoran anggota ini sudah tercentang lunas.');
+      }
+
+      function buildWaMessage(member) {
+        const cfg = FREQ_CONFIG[member.frequency] || FREQ_CONFIG.mingguan;
+        const totalSlots = Number(member.totalSlots || MAX_SLOTS);
+        const paidCount = getPaidCount(member);
+        const amount = Number(member.amount || 0);
+        const collected = paidCount * amount;
+        const target = totalSlots * amount;
+        const remaining = Math.max(0, target - collected);
+        const itemsText = (member.packageItems && member.packageItems.length)
+          ? member.packageItems.map((it) => `- ${it}`).join('\n')
+          : '- Sesuai kesepakatan paket';
+
+        return [
+          `Assalamu'alaikum *${member.name}*`,
+          `Info Setoran *${member.packageLabel}* (${member.leaderName || state.leaderName}):`,
+          `• Pola Cicilan: ${cfg.label} (${formatRupiah(amount)}/${cfg.shortUnit})`,
+          `• Progres: ${paidCount}/${totalSlots} setoran`,
+          `• Terkumpul: *${formatRupiah(collected)}* dari ${formatRupiah(target)}`,
+          `• Sisa Kekurangan: *${formatRupiah(remaining)}*`,
+          `Isi Paket:\n${itemsText}`
+        ].join('\n');
+      }
+
+      function normalizePhone(phone) {
+        let clean = String(phone || '').replace(/[^\d]/g, '');
+        if (!clean) return '';
+        if (clean.startsWith('0')) clean = '62' + clean.slice(1);
+        return clean;
+      }
+
+      function renderCardSection() {
+        renderThemeSelector();
+        const theme = getActiveTheme();
+        const wrapper = document.getElementById('cardPreviewWrapper');
+        const waBtn = document.getElementById('btnShareWaLink');
+        const member = state.members.find((m) => m.id === selectedMemberId);
+
+        if (!member) {
+          wrapper.innerHTML = `<div class="p-8 text-center text-xs text-slate-500 bg-slate-50">Pilih atau simpan anggota untuk melihat kartu ber-background dan mengunduh JPEG.</div>`;
+          waBtn.href = '#';
+          drawCardCanvas(null, theme);
+          return;
+        }
+
+        const cfg = FREQ_CONFIG[member.frequency] || FREQ_CONFIG.mingguan;
+        const totalSlots = Math.max(1, Math.min(MAX_SLOTS, Number(member.totalSlots || MAX_SLOTS)));
+        const paidCount = getPaidCount(member);
+        const amount = Number(member.amount || 0);
+        const collected = paidCount * amount;
+        const target = totalSlots * amount;
+        const remaining = Math.max(0, target - collected);
+        const items = member.packageItems && member.packageItems.length ? member.packageItems : ['Isi paket belum diisi'];
+
+        const phoneClean = normalizePhone(member.phone);
+        const msg = buildWaMessage(member);
+        waBtn.href = phoneClean
+          ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(msg)}`
+          : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+        wrapper.innerHTML = `
+          <div
+            class="grid grid-cols-1 sm:grid-cols-12 min-h-[300px]"
+            style="background: linear-gradient(135deg, ${theme.bgGradient[0]}, ${theme.bgGradient[1]}); color: ${theme.textDark};"
+          >
+            <div class="sm:col-span-5 p-4 flex flex-col justify-between" style="background: ${theme.leftPanelBg};">
+              <div>
+                <div class="text-xs font-black tracking-wide uppercase" style="color: ${theme.accentPrimary};">
+                  ISI PAKET :
+                </div>
+                <ul class="mt-2.5 space-y-1.5 text-xs font-semibold">
+                  ${items
+                    .slice(0, 8)
+                    .map(
+                      (item) =>
+                        `<li class="pb-1 border-b" style="border-color: ${theme.boxBorder};">• ${escapeHtml(item)}</li>`
+                    )
+                    .join('')}
+                </ul>
+              </div>
+              <div class="pt-3 text-[10px] font-bold" style="color: ${theme.textMuted};">
+                ${escapeHtml(member.leaderName || state.leaderName || 'Koordinator Paket')}
+              </div>
+            </div>
+
+            <div class="sm:col-span-7 p-4 flex flex-col justify-between relative">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color: ${theme.accentPrimary};">
+                    Kartu Setoran Digital
+                  </div>
+                  <div class="text-lg font-black leading-tight mt-0.5">Kartu Paket Lebaran</div>
+                  <div class="text-xs font-extrabold" style="color: ${theme.accentPrimary};">
+                    ${escapeHtml(member.packageLabel)}
+                  </div>
+                  <div class="text-[11px] font-bold mt-0.5" style="color: ${theme.textMuted};">
+                    Ketua: ${escapeHtml(member.leaderName || state.leaderName || 'Koordinator Paket')}
+                  </div>
+                </div>
+                <span
+                  class="text-[10px] font-black px-2.5 py-1 rounded-full shrink-0"
+                  style="background: ${theme.badgeBg}; color: ${theme.badgeText};"
+                >
+                  ${paidCount}/${totalSlots} ${cfg.shortUnit}
+                </span>
+              </div>
+
+              <div
+                class="mt-3 p-3 rounded-2xl border space-y-1.5 text-xs"
+                style="background: ${theme.boxBg}; border-color: ${theme.boxBorder};"
+              >
+                <div class="flex justify-between gap-2">
+                  <span style="color: ${theme.textMuted};">Nama</span>
+                  <span class="font-extrabold text-right">${escapeHtml(member.name)}</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span style="color: ${theme.textMuted};">Cicilan</span>
+                  <span class="font-bold text-right">${cfg.label} • ${formatRupiah(amount)}/${cfg.shortUnit}</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span style="color: ${theme.textMuted};">Terkumpul</span>
+                  <span class="font-extrabold text-right" style="color: ${theme.badgeText};">${formatRupiah(collected)}</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span style="color: ${theme.textMuted};">Kekurangan</span>
+                  <span class="font-extrabold text-right" style="color: ${theme.accentPrimary};">${formatRupiah(remaining)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        drawCardCanvas(member, theme);
+      }
+
+      function drawCrescentAndLantern(ctx, cx, cy, radius, fillColor, highlightColor) {
+        ctx.save();
+        ctx.fillStyle = highlightColor;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        const lx = cx - radius * 1.4;
+        const ly = cy + radius * 1.1;
+        ctx.strokeStyle = fillColor;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly - 16);
+        ctx.lineTo(lx, ly - 6);
+        ctx.stroke();
+
+        ctx.fillStyle = fillColor;
+        ctx.beginPath();
+        ctx.roundRect(lx - 10, ly - 6, 20, 26, 6);
+        ctx.fill();
+
+        ctx.fillStyle = highlightColor;
+        ctx.beginPath();
+        ctx.arc(lx, ly + 7, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawDomeSilhouette(ctx, x, y, w, h, fillColor) {
+        ctx.save();
+        ctx.fillStyle = fillColor;
+        ctx.beginPath();
+        ctx.moveTo(x, y + h);
+        ctx.lineTo(x, y + h * 0.45);
+        ctx.quadraticCurveTo(x + w * 0.5, y - h * 0.25, x + w, y + h * 0.45);
+        ctx.lineTo(x + w, y + h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCardCanvas(member, theme) {
+        const canvas = document.getElementById('cardExportCanvas');
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+
+        ctx.clearRect(0, 0, W, H);
+
+        if (!member) {
+          ctx.fillStyle = '#F8FAFC';
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#64748B';
+          ctx.font = 'bold 24px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Pilih anggota untuk merender kartu JPEG', W / 2, H / 2);
+          return;
+        }
+
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, theme.bgGradient[0]);
+        grad.addColorStop(1, theme.bgGradient[1]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        const leftW = 470;
+        ctx.fillStyle = theme.leftPanelBg;
+        ctx.fillRect(0, 0, leftW, H);
+
+        ctx.strokeStyle = theme.boxBorder;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(leftW, 0);
+        ctx.lineTo(leftW, H);
+        ctx.stroke();
+
+        drawDomeSilhouette(ctx, leftW + 140, H - 150, 440, 150, theme.ornamentFill);
+        drawCrescentAndLantern(ctx, W - 95, 92, 26, theme.ornamentFill, theme.ornamentHighlight);
+
+        ctx.fillStyle = theme.accentPrimary;
+        ctx.font = 'bold 28px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('ISI PAKET :', 44, 68);
+
+        const items = member.packageItems && member.packageItems.length ? member.packageItems : ['Sesuai paket terdaftar'];
+        ctx.fillStyle = theme.textDark;
+        ctx.font = '600 22px sans-serif';
+        let itemY = 122;
+        items.slice(0, 11).forEach((item) => {
+          const line = `• ${item}`;
+          ctx.fillText(line.slice(0, 34), 44, itemY);
+          ctx.strokeStyle = theme.boxBorder;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(44, itemY + 12);
+          ctx.lineTo(leftW - 44, itemY + 12);
+          ctx.stroke();
+          itemY += 50;
+        });
+
+        ctx.fillStyle = theme.textMuted;
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText(String(member.leaderName || state.leaderName || 'Koordinator Paket').slice(0, 38), 44, H - 36);
+
+        const rightX = leftW + 48;
+        ctx.fillStyle = theme.accentPrimary;
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText('KARTU SETORAN DIGITAL LEBARAN', rightX, 64);
+
+        ctx.fillStyle = theme.textDark;
+        ctx.font = 'bold 44px sans-serif';
+        ctx.fillText('Kartu Paket Lebaran', rightX, 118);
+
+        ctx.fillStyle = theme.accentPrimary;
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText(String(member.packageLabel || '').slice(0, 38), rightX, 154);
+
+        ctx.fillStyle = theme.textMuted;
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText(`Ketua: ${String(member.leaderName || state.leaderName || 'Koordinator Paket').slice(0, 34)}`, rightX, 180);
+
+        const boxX = rightX;
+        const boxY = 202;
+        const boxW = W - rightX - 48;
+        const boxH = 358;
+
+        ctx.fillStyle = theme.boxBg;
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, 24);
+        ctx.fill();
+
+        ctx.strokeStyle = theme.boxBorder;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        const cfg = FREQ_CONFIG[member.frequency] || FREQ_CONFIG.mingguan;
+        const totalSlots = Math.max(1, Math.min(MAX_SLOTS, Number(member.totalSlots || MAX_SLOTS)));
+        const paidCount = getPaidCount(member);
+        const amount = Number(member.amount || 0);
+        const collected = paidCount * amount;
+        const target = totalSlots * amount;
+        const remaining = Math.max(0, target - collected);
+
+        const rows = [
+          ['NAMA PESERTA', member.name || '-'],
+          ['NO. WHATSAPP', member.phone || '-'],
+          ['POLA CICILAN', `${cfg.label} (${formatRupiah(amount)}/${cfg.shortUnit})`],
+          ['PROGRES SETORAN', `${paidCount} dari ${totalSlots} ${cfg.unitPrefix.toLowerCase()}`],
+          ['TOTAL TERKUMPUL', `${formatRupiah(collected)} / ${formatRupiah(target)}`],
+          ['SISA KEKURANGAN', formatRupiah(remaining)]
+        ];
+
+        let rowY = boxY + 52;
+        rows.forEach(([label, val], idx) => {
+          ctx.fillStyle = theme.textMuted;
+          ctx.font = 'bold 18px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(label, boxX + 28, rowY);
+
+          ctx.fillStyle = idx === 4 ? theme.badgeText : idx === 5 ? theme.accentPrimary : theme.textDark;
+          ctx.font = 'bold 22px sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(String(val).slice(0, 30), boxX + boxW - 28, rowY);
+
+          if (idx < rows.length - 1) {
+            ctx.strokeStyle = theme.boxBorder;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(boxX + 28, rowY + 18);
+            ctx.lineTo(boxX + boxW - 28, rowY + 18);
+            ctx.stroke();
+          }
+          rowY += 56;
+        });
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = theme.textMuted;
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(`Tanggal cetak: ${todayIso()} • Tema: ${theme.name}`, rightX, H - 36);
+      }
+
+      function downloadCardJpeg() {
+        const member = state.members.find((m) => m.id === selectedMemberId);
+        if (!member) {
+          alert('Pilih anggota terlebih dahulu sebelum mengunduh kartu JPEG.');
+          return;
+        }
+        const theme = getActiveTheme();
+        drawCardCanvas(member, theme);
+
+        const canvas = document.getElementById('cardExportCanvas');
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        const safeName = String(member.name || 'anggota')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '');
+
+        const link = document.createElement('a');
+        link.download = `kartu-paket-lebaran-${safeName || 'peserta'}.jpg`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        document.getElementById('jpegStatusHint').textContent =
+          `JPEG untuk "${member.name}" (${theme.name}) telah diunduh.`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function parseSlotSequence(rawText, maxSlots) {
+        const clean = String(rawText || '').trim();
+        if (!clean) return [];
+        const tokens = clean.split(/[,;\s]+/).map((t) => t.trim()).filter(Boolean);
+        const result = new Set();
+
+        tokens.forEach((tok) => {
+          const rangeMatch = tok.match(/^(\d+)\s*[-–~]\s*(\d+)$/);
+          if (rangeMatch) {
+            const start = Math.max(1, Number(rangeMatch[1]));
+            const end = Math.min(maxSlots, Number(rangeMatch[2]));
+            if (!Number.isNaN(start) && !Number.isNaN(end) && start <= end) {
+              for (let i = start; i <= end; i++) result.add(i);
+            }
+            return;
+          }
+          const singleNum = Number(tok.replace(/[^\d]/g, ''));
+          if (singleNum >= 1 && singleNum <= maxSlots && !Number.isNaN(singleNum)) {
+            result.add(singleNum);
+          }
+        });
+
+        return Array.from(result).sort((a, b) => a - b);
+      }
+
+      function applyQuickPaySlots() {
+        const member = state.members.find((m) => m.id === selectedMemberId);
+        if (!member) {
+          alert('Pilih atau simpan anggota terlebih dahulu.');
+          return;
+        }
+        const inputEl = document.getElementById('quickPaySlotsInput');
+        const totalSlots = Math.max(1, Math.min(MAX_SLOTS, Number(member.totalSlots || MAX_SLOTS)));
+        const slots = parseSlotSequence(inputEl.value, totalSlots);
+
+        if (slots.length === 0) {
+          alert('Masukkan nomor cicilan, misalnya: 1,2 atau 1-4 atau 3');
+          inputEl.focus();
+          return;
+        }
+
+        if (!member.paidSlots || typeof member.paidSlots !== 'object') {
+          member.paidSlots = {};
+        }
+
+        const stamp = todayIso();
+        slots.forEach((num) => {
+          member.paidSlots[num] = stamp;
+        });
+
+        inputEl.value = '';
+        saveState();
+        renderAll();
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = String(hex || '#FFFFFF').replace('#', '');
+        if (clean.length !== 6) return `rgba(255, 255, 255, ${alpha})`;
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function isLightHex(hex) {
+        const clean = String(hex || '#FFFFFF').replace('#', '');
+        if (clean.length !== 6) return true;
+        const r = parseInt(clean.slice(0, 2), 16) / 255;
+        const g = parseInt(clean.slice(2, 4), 16) / 255;
+        const b = parseInt(clean.slice(4, 6), 16) / 255;
+        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        return lum > 0.52;
+      }
+
+      function applyPageTheme(theme) {
+        const isDarkBg = !isLightHex(theme.bgGradient[0]);
+        const bodyEl = document.body;
+
+        bodyEl.style.background = `linear-gradient(135deg, ${hexToRgba(theme.bgGradient[0], isDarkBg ? 0.22 : 0.45)}, ${hexToRgba(theme.bgGradient[1], isDarkBg ? 0.16 : 0.35)})`;
+        bodyEl.style.color = isDarkBg ? '#F8FAFC' : '#0F172A';
+
+        // Gunakan permukaan kartu/panel terang ber-tint lembut (atau putih bersih) agar semua teks gelap selalu kontras & tajam
+        const panelBg = isDarkBg ? '#F8FAFC' : hexToRgba(theme.boxBg, 0.98);
+        const panelText = '#0F172A';
+        const headingColor = isDarkBg ? '#064E3B' : theme.textDark;
+        const mutedColor = '#334155';
+
+        const panelSelectors = [
+          'section.grid.grid-cols-2 > div',
+          'section.grid.grid-cols-12 > div > div',
+          'section.grid.grid-cols-12 > div > form',
+          '#recapSection'
+        ];
+
+        panelSelectors.forEach((sel) => {
+          document.querySelectorAll(sel).forEach((el) => {
+            el.style.backgroundColor = panelBg;
+            el.style.borderColor = theme.boxBorder;
+            el.style.color = panelText;
+          });
+        });
+
+        // Pastikan sub-kartu di dalam rekap & progress juga kontras tinggi
+        document.querySelectorAll('#frequencyRecapCards > div, #memberProgressBox, #packageBreakdownList > div').forEach((subEl) => {
+          subEl.style.backgroundColor = isDarkBg ? '#FFFFFF' : hexToRgba(theme.leftPanelBg, 0.72);
+          subEl.style.borderColor = theme.boxBorder;
+          subEl.style.color = panelText;
+        });
+
+        document.querySelectorAll('main h2, main h3, main label').forEach((node) => {
+          if (!node.closest('#cardPreviewWrapper')) {
+            node.style.color = headingColor;
+          }
+        });
+
+        document.querySelectorAll('main p, main th, main td, #statMemberBreakdown, #statCollectedPct, #statTotalTarget, #statTotalRemaining').forEach((node) => {
+          if (!node.closest('#cardPreviewWrapper') && !node.classList.contains('text-emerald-700') && !node.classList.contains('text-emerald-800') && !node.classList.contains('text-amber-700')) {
+            node.style.color = mutedColor;
+          }
+        });
+
+        // Pastikan angka statistik utama di 4 kartu ringkasan tetap kontras jelas
+        const totalMembersEl = document.getElementById('statTotalMembers');
+        const totalTargetEl = document.getElementById('statTotalTarget');
+        if (totalMembersEl) totalMembersEl.style.color = '#0F172A';
+        if (totalTargetEl) totalTargetEl.style.color = '#0F172A';
+
+        // Pastikan semua kotak input, select, textarea, dan option selalu berlatar terang & berteks gelap tajam
+        document.querySelectorAll('main input, main select, main textarea').forEach((ctrl) => {
+          if (!ctrl.closest('#cardPreviewWrapper')) {
+            ctrl.style.backgroundColor = '#FFFFFF';
+            ctrl.style.color = '#0F172A';
+            ctrl.style.borderColor = '#CBD5E1';
+          }
+        });
+
+        document.querySelectorAll('.master-good-quick').forEach((btn) => {
+          const parentDiv = btn.parentElement;
+          const isActive = parentDiv && parentDiv.classList.contains('bg-emerald-700');
+          btn.style.color = isActive ? '#FFFFFF' : '#0F172A';
+        });
+
+        document.querySelectorAll('main select option').forEach((opt) => {
+          opt.style.backgroundColor = '#FFFFFF';
+          opt.style.color = '#0F172A';
+        });
+      }
+
+      let checkedGoodsSet = new Set();
+
+      function addItemLineToPackageTextarea(itemLine) {
+        const clean = String(itemLine || '').trim();
+        if (!clean) return;
+        const ta = document.getElementById('packageItemsInput');
+        if (!ta) return;
+        const currentLines = (ta.value || '')
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (!currentLines.some((l) => l.toLowerCase() === clean.toLowerCase())) {
+          currentLines.push(clean);
+          ta.value = currentLines.join('\n');
+        }
+      }
+
+      function renderMasterGoodsPicker() {
+        const container = document.getElementById('masterGoodsPickerList');
+        if (!container) return;
+        const goods = Array.isArray(state.masterGoods) ? state.masterGoods : [];
+        const taVal = (document.getElementById('packageItemsInput')?.value || '')
+          .split(/\r?\n/)
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean);
+        const activeLinesSet = new Set(taVal);
+
+        if (goods.length === 0) {
+          container.innerHTML = '<span class="text-[11px] text-slate-500">Belum ada barang yang disiapkan ketua.</span>';
+          return;
+        }
+
+        container.innerHTML = goods
+          .map((g, idx) => {
+            const lower = g.toLowerCase();
+            const isInPackage = activeLinesSet.has(lower);
+            const isChecked = checkedGoodsSet.has(lower);
+            return `
+              <div class="inline-flex items-center gap-1 rounded-xl border px-2 py-1 text-xs ${
+                isInPackage
+                  ? 'bg-emerald-700 text-white border-emerald-800 font-bold'
+                  : isChecked
+                  ? 'bg-amber-100 text-amber-950 border-amber-300 font-bold'
+                  : 'bg-white text-slate-800 border-slate-200 font-semibold'
+              }">
+                <input
+                  type="checkbox"
+                  data-good-idx="${idx}"
+                  ${isChecked || isInPackage ? 'checked' : ''}
+                  class="master-good-chk rounded accent-emerald-700 cursor-pointer"
+                />
+                <button
+                  type="button"
+                  data-good-quick="${idx}"
+                  title="Klik untuk langsung memasukkan barang ini ke paket anggota"
+                  class="master-good-quick text-left"
+                >
+                  ${escapeHtml(g)}
+                </button>
+                <button
+                  type="button"
+                  data-good-del="${idx}"
+                  title="Hapus barang dari daftar ketua"
+                  class="master-good-del ml-1 text-[10px] opacity-70 hover:opacity-100"
+                >
+                  ×
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+
+        container.querySelectorAll('.master-good-chk').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            const idx = Number(chk.getAttribute('data-good-idx'));
+            const item = goods[idx];
+            if (!item) return;
+            const lower = item.toLowerCase();
+            if (chk.checked) {
+              checkedGoodsSet.add(lower);
+              addItemLineToPackageTextarea(item);
+            } else {
+              checkedGoodsSet.delete(lower);
+            }
+            renderMasterGoodsPicker();
+          });
+        });
+
+        container.querySelectorAll('.master-good-quick').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-good-quick'));
+            const item = goods[idx];
+            if (!item) return;
+            checkedGoodsSet.add(item.toLowerCase());
+            addItemLineToPackageTextarea(item);
+            renderMasterGoodsPicker();
+          });
+        });
+
+        container.querySelectorAll('.master-good-del').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const idx = Number(btn.getAttribute('data-good-del'));
+            const item = goods[idx];
+            if (!item) return;
+            state.masterGoods = goods.filter((_, i) => i !== idx);
+            checkedGoodsSet.delete(item.toLowerCase());
+            saveState();
+            renderMasterGoodsPicker();
+          });
+        });
+      }
+
+      document.getElementById('btnAddMasterGood')?.addEventListener('click', () => {
+        const inp = document.getElementById('newMasterGoodInput');
+        if (!inp) return;
+        const val = (inp.value || '').trim();
+        if (!val) {
+          inp.focus();
+          return;
+        }
+        if (!Array.isArray(state.masterGoods)) state.masterGoods = [];
+        if (!state.masterGoods.some((g) => g.toLowerCase() === val.toLowerCase())) {
+          state.masterGoods.push(val);
+        }
+        checkedGoodsSet.add(val.toLowerCase());
+        addItemLineToPackageTextarea(val);
+        inp.value = '';
+        saveState();
+        renderMasterGoodsPicker();
+      });
+
+      document.getElementById('newMasterGoodInput')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('btnAddMasterGood')?.click();
+        }
+      });
+
+      document.getElementById('btnApplyCheckedGoods')?.addEventListener('click', () => {
+        const goods = Array.isArray(state.masterGoods) ? state.masterGoods : [];
+        goods.forEach((g) => {
+          if (checkedGoodsSet.has(g.toLowerCase())) {
+            addItemLineToPackageTextarea(g);
+          }
+        });
+        renderMasterGoodsPicker();
+      });
+
+      document.getElementById('packageItemsInput')?.addEventListener('input', () => {
+        renderMasterGoodsPicker();
+      });
+
+      function renderAll() {
+        renderCatalogPackages(document.getElementById('packageLabelInput')?.value || '');
+        renderMasterGoodsPicker();
+        renderSummary();
+        renderMemberList();
+        renderChecklist();
+        renderCardSection();
+        renderRecapSection();
+        applyPageTheme(getActiveTheme());
+      }
+
+      document.querySelectorAll('.recap-scope-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          shoppingScope = btn.getAttribute('data-scope') || 'all';
+          document.querySelectorAll('.recap-scope-btn').forEach((b) => {
+            const active = b.getAttribute('data-scope') === shoppingScope;
+            b.className = active
+              ? 'recap-scope-btn px-2.5 py-1 rounded-lg bg-emerald-800 text-white font-bold'
+              : 'recap-scope-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold';
+          });
+          renderRecapSection();
+        });
+      });
+
+      document.getElementById('btnCopyShoppingRecap').addEventListener('click', () => {
+        const scopedMembers =
+          shoppingScope === 'paid_full'
+            ? state.members.filter((m) => isMemberPaidFull(m))
+            : state.members;
+        const items = computeShoppingItems(scopedMembers);
+        const text = buildShoppingRecapMessage(items, scopedMembers);
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => alert('Daftar belanja & rekap kas berhasil disalin ke clipboard.'),
+            () => prompt('Salin teks rekap berikut:', text)
+          );
+        } else {
+          prompt('Salin teks rekap berikut:', text);
+        }
+      });
+
+      document.getElementById('memberForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const existingId = document.getElementById('memberIdInput').value;
+        const name = (document.getElementById('memberNameInput').value || '').trim();
+        const phone = (document.getElementById('memberPhoneInput').value || '').trim();
+        const packageLabel = (document.getElementById('packageLabelInput').value || '').trim();
+        const leaderName = (document.getElementById('leaderNameInput').value || '').trim();
+        const frequency = document.getElementById('frequencyInput').value || 'mingguan';
+        const amount = Math.max(500, Number(document.getElementById('installmentAmountInput').value || 10000));
+        const totalSlots = Math.max(1, Math.min(MAX_SLOTS, Number(document.getElementById('installmentCountInput').value || 48)));
+        const packageItems = (document.getElementById('packageItemsInput').value || '')
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        if (!name || !packageLabel) {
+          alert('Nama anggota dan nama/jenis paket wajib diisi.');
+          return;
+        }
+
+        if (leaderName) {
+          state.leaderName = leaderName;
+        }
+
+        if (existingId) {
+          const idx = state.members.findIndex((m) => m.id === existingId);
+          if (idx !== -1) {
+            state.members[idx] = {
+              ...state.members[idx],
+              name,
+              phone,
+              packageLabel,
+              leaderName: leaderName || state.leaderName,
+              frequency,
+              amount,
+              totalSlots,
+              packageItems
+            };
+            selectedMemberId = existingId;
+          }
+        } else {
+          const newId = 'm-' + Date.now();
+          state.members.unshift({
+            id: newId,
+            name,
+            phone,
+            packageLabel,
+            leaderName: leaderName || state.leaderName,
+            frequency,
+            amount,
+            totalSlots,
+            packageItems,
+            paidSlots: {}
+          });
+          selectedMemberId = newId;
+        }
+
+        saveState();
+        renderAll();
+        selectMember(selectedMemberId);
+      });
+
+      document.getElementById('btnDeleteMember').addEventListener('click', () => {
+        const id = document.getElementById('memberIdInput').value;
+        if (!id) return;
+        const member = state.members.find((m) => m.id === id);
+        if (!member) return;
+        if (!confirm(`Hapus data anggota "${member.name}"?`)) return;
+
+        state.members = state.members.filter((m) => m.id !== id);
+        selectedMemberId = state.members[0]?.id || null;
+        saveState();
+        renderAll();
+        if (selectedMemberId) {
+          selectMember(selectedMemberId);
+        } else {
+          clearForm();
+        }
+      });
+
+      document.getElementById('btnNewMember').addEventListener('click', () => {
+        clearForm();
+        const formEl = document.getElementById('memberForm');
+        if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const nameEl = document.getElementById('memberNameInput');
+        if (nameEl) setTimeout(() => nameEl.focus(), 200);
+      });
+      document.getElementById('btnClearForm').addEventListener('click', clearForm);
+      document.getElementById('btnMarkNextSlot').addEventListener('click', markNextSlot);
+      document.getElementById('btnApplyQuickPay').addEventListener('click', applyQuickPaySlots);
+      document.getElementById('quickPaySlotsInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applyQuickPaySlots();
+        }
+      });
+      document.getElementById('btnDownloadJpeg').addEventListener('click', downloadCardJpeg);
+      document.getElementById('searchMemberInput').addEventListener('input', renderMemberList);
+      document.getElementById('filterFrequencySelect').addEventListener('change', renderMemberList);
+
+      document.getElementById('installmentPresetSelect').addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (val !== 'custom') {
+          document.getElementById('installmentAmountInput').value = Number(val);
+        } else {
+          const amtEl = document.getElementById('installmentAmountInput');
+          amtEl.focus();
+          amtEl.select();
+        }
+      });
+
+      document.getElementById('installmentAmountInput').addEventListener('input', (e) => {
+        syncInstallmentPresetSelect(e.target.value);
+      });
+
+      document.getElementById('packageChoiceSelect').addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (!val || val === '__manual__') {
+          if (val === '__manual__') {
+            document.getElementById('packageLabelInput').focus();
+          }
+          return;
+        }
+        applyCatalogPackageToForm(val);
+      });
+
+      document.getElementById('btnAddCatalogPackage').addEventListener('click', () => {
+        const nameEl = document.getElementById('catalogPkgNameInput');
+        const amtEl = document.getElementById('catalogPkgAmountInput');
+        const itemsEl = document.getElementById('catalogPkgItemsInput');
+
+        const name = (nameEl.value || '').trim();
+        const defaultAmount = Math.max(0, Number(amtEl.value || 0));
+        const items = (itemsEl.value || '')
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        if (!name) {
+          alert('Isi nama paket barang terlebih dahulu.');
+          nameEl.focus();
+          return;
+        }
+
+        const newPkg = {
+          id: 'pkg-' + Date.now(),
+          name,
+          defaultAmount: defaultAmount >= 500 ? defaultAmount : 0,
+          items
+        };
+
+        state.packages = [newPkg, ...(state.packages || [])];
+        saveState();
+        nameEl.value = '';
+        amtEl.value = '';
+        itemsEl.value = '';
+        renderCatalogPackages(newPkg.name);
+        applyCatalogPackageToForm(newPkg.id);
+      });
+
+      document.getElementById('btnResetSample').addEventListener('click', () => {
+        if (!confirm('Muat ulang contoh data anggota untuk pengujian? Data saat ini di browser akan diganti contoh.')) return;
+        state = {
+          leaderName: SAMPLE_DATA.leaderName,
+          themeKey: SAMPLE_DATA.themeKey,
+          packages: JSON.parse(JSON.stringify(SAMPLE_DATA.packages)),
+          members: JSON.parse(JSON.stringify(SAMPLE_DATA.members))
+        };
+        selectedMemberId = state.members[0]?.id || null;
+        saveState();
+        renderAll();
+        if (selectedMemberId) selectMember(selectedMemberId);
+      });
+
+      renderAll();
+      if (selectedMemberId) {
+        selectMember(selectedMemberId);
+      }
+    })();
+  </script>
+</body>
+</html>
