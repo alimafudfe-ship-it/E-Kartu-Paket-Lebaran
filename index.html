@@ -877,6 +877,7 @@
             <table class="report-grid-table w-full text-left text-xs bg-white">
               <thead>
                 <tr class="bg-slate-100 text-slate-800">
+                  <th class="py-2 px-3 font-extrabold text-center w-12">No</th>
                   <th class="py-2 px-3 font-extrabold">Pola Cicilan</th>
                   <th class="py-2 px-3 font-extrabold text-center">Anggota</th>
                   <th class="py-2 px-3 font-extrabold text-right">Kas Terkumpul</th>
@@ -885,6 +886,7 @@
                 </tr>
               </thead>
               <tbody id="frequencyRecapCards"></tbody>
+              <tfoot id="frequencyRecapTotalFoot"></tfoot>
             </table>
           </div>
         </div>
@@ -922,12 +924,14 @@
               <table class="report-grid-table w-full text-left text-xs bg-white">
                 <thead>
                   <tr class="bg-amber-100/80 text-slate-800">
+                    <th class="py-2 px-2.5 font-extrabold text-center w-12">No</th>
                     <th class="py-2 px-2.5 font-extrabold">Item Barang</th>
                     <th class="py-2 px-2.5 font-extrabold text-right">Total Kuantitas</th>
                     <th class="py-2 px-2.5 font-extrabold text-right">Jumlah Anggota</th>
                   </tr>
                 </thead>
                 <tbody id="shoppingItemsTableBody"></tbody>
+                <tfoot id="shoppingItemsTableFoot"></tfoot>
               </table>
             </div>
           </div>
@@ -942,6 +946,7 @@
               <table class="report-grid-table w-full text-left text-xs bg-white">
                 <thead>
                   <tr class="bg-slate-100 text-slate-800">
+                    <th class="py-2 px-2 font-extrabold text-center w-10">No</th>
                     <th class="py-2 px-2 font-extrabold">Paket</th>
                     <th class="py-2 px-2 font-extrabold text-right">Harga</th>
                     <th class="py-2 px-2 font-extrabold text-center">Org</th>
@@ -950,6 +955,7 @@
                   </tr>
                 </thead>
                 <tbody id="packageBreakdownList"></tbody>
+                <tfoot id="packageBreakdownTotalFoot"></tfoot>
               </table>
             </div>
           </div>
@@ -1400,10 +1406,16 @@
 
       function renderRecapSection() {
         const freqCardsEl = document.getElementById('frequencyRecapCards');
+        const freqFootEl = document.getElementById('frequencyRecapTotalFoot');
         const freqKeys = ['harian', 'mingguan', 'bulanan'];
 
+        let sumFreqMembers = 0;
+        let sumFreqCollected = 0;
+        let sumFreqTarget = 0;
+        let sumFreqRem = 0;
+
         freqCardsEl.innerHTML = freqKeys
-          .map((fkey) => {
+          .map((fkey, idx) => {
             const cfg = FREQ_CONFIG[fkey];
             const list = state.members.filter((m) => m.frequency === fkey);
             let fCollected = 0;
@@ -1416,8 +1428,14 @@
             });
 
             const fRem = Math.max(0, fTarget - fCollected);
+            sumFreqMembers += list.length;
+            sumFreqCollected += fCollected;
+            sumFreqTarget += fTarget;
+            sumFreqRem += fRem;
+
             return `
               <tr>
+                <td class="py-2.5 px-3 text-center font-bold text-slate-700">${idx + 1}</td>
                 <td class="py-2.5 px-3 font-extrabold text-slate-900">${cfg.label}</td>
                 <td class="py-2.5 px-3 text-center font-bold text-slate-800">${list.length} org</td>
                 <td class="py-2.5 px-3 text-right font-extrabold text-emerald-700">${formatRupiah(fCollected)}</td>
@@ -1428,6 +1446,18 @@
           })
           .join('');
 
+        if (freqFootEl) {
+          freqFootEl.innerHTML = `
+            <tr class="bg-slate-100/90 font-extrabold text-slate-900">
+              <td colspan="2" class="py-2.5 px-3 text-right">Jumlah</td>
+              <td class="py-2.5 px-3 text-center">${sumFreqMembers} org</td>
+              <td class="py-2.5 px-3 text-right text-emerald-700">${formatRupiah(sumFreqCollected)}</td>
+              <td class="py-2.5 px-3 text-right">${formatRupiah(sumFreqTarget)}</td>
+              <td class="py-2.5 px-3 text-right text-amber-700">${formatRupiah(sumFreqRem)}</td>
+            </tr>
+          `;
+        }
+
         const scopedMembers =
           shoppingScope === 'paid_full'
             ? state.members.filter((m) => isMemberPaidFull(m))
@@ -1435,23 +1465,26 @@
 
         const shoppingItems = computeShoppingItems(scopedMembers);
         const tbody = document.getElementById('shoppingItemsTableBody');
+        const shopFootEl = document.getElementById('shoppingItemsTableFoot');
 
         if (shoppingItems.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="3" class="py-6 text-center text-slate-400">
+              <td colspan="4" class="py-6 text-center text-slate-400">
                 Belum ada rincian isi paket pada kelompok anggota ini.
               </td>
             </tr>
           `;
+          if (shopFootEl) shopFootEl.innerHTML = '';
         } else {
           tbody.innerHTML = shoppingItems
-            .map((it) => {
+            .map((it, idx) => {
               const qtyLabel = it.unit === 'item'
                 ? `${formatQty(it.totalQty)} paket/item`
                 : `${formatQty(it.totalQty)} ${escapeHtml(it.unit)}`;
               return `
                 <tr>
+                  <td class="py-2.5 px-2.5 text-center font-bold text-slate-700">${idx + 1}</td>
                   <td class="py-2.5 px-2.5 font-bold text-slate-800">${escapeHtml(it.displayName)}</td>
                   <td class="py-2.5 px-2.5 text-right font-extrabold text-emerald-800">${qtyLabel}</td>
                   <td class="py-2.5 px-2.5 text-right text-slate-600 font-semibold">${it.memberCount} orang</td>
@@ -1459,6 +1492,16 @@
               `;
             })
             .join('');
+
+          if (shopFootEl) {
+            shopFootEl.innerHTML = `
+              <tr class="bg-amber-100/80 font-extrabold text-slate-900">
+                <td colspan="2" class="py-2.5 px-2.5 text-right">Jumlah</td>
+                <td class="py-2.5 px-2.5 text-right text-emerald-800">${shoppingItems.length} jenis barang</td>
+                <td class="py-2.5 px-2.5 text-right">${scopedMembers.length} orang</td>
+              </tr>
+            `;
+          }
         }
 
         const pkgMap = new Map();
@@ -1482,24 +1525,45 @@
         });
 
         const pkgBreakdownEl = document.getElementById('packageBreakdownList');
+        const pkgFootEl = document.getElementById('packageBreakdownTotalFoot');
         const pkgRows = Array.from(pkgMap.values()).sort((a, b) => b.members - a.members);
 
         if (pkgRows.length === 0) {
-          pkgBreakdownEl.innerHTML = '<tr><td colspan="5" class="text-xs text-slate-400 py-5 text-center">Belum ada data paket.</td></tr>';
+          pkgBreakdownEl.innerHTML = '<tr><td colspan="6" class="text-xs text-slate-400 py-5 text-center">Belum ada data paket.</td></tr>';
+          if (pkgFootEl) pkgFootEl.innerHTML = '';
         } else {
+          let sumPkgMembers = 0;
+          let sumPkgCollected = 0;
+          let sumPkgTarget = 0;
+
           pkgBreakdownEl.innerHTML = pkgRows
-            .map(
-              (r) => `
+            .map((r, idx) => {
+              sumPkgMembers += r.members;
+              sumPkgCollected += r.collected;
+              sumPkgTarget += r.target;
+              return `
                 <tr>
+                  <td class="py-2.5 px-2 text-center font-bold text-slate-700">${idx + 1}</td>
                   <td class="py-2.5 px-2 font-extrabold text-slate-900">${escapeHtml(r.pkgName)}</td>
                   <td class="py-2.5 px-2 text-right font-semibold text-slate-700">${formatRupiah(r.unitPrice)}</td>
                   <td class="py-2.5 px-2 text-center font-bold text-slate-800">${r.members}</td>
                   <td class="py-2.5 px-2 text-right font-extrabold text-emerald-700">${formatRupiah(r.collected)}</td>
                   <td class="py-2.5 px-2 text-right font-bold text-slate-900">${formatRupiah(r.target)}</td>
                 </tr>
-              `
-            )
+              `;
+            })
             .join('');
+
+          if (pkgFootEl) {
+            pkgFootEl.innerHTML = `
+              <tr class="bg-slate-100/90 font-extrabold text-slate-900">
+                <td colspan="3" class="py-2.5 px-2 text-right">Jumlah</td>
+                <td class="py-2.5 px-2 text-center">${sumPkgMembers}</td>
+                <td class="py-2.5 px-2 text-right text-emerald-700">${formatRupiah(sumPkgCollected)}</td>
+                <td class="py-2.5 px-2 text-right">${formatRupiah(sumPkgTarget)}</td>
+              </tr>
+            `;
+          }
         }
 
         const recapText = buildShoppingRecapMessage(shoppingItems, scopedMembers);
