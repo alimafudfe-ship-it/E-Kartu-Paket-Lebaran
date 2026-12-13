@@ -910,6 +910,13 @@
             >
               Unduh Kartu JPEG
             </button>
+            <button
+              type="button"
+              id="btnDownloadJpegAndOpenWa"
+              class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-600 text-white text-xs font-extrabold shadow-sm transition"
+            >
+              Unduh JPEG &amp; Buka WA
+            </button>
             <a
               id="btnShareWaLink"
               href="#"
@@ -917,7 +924,7 @@
               rel="noopener noreferrer"
               class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition"
             >
-              Kirim Bukti Cicilan/Setoran ke Anggota
+              Kirim Teks WA
             </a>
           </div>
         </div>
@@ -956,7 +963,7 @@
               class="w-full h-auto rounded-2xl border border-slate-200 shadow-sm bg-slate-100"
             ></canvas>
             <p id="jpegStatusHint" class="text-[11px] text-slate-500">
-              Klik <strong>Unduh Kartu JPEG</strong> untuk menyimpan gambar kartu anggota.
+              Klik <strong>Unduh Kartu JPEG</strong> untuk menyimpan gambar (.jpg), lalu lampirkan gambar tersebut di chat WhatsApp (tautan <code class="font-bold">wa.me</code> hanya mengirim teks otomatis).
             </p>
           </div>
         </div>
@@ -1008,8 +1015,15 @@
           <div class="flex flex-wrap items-center gap-2 no-print">
             <button
               type="button"
+              id="btnDownloadRecapJpeg"
+              class="px-4 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-extrabold transition"
+            >
+              Unduh Gambar Rekap (JPEG)
+            </button>
+            <button
+              type="button"
               id="btnCopyShoppingRecap"
-              class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+              class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition"
             >
               Salin Daftar Belanja WA
             </button>
@@ -3111,7 +3125,131 @@
         document.body.removeChild(link);
 
         document.getElementById('jpegStatusHint').textContent =
-          `JPEG untuk "${member.name}" (${theme.name}) telah diunduh.`;
+          `JPEG untuk "${member.name}" (${theme.name}) telah diunduh. Lampirkan file .jpg tersebut di WhatsApp.`;
+      }
+
+      function downloadRecapJpeg() {
+        const scopedMembers =
+          shoppingScope === 'paid_full'
+            ? state.members.filter((m) => isMemberPaidFull(m))
+            : state.members;
+        const shoppingItems = computeShoppingItems(scopedMembers);
+
+        let totalCollected = 0;
+        let totalTarget = 0;
+        state.members.forEach((m) => {
+          const p = getPaidCount(m);
+          const amt = Number(m.amount || 0);
+          totalCollected += p * amt;
+          totalTarget += getMemberPackagePrice(m);
+        });
+        const totalRemaining = Math.max(0, totalTarget - totalCollected);
+
+        const itemRows = shoppingItems.slice(0, 14);
+        const W = 1200;
+        const H = Math.max(820, 460 + itemRows.length * 42);
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.fillStyle = '#FFFBEB';
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = '#064E3B';
+        ctx.fillRect(0, 0, W, 120);
+
+        ctx.fillStyle = '#FDE68A';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText('e-PAKET LEBARAN • PEMBUKUAN & BELANJA PARCEL', 48, 42);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 30px sans-serif';
+        ctx.fillText(`Rekap Kas & Belanja — ${state.leaderName || 'Koordinator Paket'}`, 48, 84);
+
+        ctx.fillStyle = '#D1FAE5';
+        ctx.font = '600 16px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`Tanggal: ${todayIso()}`, W - 48, 80);
+        ctx.textAlign = 'left';
+
+        const cards = [
+          { label: 'TOTAL ANGGOTA', val: `${state.members.length} Org`, color: '#0F172A' },
+          { label: 'KAS TERKUMPUL', val: formatRupiah(totalCollected), color: '#047857' },
+          { label: 'TARGET KAS', val: formatRupiah(totalTarget), color: '#0F172A' },
+          { label: 'SISA KEKURANGAN', val: formatRupiah(totalRemaining), color: '#B45309' }
+        ];
+
+        const gap = 20;
+        const cW = (W - 96 - gap * 3) / 4;
+        cards.forEach((c, i) => {
+          const x = 48 + i * (cW + gap);
+          const y = 146;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.roundRect(x, y, cW, 108, 16);
+          ctx.fill();
+          ctx.strokeStyle = '#CBD5E1';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#64748B';
+          ctx.font = 'bold 13px sans-serif';
+          ctx.fillText(c.label, x + 18, y + 34);
+
+          ctx.fillStyle = c.color;
+          ctx.font = 'bold 24px sans-serif';
+          ctx.fillText(c.val, x + 18, y + 76);
+        });
+
+        const boxY = 282;
+        const boxH = H - boxY - 40;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.roundRect(48, boxY, W - 96, boxH, 18);
+        ctx.fill();
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#064E3B';
+        ctx.font = 'bold 20px sans-serif';
+        const scopeLabel = shoppingScope === 'paid_full' ? 'Anggota Sudah Lunas' : 'Semua Anggota Terdaftar';
+        ctx.fillText(`Daftar Kebutuhan Barang (${scopeLabel} — ${scopedMembers.length} anggota)`, 72, boxY + 40);
+
+        if (itemRows.length === 0) {
+          ctx.fillStyle = '#64748B';
+          ctx.font = '18px sans-serif';
+          ctx.fillText('Belum ada rincian isi paket tercatat.', 72, boxY + 92);
+        } else {
+          itemRows.forEach((it, idx) => {
+            const ry = boxY + 84 + idx * 42;
+            ctx.fillStyle = idx % 2 === 0 ? '#FFFBEB' : '#FFFFFF';
+            ctx.fillRect(72, ry - 24, W - 144, 36);
+
+            ctx.fillStyle = '#0F172A';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText(`${idx + 1}. ${it.displayName}`, 84, ry);
+
+            const qtyLabel = it.unit === 'item'
+              ? `${formatQty(it.totalQty)} item`
+              : `${formatQty(it.totalQty)} ${it.unit}`;
+            ctx.fillStyle = '#047857';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(`${qtyLabel} (${it.memberCount} org)`, W - 84, ry);
+            ctx.textAlign = 'left';
+          });
+        }
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        const link = document.createElement('a');
+        link.download = `rekap-paket-lebaran-${todayIso()}.jpg`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
       }
 
       function escapeHtml(str) {
@@ -3640,6 +3778,19 @@
       });
 
       document.getElementById('btnDownloadJpeg').addEventListener('click', downloadCardJpeg);
+      document.getElementById('btnDownloadRecapJpeg')?.addEventListener('click', downloadRecapJpeg);
+      document.getElementById('btnDownloadJpegAndOpenWa')?.addEventListener('click', () => {
+        const member = state.members.find((m) => m.id === selectedMemberId);
+        if (!member) {
+          alert('Pilih anggota terlebih dahulu.');
+          return;
+        }
+        downloadCardJpeg();
+        const waHref = document.getElementById('btnShareWaLink')?.getAttribute('href');
+        if (waHref && waHref !== '#') {
+          window.open(waHref, '_blank', 'noopener,noreferrer');
+        }
+      });
       document.getElementById('searchMemberInput').addEventListener('input', renderMemberList);
       document.getElementById('filterFrequencySelect').addEventListener('change', renderMemberList);
 
