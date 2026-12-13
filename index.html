@@ -1813,7 +1813,7 @@
         const member = state.members.find((m) => m.id === selectedMemberId);
 
         if (!member) {
-          wrapper.innerHTML = `<div class="p-8 text-center text-xs text-slate-500 bg-slate-50">Pilih atau simpan anggota untuk melihat kartu ber-background dan mengunduh JPEG.</div>`;
+          wrapper.innerHTML = `<div class="p-8 text-center text-xs text-slate-500 bg-slate-50">Pilih atau simpan anggota untuk melihat kartu member minimalis dan mengunduh JPEG.</div>`;
           waBtn.href = '#';
           drawCardCanvas(null, theme);
           return;
@@ -1826,7 +1826,8 @@
         const collected = paidCount * amount;
         const target = totalSlots * amount;
         const remaining = Math.max(0, target - collected);
-        const items = member.packageItems && member.packageItems.length ? member.packageItems : ['Isi paket belum diisi'];
+        const items = member.packageItems && member.packageItems.length ? member.packageItems : ['Sesuai kesepakatan paket'];
+        const leaderLabel = member.leaderName || state.leaderName || 'Koordinator Paket';
 
         const phoneClean = normalizePhone(member.phone);
         const msg = buildWaMessage(member);
@@ -1836,118 +1837,97 @@
 
         wrapper.innerHTML = `
           <div
-            class="grid grid-cols-1 sm:grid-cols-12 min-h-[300px]"
-            style="background: linear-gradient(135deg, ${theme.bgGradient[0]}, ${theme.bgGradient[1]}); color: ${theme.textDark};"
+            class="p-4 sm:p-5"
+            style="background: linear-gradient(135deg, ${theme.bgGradient[0]}, ${theme.bgGradient[1]});"
           >
-            <div class="sm:col-span-5 p-4 flex flex-col justify-between" style="background: ${theme.leftPanelBg};">
-              <div>
-                <div class="text-xs font-black tracking-wide uppercase" style="color: ${theme.accentPrimary};">
-                  ISI PAKET :
+            <div
+              class="rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4"
+              style="background: ${theme.boxBg}; border: 1.5px solid ${theme.boxBorder}; color: ${theme.textDark};"
+            >
+              <!-- Header Kartu -->
+              <div class="flex items-start justify-between gap-3 pb-3 border-b" style="border-color: ${theme.boxBorder};">
+                <div>
+                  <div class="text-[10px] font-extrabold uppercase tracking-widest" style="color: ${theme.accentPrimary};">
+                    Kartu Paket Lebaran
+                  </div>
+                  <div class="text-base sm:text-lg font-black tracking-tight mt-0.5" style="color: ${theme.textDark};">
+                    ${escapeHtml(member.packageLabel || 'Paket Lebaran')}
+                  </div>
                 </div>
-                <ul class="mt-2.5 space-y-1.5 text-xs font-semibold">
+                <span
+                  class="text-[11px] font-black px-3 py-1 rounded-full shrink-0"
+                  style="background: ${theme.badgeBg}; color: ${theme.badgeText};"
+                >
+                  ${paidCount} / ${totalSlots} ${cfg.unitPrefix.replace(' ke', '')}
+                </span>
+              </div>
+
+              <!-- Identitas Peserta -->
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider" style="color: ${theme.textMuted};">
+                  Nama Peserta
+                </div>
+                <div class="text-lg sm:text-xl font-black mt-0.5" style="color: ${theme.textDark};">
+                  ${escapeHtml(member.name || '-')}
+                </div>
+                ${
+                  member.phone
+                    ? `<div class="text-[11px] font-medium mt-0.5" style="color: ${theme.textMuted};">${escapeHtml(member.phone)}</div>`
+                    : ''
+                }
+              </div>
+
+              <!-- 3 Ringkasan Angka Utama Sejajar -->
+              <div
+                class="grid grid-cols-3 gap-2 p-3 rounded-xl"
+                style="background: ${theme.leftPanelBg}; border: 1px solid ${theme.boxBorder};"
+              >
+                <div>
+                  <div class="text-[10px] font-bold" style="color: ${theme.textMuted};">Setoran</div>
+                  <div class="text-xs sm:text-sm font-extrabold mt-0.5" style="color: ${theme.textDark};">
+                    ${formatRupiah(amount)}<span class="text-[10px] font-semibold">/${cfg.shortUnit}</span>
+                  </div>
+                </div>
+                <div class="border-l pl-2.5" style="border-color: ${theme.boxBorder};">
+                  <div class="text-[10px] font-bold" style="color: ${theme.textMuted};">Terkumpul</div>
+                  <div class="text-xs sm:text-sm font-extrabold mt-0.5" style="color: ${theme.badgeText};">
+                    ${formatRupiah(collected)}
+                  </div>
+                </div>
+                <div class="border-l pl-2.5" style="border-color: ${theme.boxBorder};">
+                  <div class="text-[10px] font-bold" style="color: ${theme.textMuted};">Sisa</div>
+                  <div class="text-xs sm:text-sm font-extrabold mt-0.5" style="color: ${theme.accentPrimary};">
+                    ${formatRupiah(remaining)}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Isi Paket 2 Kolom Ringkas -->
+              <div>
+                <div class="text-[10px] font-extrabold uppercase tracking-wider mb-1.5" style="color: ${theme.accentPrimary};">
+                  Isi Paket
+                </div>
+                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs font-medium" style="color: ${theme.textDark};">
                   ${items
-                    .slice(0, 8)
+                    .slice(0, 10)
                     .map(
                       (item) =>
-                        `<li class="pb-1 border-b" style="border-color: ${theme.boxBorder};">• ${escapeHtml(item)}</li>`
+                        `<li class="flex items-start gap-1.5"><span style="color: ${theme.accentPrimary};">•</span><span>${escapeHtml(item)}</span></li>`
                     )
                     .join('')}
                 </ul>
               </div>
-              <div class="pt-3 text-[10px] font-bold" style="color: ${theme.textMuted};">
-                ${escapeHtml(member.leaderName || state.leaderName || 'Koordinator Paket')}
-              </div>
-            </div>
 
-            <div class="sm:col-span-7 p-4 flex flex-col justify-between relative">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color: ${theme.accentPrimary};">
-                    Kartu Setoran Digital
-                  </div>
-                  <div class="text-lg font-black leading-tight mt-0.5">Kartu Paket Lebaran</div>
-                  <div class="text-xs font-extrabold" style="color: ${theme.accentPrimary};">
-                    ${escapeHtml(member.packageLabel)}
-                  </div>
-                  <div class="text-[11px] font-bold mt-0.5" style="color: ${theme.textMuted};">
-                    Penanggung Jawab: ${escapeHtml(member.leaderName || state.leaderName || 'Koordinator Paket')}
-                  </div>
-                </div>
-                <span
-                  class="text-[10px] font-black px-2.5 py-1 rounded-full shrink-0"
-                  style="background: ${theme.badgeBg}; color: ${theme.badgeText};"
-                >
-                  ${paidCount}/${totalSlots} ${cfg.shortUnit}
-                </span>
-              </div>
-
-              <div
-                class="mt-3 p-3 rounded-2xl border space-y-1.5 text-xs"
-                style="background: ${theme.boxBg}; border-color: ${theme.boxBorder};"
-              >
-                <div class="flex justify-between gap-2">
-                  <span style="color: ${theme.textMuted};">Nama</span>
-                  <span class="font-extrabold text-right">${escapeHtml(member.name)}</span>
-                </div>
-                <div class="flex justify-between gap-2">
-                  <span style="color: ${theme.textMuted};">Cicilan</span>
-                  <span class="font-bold text-right">${cfg.label} • ${formatRupiah(amount)}/${cfg.shortUnit}</span>
-                </div>
-                <div class="flex justify-between gap-2">
-                  <span style="color: ${theme.textMuted};">Terkumpul</span>
-                  <span class="font-extrabold text-right" style="color: ${theme.badgeText};">${formatRupiah(collected)}</span>
-                </div>
-                <div class="flex justify-between gap-2">
-                  <span style="color: ${theme.textMuted};">Kekurangan</span>
-                  <span class="font-extrabold text-right" style="color: ${theme.accentPrimary};">${formatRupiah(remaining)}</span>
-                </div>
+              <!-- Footer Minimalis -->
+              <div class="pt-2.5 border-t flex items-center justify-between gap-2 text-[10px] font-semibold" style="border-color: ${theme.boxBorder}; color: ${theme.textMuted};">
+                <span>Ketua: ${escapeHtml(leaderLabel)}</span>
+                <span>${todayIso()}</span>
               </div>
             </div>
           </div>
         `;
 
         drawCardCanvas(member, theme);
-      }
-
-      function drawCrescentAndLantern(ctx, cx, cy, radius, fillColor, highlightColor) {
-        ctx.save();
-        ctx.fillStyle = highlightColor;
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.fill();
-
-        const lx = cx - radius * 1.4;
-        const ly = cy + radius * 1.1;
-        ctx.strokeStyle = fillColor;
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(lx, ly - 16);
-        ctx.lineTo(lx, ly - 6);
-        ctx.stroke();
-
-        ctx.fillStyle = fillColor;
-        ctx.beginPath();
-        ctx.roundRect(lx - 10, ly - 6, 20, 26, 6);
-        ctx.fill();
-
-        ctx.fillStyle = highlightColor;
-        ctx.beginPath();
-        ctx.arc(lx, ly + 7, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      function drawDomeSilhouette(ctx, x, y, w, h, fillColor) {
-        ctx.save();
-        ctx.fillStyle = fillColor;
-        ctx.beginPath();
-        ctx.moveTo(x, y + h);
-        ctx.lineTo(x, y + h * 0.45);
-        ctx.quadraticCurveTo(x + w * 0.5, y - h * 0.25, x + w, y + h * 0.45);
-        ctx.lineTo(x + w, y + h);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
       }
 
       function drawCardCanvas(member, theme) {
@@ -1969,81 +1949,46 @@
           return;
         }
 
+        // 1. Latar luar lembut berbingkai kartu member elegan
         const grad = ctx.createLinearGradient(0, 0, W, H);
         grad.addColorStop(0, theme.bgGradient[0]);
         grad.addColorStop(1, theme.bgGradient[1]);
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, W, H);
 
-        const leftW = 470;
-        ctx.fillStyle = theme.leftPanelBg;
-        ctx.fillRect(0, 0, leftW, H);
+        // 2. Kartu utama bersih di tengah (tanpa siluet/ornamen ramai)
+        const pad = 42;
+        const cardX = pad;
+        const cardY = pad;
+        const cardW = W - pad * 2;
+        const cardH = H - pad * 2;
 
-        ctx.strokeStyle = theme.boxBorder;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(leftW, 0);
-        ctx.lineTo(leftW, H);
-        ctx.stroke();
-
-        drawDomeSilhouette(ctx, leftW + 140, H - 150, 440, 150, theme.ornamentFill);
-        drawCrescentAndLantern(ctx, W - 95, 92, 26, theme.ornamentFill, theme.ornamentHighlight);
-
-        ctx.fillStyle = theme.accentPrimary;
-        ctx.font = 'bold 28px sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('ISI PAKET :', 44, 68);
-
-        const items = member.packageItems && member.packageItems.length ? member.packageItems : ['Sesuai paket terdaftar'];
-        ctx.fillStyle = theme.textDark;
-        ctx.font = '600 22px sans-serif';
-        let itemY = 122;
-        items.slice(0, 11).forEach((item) => {
-          const line = `• ${item}`;
-          ctx.fillText(line.slice(0, 34), 44, itemY);
-          ctx.strokeStyle = theme.boxBorder;
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(44, itemY + 12);
-          ctx.lineTo(leftW - 44, itemY + 12);
-          ctx.stroke();
-          itemY += 50;
-        });
-
-        ctx.fillStyle = theme.textMuted;
-        ctx.font = 'bold 18px sans-serif';
-        ctx.fillText(String(member.leaderName || state.leaderName || 'Koordinator Paket').slice(0, 38), 44, H - 36);
-
-        const rightX = leftW + 48;
-        ctx.fillStyle = theme.accentPrimary;
-        ctx.font = 'bold 18px sans-serif';
-        ctx.fillText('KARTU SETORAN DIGITAL LEBARAN', rightX, 64);
-
-        ctx.fillStyle = theme.textDark;
-        ctx.font = 'bold 44px sans-serif';
-        ctx.fillText('Kartu Paket Lebaran', rightX, 118);
-
-        ctx.fillStyle = theme.accentPrimary;
-        ctx.font = 'bold 26px sans-serif';
-        ctx.fillText(String(member.packageLabel || '').slice(0, 38), rightX, 154);
-
-        ctx.fillStyle = theme.textMuted;
-        ctx.font = 'bold 18px sans-serif';
-        ctx.fillText(`Penanggung Jawab: ${String(member.leaderName || state.leaderName || 'Koordinator Paket').slice(0, 30)}`, rightX, 180);
-
-        const boxX = rightX;
-        const boxY = 202;
-        const boxW = W - rightX - 48;
-        const boxH = 358;
-
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.10)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 8;
         ctx.fillStyle = theme.boxBg;
         ctx.beginPath();
-        ctx.roundRect(boxX, boxY, boxW, boxH, 24);
+        ctx.roundRect(cardX, cardY, cardW, cardH, 28);
         ctx.fill();
+        ctx.restore();
+
+        // Bingkai luar & garis aksen dalam tipis (double hairline frame)
+        ctx.strokeStyle = theme.boxBorder;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(cardX, cardY, cardW, cardH, 28);
+        ctx.stroke();
 
         ctx.strokeStyle = theme.boxBorder;
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(cardX + 12, cardY + 12, cardW - 24, cardH - 24, 20);
         ctx.stroke();
+
+        const innerX = cardX + 48;
+        const innerRight = cardX + cardW - 48;
+        const innerW = innerRight - innerX;
 
         const cfg = FREQ_CONFIG[member.frequency] || FREQ_CONFIG.mingguan;
         const totalSlots = Math.max(1, Math.min(MAX_SLOTS, Number(member.totalSlots || MAX_SLOTS)));
@@ -2052,43 +1997,156 @@
         const collected = paidCount * amount;
         const target = totalSlots * amount;
         const remaining = Math.max(0, target - collected);
+        const unitWord = cfg.unitPrefix.replace(' ke', '');
 
-        const rows = [
-          ['NAMA PESERTA', member.name || '-'],
-          ['NO. TELP / WA', member.phone || '-'],
-          ['POLA CICILAN', `${cfg.label} (${formatRupiah(amount)}/${cfg.shortUnit})`],
-          ['PROGRES SETORAN', `${paidCount} dari ${totalSlots} ${cfg.unitPrefix.toLowerCase()}`],
-          ['TOTAL TERKUMPUL', `${formatRupiah(collected)} / ${formatRupiah(target)}`],
-          ['SISA KEKURANGAN', formatRupiah(remaining)]
+        // 3. Header: Judul & Nama Paket di kiri, Pill Progres di kanan
+        ctx.textAlign = 'left';
+        ctx.fillStyle = theme.accentPrimary;
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText('KARTU PAKET LEBARAN', innerX, cardY + 66);
+
+        ctx.fillStyle = theme.textDark;
+        ctx.font = 'bold 34px sans-serif';
+        ctx.fillText(String(member.packageLabel || 'Paket Lebaran').slice(0, 36), innerX, cardY + 108);
+
+        // Pill progres kanan atas
+        const badgeText = `${paidCount} / ${totalSlots} ${unitWord}`;
+        ctx.font = 'bold 22px sans-serif';
+        const badgeTextW = ctx.measureText(badgeText).width;
+        const badgeW = badgeTextW + 44;
+        const badgeH = 44;
+        const badgeX = innerRight - badgeW;
+        const badgeY = cardY + 56;
+
+        ctx.fillStyle = theme.badgeBg;
+        ctx.beginPath();
+        ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 22);
+        ctx.fill();
+
+        ctx.fillStyle = theme.badgeText;
+        ctx.textAlign = 'center';
+        ctx.fillText(badgeText, badgeX + badgeW / 2, badgeY + 29);
+
+        // Garis pemisah header tipis
+        ctx.strokeStyle = theme.boxBorder;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(innerX, cardY + 132);
+        ctx.lineTo(innerRight, cardY + 132);
+        ctx.stroke();
+
+        // 4. Nama Peserta (Fokus utama, besar dan bersih)
+        ctx.textAlign = 'left';
+        ctx.fillStyle = theme.textMuted;
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText('NAMA PESERTA', innerX, cardY + 168);
+
+        ctx.fillStyle = theme.textDark;
+        ctx.font = 'bold 38px sans-serif';
+        ctx.fillText(String(member.name || '-').slice(0, 34), innerX, cardY + 210);
+
+        if (member.phone) {
+          ctx.fillStyle = theme.textMuted;
+          ctx.font = '600 18px sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(String(member.phone).slice(0, 22), innerRight, cardY + 206);
+        }
+
+        // 5. Tiga Kotak Ringkasan Angka Utama Sejajar (Setoran | Terkumpul | Sisa)
+        const statsY = cardY + 236;
+        const statsH = 104;
+        ctx.fillStyle = theme.leftPanelBg;
+        ctx.beginPath();
+        ctx.roundRect(innerX, statsY, innerW, statsH, 18);
+        ctx.fill();
+
+        ctx.strokeStyle = theme.boxBorder;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        const colW = innerW / 3;
+        const statCols = [
+          {
+            label: `SETORAN (${cfg.label.toUpperCase()})`,
+            val: `${formatRupiah(amount)} / ${cfg.shortUnit}`,
+            color: theme.textDark
+          },
+          {
+            label: 'TERKUMPUL',
+            val: formatRupiah(collected),
+            color: theme.badgeText
+          },
+          {
+            label: 'SISA KEKURANGAN',
+            val: formatRupiah(remaining),
+            color: theme.accentPrimary
+          }
         ];
 
-        let rowY = boxY + 52;
-        rows.forEach(([label, val], idx) => {
-          ctx.fillStyle = theme.textMuted;
-          ctx.font = 'bold 18px sans-serif';
-          ctx.textAlign = 'left';
-          ctx.fillText(label, boxX + 28, rowY);
-
-          ctx.fillStyle = idx === 4 ? theme.badgeText : idx === 5 ? theme.accentPrimary : theme.textDark;
-          ctx.font = 'bold 22px sans-serif';
-          ctx.textAlign = 'right';
-          ctx.fillText(String(val).slice(0, 30), boxX + boxW - 28, rowY);
-
-          if (idx < rows.length - 1) {
+        statCols.forEach((col, idx) => {
+          const cx = innerX + idx * colW;
+          if (idx > 0) {
             ctx.strokeStyle = theme.boxBorder;
             ctx.lineWidth = 1.5;
             ctx.beginPath();
-            ctx.moveTo(boxX + 28, rowY + 18);
-            ctx.lineTo(boxX + boxW - 28, rowY + 18);
+            ctx.moveTo(cx, statsY + 18);
+            ctx.lineTo(cx, statsY + statsH - 18);
             ctx.stroke();
           }
-          rowY += 56;
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = theme.textMuted;
+          ctx.font = 'bold 14px sans-serif';
+          ctx.fillText(col.label, cx + 24, statsY + 38);
+
+          ctx.fillStyle = col.color;
+          ctx.font = 'bold 26px sans-serif';
+          ctx.fillText(col.val, cx + 24, statsY + 76);
         });
 
+        // 6. Isi Paket (2 Kolom rapi tanpa garis-garis ramai)
+        const itemsStartY = statsY + statsH + 40;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = theme.accentPrimary;
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText('ISI PAKET', innerX, itemsStartY);
+
+        const items = member.packageItems && member.packageItems.length ? member.packageItems : ['Sesuai kesepakatan paket'];
+        const displayItems = items.slice(0, 10);
+        const halfColW = innerW / 2;
+
+        displayItems.forEach((item, idx) => {
+          const col = idx % 2;
+          const row = Math.floor(idx / 2);
+          const ix = innerX + col * halfColW;
+          const iy = itemsStartY + 34 + row * 34;
+
+          ctx.fillStyle = theme.accentPrimary;
+          ctx.font = 'bold 20px sans-serif';
+          ctx.fillText('•', ix, iy);
+
+          ctx.fillStyle = theme.textDark;
+          ctx.font = '600 20px sans-serif';
+          ctx.fillText(String(item).slice(0, 32), ix + 20, iy);
+        });
+
+        // 7. Footer Minimalis
+        const footerLineY = cardY + cardH - 54;
+        ctx.strokeStyle = theme.boxBorder;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(innerX, footerLineY);
+        ctx.lineTo(innerRight, footerLineY);
+        ctx.stroke();
+
+        const leaderLabel = member.leaderName || state.leaderName || 'Koordinator Paket';
         ctx.textAlign = 'left';
         ctx.fillStyle = theme.textMuted;
-        ctx.font = 'bold 16px sans-serif';
-        ctx.fillText(`Tanggal cetak: ${todayIso()} • Tema: ${theme.name}`, rightX, H - 36);
+        ctx.font = '600 17px sans-serif';
+        ctx.fillText(`Penanggung Jawab: ${String(leaderLabel).slice(0, 42)}`, innerX, footerLineY + 30);
+
+        ctx.textAlign = 'right';
+        ctx.fillText(`Dicetak: ${todayIso()}`, innerRight, footerLineY + 30);
       }
 
       function downloadCardJpeg() {
