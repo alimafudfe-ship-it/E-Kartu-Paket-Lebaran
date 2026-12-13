@@ -213,7 +213,158 @@
   </div>
 
   <!-- Header & Navigasi 5 Tab -->
-  <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg sticky top-0 z-30">
+    <!-- ===================================================================== -->
+  <!-- MODAL AKTIVASI LISENSI e-PAKET LEBARAN                                  -->
+  <!-- ===================================================================== -->
+  <div
+    id="licenseModal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
+  >
+    <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 text-slate-900 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-rose-100 text-rose-700 px-2.5 py-0.5 rounded-full">
+            AKTIVASI LISENSI APLIKASI
+          </span>
+          <h2 class="text-lg sm:text-xl font-black text-slate-900 mt-1">Beli &amp; Aktifkan e-Paket Lebaran</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Data anggota &amp; pembukuan tetap tersimpan aman di perangkat Anda.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="btnCloseLicenseModal"
+          aria-label="Tutup modal aktivasi"
+          class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center shrink-0 transition"
+        >
+          &times;
+        </button>
+      </div>
+
+      <!-- Info kuota trial -->
+      <div id="licenseTrialBanner" class="bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5 text-xs text-amber-950">
+        <div class="flex items-center justify-between font-bold">
+          <span>Mode Trial Gratis</span>
+          <span id="licenseQuotaText">0 / 10 Anggota</span>
+        </div>
+        <p id="licenseTrialSubtext" class="text-[11px] text-amber-800 mt-0.5">
+          Batas trial 10 input anggota. Setelah mencapai batas, masukkan kode aktivasi untuk melanjutkan.
+        </p>
+      </div>
+
+      <!-- ID Perangkat -->
+      <div class="bg-rose-50/70 border border-rose-200/80 rounded-2xl p-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-rose-700">
+            ID PERANGKAT ANDA (HP / PC)
+          </div>
+          <div id="deviceIdDisplay" class="text-sm font-black text-slate-900 tracking-wide truncate mt-0.5">
+            EPL-XXXX-XXXX
+          </div>
+        </div>
+        <button
+          type="button"
+          id="btnCopyDeviceId"
+          class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 text-xs font-extrabold shrink-0 transition"
+        >
+          Salin ID
+        </button>
+      </div>
+
+      <!-- Pilihan Paket Lisensi -->
+      <div class="space-y-2" role="radiogroup" aria-label="Pilihan Paket Lisensi">
+        <button
+          type="button"
+          data-plan="monthly"
+          class="license-plan-card w-full text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-rose-300 bg-white flex items-center justify-between gap-2 transition"
+        >
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-extrabold text-slate-900">Bulanan (30 Hari)</span>
+              <span class="text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">Fleksibel</span>
+            </div>
+            <div class="text-xs font-extrabold text-emerald-700 mt-0.5">Rp 29.000 / bulan</div>
+          </div>
+          <span class="plan-radio w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+        </button>
+
+        <button
+          type="button"
+          data-plan="yearly"
+          class="license-plan-card w-full text-left p-3 rounded-2xl border-2 border-rose-600 bg-rose-50/50 flex items-center justify-between gap-2 transition"
+        >
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-extrabold text-slate-900">Tahunan (365 Hari)</span>
+              <span class="text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">Paling Hemat</span>
+            </div>
+            <div class="text-xs font-extrabold text-emerald-700 mt-0.5">Rp 199.000 / tahun</div>
+          </div>
+          <span class="plan-radio w-5 h-5 rounded-full bg-rose-600 border-2 border-rose-600 text-white text-[11px] font-black flex items-center justify-center shrink-0">&#10003;</span>
+        </button>
+
+        <button
+          type="button"
+          data-plan="permanent"
+          class="license-plan-card w-full text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-rose-300 bg-white flex items-center justify-between gap-2 transition"
+        >
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-extrabold text-slate-900">Permanen</span>
+              <span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">Sekali Bayar</span>
+            </div>
+            <div class="text-xs font-extrabold text-emerald-700 mt-0.5">Rp 299.000 / permanen</div>
+          </div>
+          <span class="plan-radio w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+        </button>
+      </div>
+
+      <!-- Langkah 1: Pemesanan & Pembayaran via WA -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+        <div class="text-xs font-extrabold text-slate-900">Langkah 1: Pemesanan &amp; Aktivasi</div>
+        <p class="text-[11px] text-slate-600 leading-relaxed">
+          Hubungi Admin / WA: <strong class="text-slate-900">085697834766</strong> dengan menyertakan ID Perangkat &amp; paket pilihan Anda.
+        </p>
+        <a
+          id="btnOrderLicenseWa"
+          href="https://wa.me/6285697834766"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-2 transition shadow-sm"
+        >
+          <span>Kirim ID Perangkat &amp; Pesan Paket via WA</span>
+        </a>
+      </div>
+
+      <!-- Langkah 2: Masukkan Kode Aktivasi -->
+      <form id="activateLicenseForm" class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
+        <div class="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+          <span>&#128273;</span>
+          <span>Langkah 2: Masukkan Kode Aktivasi</span>
+        </div>
+        <p class="text-[11px] text-slate-600">
+          Masukkan kode aktivasi yang dikirim admin sesuai ID Perangkat di atas.
+        </p>
+        <input
+          type="text"
+          id="activationCodeInput"
+          autocomplete="off"
+          placeholder="CONTOH: EPL-Y-20271213-XXXXXX"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-amber-300 focus:border-emerald-700 focus:outline-none text-xs font-extrabold uppercase tracking-wider text-slate-900"
+        />
+        <p id="activationErrorMsg" class="hidden text-[11px] font-bold text-rose-600"></p>
+        <p id="activationSuccessMsg" class="hidden text-[11px] font-bold text-emerald-700"></p>
+        <button
+          type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition"
+        >
+          Verifikasi &amp; Aktifkan Lisensi
+        </button>
+      </form>
+    </div>
+  </div>
+
+<header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3.5 space-y-3">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
@@ -231,6 +382,13 @@
           <span id="headerLeaderBadge" class="bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl font-semibold">
             Ketua: Belum Diatur
           </span>
+          <button
+            type="button"
+            id="btnOpenLicenseModal"
+            class="bg-amber-300/20 hover:bg-amber-300/30 border border-amber-300/40 text-amber-100 font-extrabold px-3 py-1.5 rounded-xl transition"
+          >
+            Trial (0/10)
+          </button>
           <button
             type="button"
             id="btnOpenSecurityModal"
@@ -917,7 +1075,7 @@
               rel="noopener noreferrer"
               class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition"
             >
-              Kirim Bukti Cicilan/Setoran ke Anggota
+              Kirim Teks WA
             </a>
           </div>
         </div>
@@ -956,7 +1114,7 @@
               class="w-full h-auto rounded-2xl border border-slate-200 shadow-sm bg-slate-100"
             ></canvas>
             <p id="jpegStatusHint" class="text-[11px] text-slate-500">
-              Klik <strong>Unduh Kartu JPEG</strong> untuk menyimpan gambar kartu anggota.
+              Klik <strong>Unduh Kartu JPEG</strong> untuk menyimpan gambar (.jpg), lalu lampirkan gambar tersebut di chat WhatsApp (tautan <code class="font-bold">wa.me</code> hanya mengirim teks otomatis).
             </p>
           </div>
         </div>
@@ -1008,8 +1166,15 @@
           <div class="flex flex-wrap items-center gap-2 no-print">
             <button
               type="button"
+              id="btnDownloadRecapJpeg"
+              class="px-4 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-extrabold transition"
+            >
+              Unduh Gambar Rekap (JPEG)
+            </button>
+            <button
+              type="button"
               id="btnCopyShoppingRecap"
-              class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+              class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition"
             >
               Salin Daftar Belanja WA
             </button>
@@ -3111,7 +3276,131 @@
         document.body.removeChild(link);
 
         document.getElementById('jpegStatusHint').textContent =
-          `JPEG untuk "${member.name}" (${theme.name}) telah diunduh.`;
+          `JPEG untuk "${member.name}" (${theme.name}) telah diunduh. Lampirkan file .jpg tersebut di WhatsApp.`;
+      }
+
+      function downloadRecapJpeg() {
+        const scopedMembers =
+          shoppingScope === 'paid_full'
+            ? state.members.filter((m) => isMemberPaidFull(m))
+            : state.members;
+        const shoppingItems = computeShoppingItems(scopedMembers);
+
+        let totalCollected = 0;
+        let totalTarget = 0;
+        state.members.forEach((m) => {
+          const p = getPaidCount(m);
+          const amt = Number(m.amount || 0);
+          totalCollected += p * amt;
+          totalTarget += getMemberPackagePrice(m);
+        });
+        const totalRemaining = Math.max(0, totalTarget - totalCollected);
+
+        const itemRows = shoppingItems.slice(0, 14);
+        const W = 1200;
+        const H = Math.max(820, 460 + itemRows.length * 42);
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.fillStyle = '#FFFBEB';
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = '#064E3B';
+        ctx.fillRect(0, 0, W, 120);
+
+        ctx.fillStyle = '#FDE68A';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText('e-PAKET LEBARAN • PEMBUKUAN & BELANJA PARCEL', 48, 42);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 30px sans-serif';
+        ctx.fillText(`Rekap Kas & Belanja — ${state.leaderName || 'Koordinator Paket'}`, 48, 84);
+
+        ctx.fillStyle = '#D1FAE5';
+        ctx.font = '600 16px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`Tanggal: ${todayIso()}`, W - 48, 80);
+        ctx.textAlign = 'left';
+
+        const cards = [
+          { label: 'TOTAL ANGGOTA', val: `${state.members.length} Org`, color: '#0F172A' },
+          { label: 'KAS TERKUMPUL', val: formatRupiah(totalCollected), color: '#047857' },
+          { label: 'TARGET KAS', val: formatRupiah(totalTarget), color: '#0F172A' },
+          { label: 'SISA KEKURANGAN', val: formatRupiah(totalRemaining), color: '#B45309' }
+        ];
+
+        const gap = 20;
+        const cW = (W - 96 - gap * 3) / 4;
+        cards.forEach((c, i) => {
+          const x = 48 + i * (cW + gap);
+          const y = 146;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.roundRect(x, y, cW, 108, 16);
+          ctx.fill();
+          ctx.strokeStyle = '#CBD5E1';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#64748B';
+          ctx.font = 'bold 13px sans-serif';
+          ctx.fillText(c.label, x + 18, y + 34);
+
+          ctx.fillStyle = c.color;
+          ctx.font = 'bold 24px sans-serif';
+          ctx.fillText(c.val, x + 18, y + 76);
+        });
+
+        const boxY = 282;
+        const boxH = H - boxY - 40;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.roundRect(48, boxY, W - 96, boxH, 18);
+        ctx.fill();
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#064E3B';
+        ctx.font = 'bold 20px sans-serif';
+        const scopeLabel = shoppingScope === 'paid_full' ? 'Anggota Sudah Lunas' : 'Semua Anggota Terdaftar';
+        ctx.fillText(`Daftar Kebutuhan Barang (${scopeLabel} — ${scopedMembers.length} anggota)`, 72, boxY + 40);
+
+        if (itemRows.length === 0) {
+          ctx.fillStyle = '#64748B';
+          ctx.font = '18px sans-serif';
+          ctx.fillText('Belum ada rincian isi paket tercatat.', 72, boxY + 92);
+        } else {
+          itemRows.forEach((it, idx) => {
+            const ry = boxY + 84 + idx * 42;
+            ctx.fillStyle = idx % 2 === 0 ? '#FFFBEB' : '#FFFFFF';
+            ctx.fillRect(72, ry - 24, W - 144, 36);
+
+            ctx.fillStyle = '#0F172A';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText(`${idx + 1}. ${it.displayName}`, 84, ry);
+
+            const qtyLabel = it.unit === 'item'
+              ? `${formatQty(it.totalQty)} item`
+              : `${formatQty(it.totalQty)} ${it.unit}`;
+            ctx.fillStyle = '#047857';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(`${qtyLabel} (${it.memberCount} org)`, W - 84, ry);
+            ctx.textAlign = 'left';
+          });
+        }
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        const link = document.createElement('a');
+        link.download = `rekap-paket-lebaran-${todayIso()}.jpg`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
       }
 
       function escapeHtml(str) {
@@ -3332,6 +3621,7 @@
         renderCardSection();
         renderRecapSection();
         applyPageTheme(getActiveTheme());
+        if (typeof updateLicenseHeaderBadge === 'function') updateLicenseHeaderBadge();
       }
 
       // Event Listeners
@@ -3549,6 +3839,15 @@
           return;
         }
 
+        const existingCheck = existingId ? state.members.find((m) => m.id === existingId) : null;
+        const isEditExisting = Boolean(
+          existingCheck && String(existingCheck.name || '').trim().toLowerCase() === name.toLowerCase()
+        );
+        if (!isEditExisting && isTrialLimitReached()) {
+          openLicenseModal(true);
+          return;
+        }
+
         if (leaderName) state.leaderName = leaderName;
 
         const existingMember = existingId ? state.members.find((m) => m.id === existingId) : null;
@@ -3601,6 +3900,7 @@
         renderAll();
         selectMember(selectedMemberId);
         alert(`Data anggota "${name}" tersimpan (Total: ${state.members.length} anggota).`);
+        maybeTriggerTrialPopupAfterMemberSave();
       });
 
       document.getElementById('btnDeleteMember').addEventListener('click', () => {
@@ -3640,6 +3940,7 @@
       });
 
       document.getElementById('btnDownloadJpeg').addEventListener('click', downloadCardJpeg);
+      document.getElementById('btnDownloadRecapJpeg')?.addEventListener('click', downloadRecapJpeg);
       document.getElementById('searchMemberInput').addEventListener('input', renderMemberList);
       document.getElementById('filterFrequencySelect').addEventListener('change', renderMemberList);
 
@@ -3744,7 +4045,328 @@
       }
       updatePendingPaySlotsText();
       setActiveTab(savedTab, false);
+      // =====================================================================
+      // SISTEM LISENSI TRIAL (10 INPUT ANGGOTA) & KODE AKTIVASI
+      // =====================================================================
+      const LICENSE_KEY = 'epakets_lebaran_license_v1';
+      const DEVICE_ID_KEY = 'epakets_lebaran_device_id_v1';
+      const TRIAL_MEMBER_LIMIT = 10;
+      const ADMIN_WA_PHONE = '6285697834766';
+      const LICENSE_PLANS = {
+        monthly: { key: 'monthly', codeTag: 'M', label: 'Bulanan (30 Hari)', priceText: 'Rp 29.000 / bulan', days: 30 },
+        yearly: { key: 'yearly', codeTag: 'Y', label: 'Tahunan (365 Hari)', priceText: 'Rp 199.000 / tahun', days: 365 },
+        permanent: { key: 'permanent', codeTag: 'P', label: 'Permanen', priceText: 'Rp 299.000 / permanen', days: 0 }
+      };
+      let selectedLicensePlan = 'yearly';
+      let trialModalDismissedAtCount = -1;
+
+      function getOrCreateDeviceId() {
+        try {
+          const existing = localStorage.getItem(DEVICE_ID_KEY);
+          if (existing && /^[A-Z0-9-]{6,20}$/.test(existing)) return existing;
+        } catch (_) {}
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const part = (len) => {
+          let s = '';
+          for (let i = 0; i < len; i++) s += chars[Math.floor(Math.random() * chars.length)];
+          return s;
+        };
+        const id = `EPL-${part(4)}-${part(4)}`;
+        try {
+          localStorage.setItem(DEVICE_ID_KEY, id);
+        } catch (_) {}
+        return id;
+      }
+
+      const DEVICE_ID = getOrCreateDeviceId();
+
+      function loadLicenseState() {
+        try {
+          const raw = localStorage.getItem(LICENSE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              active: Boolean(parsed.active),
+              plan: parsed.plan || '',
+              code: String(parsed.code || ''),
+              activatedAt: Number(parsed.activatedAt || 0),
+              expiresAt: parsed.expiresAt ? Number(parsed.expiresAt) : null
+            };
+          }
+        } catch (_) {}
+        return { active: false, plan: '', code: '', activatedAt: 0, expiresAt: null };
+      }
+
+      let licenseState = loadLicenseState();
+
+      function saveLicenseState() {
+        try {
+          localStorage.setItem(LICENSE_KEY, JSON.stringify(licenseState));
+        } catch (_) {}
+      }
+
+      function computeChecksumChar(seed) {
+        let sum = 0;
+        for (let i = 0; i < seed.length; i++) {
+          sum = (sum * 31 + seed.charCodeAt(i) * (i + 3)) % 9973;
+        }
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        return alphabet[sum % alphabet.length];
+      }
+
+      // Menghasilkan kode aktivasi valid untuk perangkat tertentu & paket tertentu
+      // Format: EPL-<M|Y|P>-<YYYYMMDD>-<5 CHAR ALPHANUMERIC + 1 CHECK CHAR>
+      function generateExpectedActivationCode(deviceId, planKey, dateStr) {
+        const plan = LICENSE_PLANS[planKey] || LICENSE_PLANS.yearly;
+        const cleanDev = String(deviceId || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+        const cleanDate = String(dateStr || '').replace(/[^0-9]/g, '');
+        const base = `${cleanDev}|${plan.codeTag}|${cleanDate}`;
+        let h1 = 2166136261;
+        let h2 = 1315423911;
+        for (let i = 0; i < base.length; i++) {
+          const ch = base.charCodeAt(i);
+          h1 ^= ch;
+          h1 = Math.imul(h1, 16777619);
+          h2 = ((h2 << 5) + h2 + ch) >>> 0;
+        }
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let body = '';
+        let mix = ((h1 >>> 0) ^ (h2 >>> 0)) >>> 0;
+        for (let i = 0; i < 5; i++) {
+          body += alphabet[mix % alphabet.length];
+          mix = (Math.imul(mix, 1664525) + 1013904223 + i * 97) >>> 0;
+        }
+        const chk = computeChecksumChar(cleanDev + plan.codeTag + cleanDate + body);
+        return `EPL-${plan.codeTag}-${cleanDate}-${body}${chk}`;
+      }
+
+      function verifyActivationCode(rawCode) {
+        const norm = String(rawCode || '').trim().toUpperCase().replace(/\s+/g, '');
+        const match = norm.match(/^EPL-([MYP])-(\d{8})-([A-Z0-9]{6})$/);
+        if (!match) {
+          return { valid: false, message: 'Format kode tidak valid. Contoh: EPL-Y-20271213-XXXXXX' };
+        }
+        const tag = match[1];
+        const dateStr = match[2];
+        const token = match[3];
+        const body = token.slice(0, 5);
+        const chk = token.slice(5);
+        const cleanDev = DEVICE_ID.replace(/[^A-Z0-9]/gi, '').toUpperCase();
+
+        if (computeChecksumChar(cleanDev + tag + dateStr + body) !== chk) {
+          return { valid: false, message: 'Kode aktivasi tidak cocok dengan ID Perangkat ini.' };
+        }
+
+        const planEntry = Object.values(LICENSE_PLANS).find((p) => p.codeTag === tag) || LICENSE_PLANS.yearly;
+        const expected = generateExpectedActivationCode(DEVICE_ID, planEntry.key, dateStr);
+        if (norm !== expected) {
+          return { valid: false, message: 'Kode aktivasi tidak sesuai untuk ID Perangkat Anda.' };
+        }
+
+        const now = Date.now();
+        let expiresAt = null;
+        if (planEntry.days > 0) {
+          expiresAt = now + planEntry.days * 24 * 60 * 60 * 1000;
+        }
+        return {
+          valid: true,
+          plan: planEntry.key,
+          planLabel: planEntry.label,
+          code: norm,
+          activatedAt: now,
+          expiresAt
+        };
+      }
+
+      function isLicenseActive() {
+        if (!licenseState.active) return false;
+        if (licenseState.expiresAt && Date.now() > Number(licenseState.expiresAt)) {
+          licenseState.active = false;
+          saveLicenseState();
+          return false;
+        }
+        return true;
+      }
+
+      function getMemberCount() {
+        return Array.isArray(state.members) ? state.members.length : 0;
+      }
+
+      function isTrialLimitReached() {
+        if (isLicenseActive()) return false;
+        return getMemberCount() >= TRIAL_MEMBER_LIMIT;
+      }
+
+      function updateOrderWaLink() {
+        const waEl = document.getElementById('btnOrderLicenseWa');
+        if (!waEl) return;
+        const plan = LICENSE_PLANS[selectedLicensePlan] || LICENSE_PLANS.yearly;
+        const text = [
+          "Assalamu'alaikum Admin e-Paket Lebaran",
+          'Saya ingin aktivasi lisensi aplikasi:',
+          `• ID Perangkat: *${DEVICE_ID}*`,
+          `• Paket Pilihan: *${plan.label}* (${plan.priceText})`,
+          `• Jumlah Input Anggota Saat Ini: ${getMemberCount()}/${TRIAL_MEMBER_LIMIT}`
+        ].join('\n');
+        waEl.href = `https://wa.me/${ADMIN_WA_PHONE}?text=${encodeURIComponent(text)}`;
+      }
+
+      function selectLicensePlanUI(planKey) {
+        selectedLicensePlan = LICENSE_PLANS[planKey] ? planKey : 'yearly';
+        document.querySelectorAll('.license-plan-card').forEach((card) => {
+          const isSel = card.getAttribute('data-plan') === selectedLicensePlan;
+          card.className = isSel
+            ? 'license-plan-card w-full text-left p-3 rounded-2xl border-2 border-rose-600 bg-rose-50/50 flex items-center justify-between gap-2 transition'
+            : 'license-plan-card w-full text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-rose-300 bg-white flex items-center justify-between gap-2 transition';
+          const radio = card.querySelector('.plan-radio');
+          if (radio) {
+            if (isSel) {
+              radio.className = 'plan-radio w-5 h-5 rounded-full bg-rose-600 border-2 border-rose-600 text-white text-[11px] font-black flex items-center justify-center shrink-0';
+              radio.innerHTML = '&#10003;';
+            } else {
+              radio.className = 'plan-radio w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0';
+              radio.innerHTML = '';
+            }
+          }
+        });
+        updateOrderWaLink();
+      }
+
+      function updateLicenseHeaderBadge() {
+        const badge = document.getElementById('btnOpenLicenseModal');
+        const quotaEl = document.getElementById('licenseQuotaText');
+        const subEl = document.getElementById('licenseTrialSubtext');
+        const bannerEl = document.getElementById('licenseTrialBanner');
+        const count = getMemberCount();
+
+        if (isLicenseActive()) {
+          const planObj = LICENSE_PLANS[licenseState.plan];
+          const label = planObj ? planObj.label.split(' ')[0] : 'Aktif';
+          if (badge) {
+            badge.textContent = `Lisensi ${label}`;
+            badge.className = 'bg-emerald-400/25 hover:bg-emerald-400/35 border border-emerald-300/50 text-emerald-100 font-extrabold px-3 py-1.5 rounded-xl transition';
+          }
+          if (quotaEl) quotaEl.textContent = `Lisensi Aktif (${planObj ? planObj.label : 'Penuh'})`;
+          if (subEl) {
+            subEl.textContent = licenseState.expiresAt
+              ? `Berlaku sampai: ${new Date(Number(licenseState.expiresAt)).toLocaleDateString('id-ID')}`
+              : 'Lisensi aktif tanpa batas kuota input anggota.';
+          }
+          if (bannerEl) bannerEl.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2.5 text-xs text-emerald-950';
+          return;
+        }
+
+        if (badge) {
+          badge.textContent = `Trial (${count}/${TRIAL_MEMBER_LIMIT})`;
+          badge.className = count >= TRIAL_MEMBER_LIMIT
+            ? 'bg-rose-500 hover:bg-rose-400 border border-rose-300 text-white font-extrabold px-3 py-1.5 rounded-xl transition'
+            : 'bg-amber-300/20 hover:bg-amber-300/30 border border-amber-300/40 text-amber-100 font-extrabold px-3 py-1.5 rounded-xl transition';
+        }
+        if (quotaEl) quotaEl.textContent = `${Math.min(count, TRIAL_MEMBER_LIMIT)} / ${TRIAL_MEMBER_LIMIT} Anggota`;
+        if (subEl) {
+          subEl.textContent = count >= TRIAL_MEMBER_LIMIT
+            ? `Batas trial ${TRIAL_MEMBER_LIMIT} input anggota telah tercapai. Masukkan kode aktivasi untuk menambah anggota baru.`
+            : `Sisa kuota trial: ${Math.max(0, TRIAL_MEMBER_LIMIT - count)} input anggota lagi.`;
+        }
+        if (bannerEl) bannerEl.className = 'bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5 text-xs text-amber-950';
+      }
+
+      function openLicenseModal(forceLimitMode = false) {
+        const devEl = document.getElementById('deviceIdDisplay');
+        if (devEl) devEl.textContent = DEVICE_ID;
+        selectLicensePlanUI(selectedLicensePlan);
+        updateLicenseHeaderBadge();
+        updateOrderWaLink();
+        const errEl = document.getElementById('activationErrorMsg');
+        const okEl = document.getElementById('activationSuccessMsg');
+        if (errEl) errEl.classList.add('hidden');
+        if (okEl) okEl.classList.add('hidden');
+        if (forceLimitMode) {
+          trialModalDismissedAtCount = -1;
+        }
+        document.getElementById('licenseModal')?.classList.remove('hidden');
+      }
+
+      function initLicenseSystem() {
+        updateLicenseHeaderBadge();
+        updateOrderWaLink();
+
+        document.getElementById('btnOpenLicenseModal')?.addEventListener('click', () => {
+          openLicenseModal(false);
+        });
+
+        document.getElementById('btnCloseLicenseModal')?.addEventListener('click', () => {
+          trialModalDismissedAtCount = getMemberCount();
+          document.getElementById('licenseModal')?.classList.add('hidden');
+        });
+
+        document.getElementById('btnCopyDeviceId')?.addEventListener('click', () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(DEVICE_ID).then(
+              () => alert(`ID Perangkat "${DEVICE_ID}" disalin.`),
+              () => prompt('Salin ID Perangkat:', DEVICE_ID)
+            );
+          } else {
+            prompt('Salin ID Perangkat:', DEVICE_ID);
+          }
+        });
+
+        document.querySelectorAll('.license-plan-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            selectLicensePlanUI(card.getAttribute('data-plan') || 'yearly');
+          });
+        });
+
+        document.getElementById('activateLicenseForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('activationCodeInput');
+          const errEl = document.getElementById('activationErrorMsg');
+          const okEl = document.getElementById('activationSuccessMsg');
+          const codeVal = String(inp?.value || '').trim();
+
+          const res = verifyActivationCode(codeVal);
+          if (!res.valid) {
+            if (okEl) okEl.classList.add('hidden');
+            if (errEl) {
+              errEl.textContent = res.message;
+              errEl.classList.remove('hidden');
+            }
+            inp?.focus();
+            return;
+          }
+
+          licenseState = {
+            active: true,
+            plan: res.plan,
+            code: res.code,
+            activatedAt: res.activatedAt,
+            expiresAt: res.expiresAt
+          };
+          saveLicenseState();
+          updateLicenseHeaderBadge();
+
+          if (errEl) errEl.classList.add('hidden');
+          if (okEl) {
+            okEl.textContent = `Lisensi ${res.planLabel} berhasil diaktifkan!`;
+            okEl.classList.remove('hidden');
+          }
+          setTimeout(() => {
+            document.getElementById('licenseModal')?.classList.add('hidden');
+          }, 700);
+        });
+      }
+
+      function maybeTriggerTrialPopupAfterMemberSave() {
+        updateLicenseHeaderBadge();
+        if (isLicenseActive()) return;
+        const count = getMemberCount();
+        if (count >= TRIAL_MEMBER_LIMIT && trialModalDismissedAtCount !== count) {
+          openLicenseModal(true);
+        }
+      }
+
       initSecuritySystem();
+      initLicenseSystem();
     })();
   </script>
 </body>
