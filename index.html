@@ -97,7 +97,7 @@
         <div class="lg:col-span-4 bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-base font-extrabold text-slate-900">Daftar Anggota</h2>
+              <h2 class="text-base font-extrabold text-slate-900">Data Anggota</h2>
               <p class="text-xs text-slate-500">Klik nama untuk edit atau centang setoran.</p>
             </div>
             <button
@@ -1565,9 +1565,23 @@
         document.getElementById('packageLabelInput').value = member.packageLabel || '';
         document.getElementById('leaderNameInput').value = member.leaderName || state.leaderName || '';
         document.getElementById('frequencyInput').value = member.frequency || 'mingguan';
-        document.getElementById('installmentAmountInput').value = member.amount || 10000;
-        syncInstallmentPresetSelect(member.amount || 10000);
+        const amtVal = Number(member.amount || 10000);
+        document.getElementById('installmentAmountInput').value = amtVal;
+        syncInstallmentPresetSelect(amtVal);
         renderCatalogPackages(member.packageLabel || '');
+        const pkgSel = document.getElementById('packageChoiceSelect');
+        if (pkgSel) {
+          const matchedPkg = (state.packages || []).find(
+            (p) => String(p.name || '').trim().toLowerCase() === String(member.packageLabel || '').trim().toLowerCase()
+          );
+          if (matchedPkg) {
+            pkgSel.value = matchedPkg.id;
+          } else if (member.packageLabel) {
+            pkgSel.value = '__manual__';
+          } else {
+            pkgSel.value = '';
+          }
+        }
         document.getElementById('installmentCountInput').value = member.totalSlots || MAX_SLOTS;
         document.getElementById('packageItemsInput').value = (member.packageItems || []).join('\n');
 
