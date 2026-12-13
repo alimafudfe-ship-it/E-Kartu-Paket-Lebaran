@@ -34,14 +34,14 @@
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <span id="headerLeaderBadge" class="bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl font-semibold">
-            Ketua: Ibu Koordinator
+            Ketua: Belum Diatur
           </span>
           <button
             type="button"
             id="btnResetSample"
             class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl transition"
           >
-            Muat Contoh Data
+            Kosongkan Data
           </button>
         </div>
       </div>
@@ -537,7 +537,7 @@
             <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-1">
               <div class="text-xs font-extrabold text-slate-800">Contoh Data Pengujian</div>
               <p class="text-[11px] text-slate-600">
-                Gunakan tombol <strong>Muat Contoh Data</strong> di bagian atas jika ingin mencoba data simulasi anggota &amp; setoran.
+                Gunakan tombol <strong>Kosongkan Data</strong> di bagian atas jika ingin mencoba data simulasi anggota &amp; setoran.
               </p>
             </div>
           </div>
@@ -950,74 +950,16 @@
         }
       };
 
-      const DEFAULT_MASTER_GOODS = [
-        'Beras 5 kg',
-        'Minyak goreng 2 liter',
-        'Gula pasir 1 kg',
-        'Sirup 2 botol',
-        'Biskuit kaleng 1 kaleng',
-        'Wafer kaleng 1 kaleng',
-        'Teh & kopi sachet',
-        'Sarung 1 pcs'
-      ];
+      const DEFAULT_MASTER_GOODS = [];
 
-      const DEFAULT_CATALOG_PACKAGES = [
-        {
-          id: 'pkg-1',
-          name: 'Paket A (Isi Bebas Ketua)',
-          defaultAmount: 5000,
-          items: ['Beras 5 kg', 'Minyak goreng 1 liter', 'Gula pasir 1 kg']
-        },
-        {
-          id: 'pkg-2',
-          name: 'Paket B (Isi Bebas Ketua)',
-          defaultAmount: 10000,
-          items: ['Beras 5 kg', 'Minyak goreng 2 liter', 'Sirup 2 botol', 'Biskuit kaleng 1 kaleng']
-        }
-      ];
+      const DEFAULT_CATALOG_PACKAGES = [];
 
-      const SAMPLE_DATA = {
-        leaderName: 'ROYAL PARCEL — Ibu Leni',
+      const EMPTY_INITIAL_STATE = {
+        leaderName: '',
         themeKey: 'krem_lentera',
-        packages: JSON.parse(JSON.stringify(DEFAULT_CATALOG_PACKAGES)),
-        members: [
-          {
-            id: 'm-1',
-            name: 'Ibu Nurhayati',
-            phone: '081288112233',
-            packageLabel: 'Paket Sembako & Kue Lebaran',
-            leaderName: 'ROYAL PARCEL — Ibu Leni',
-            frequency: 'mingguan',
-            amount: 10000,
-            totalSlots: 48,
-            packageItems: ['Beras 5 kg', 'Minyak goreng 2 liter', 'Sirup 2 botol', 'Biskuit kaleng 1 kaleng'],
-            paidSlots: { 1: '2026-01-10', 2: '2026-01-17', 3: '2026-01-24', 4: '2026-01-31' }
-          },
-          {
-            id: 'm-2',
-            name: 'Ibu Rahmawati',
-            phone: '085677441100',
-            packageLabel: 'Paket Harian Keluarga',
-            leaderName: 'ROYAL PARCEL — Ibu Leni',
-            frequency: 'harian',
-            amount: 5000,
-            totalSlots: 48,
-            packageItems: ['Beras 5 kg', 'Gula pasir 2 kg', 'Sirup 1 botol', 'Wafer kaleng 1 kaleng'],
-            paidSlots: { 1: '2026-02-01', 2: '2026-02-02', 3: '2026-02-03', 4: '2026-02-04', 5: '2026-02-05' }
-          },
-          {
-            id: 'm-3',
-            name: 'Ibu Wulandari',
-            phone: '087899001122',
-            packageLabel: 'Paket Spesial Parcel',
-            leaderName: 'ROYAL PARCEL — Ibu Leni',
-            frequency: 'bulanan',
-            amount: 100000,
-            totalSlots: 12,
-            packageItems: ['Beras 10 kg', 'Minyak goreng 4 liter', 'Sirup 3 botol', 'Sarung 1 pcs'],
-            paidSlots: { 1: '2026-01-15', 2: '2026-02-15' }
-          }
-        ]
+        masterGoods: [],
+        packages: [],
+        members: []
       };
 
       let state = loadState();
@@ -1044,11 +986,11 @@
           }
         } catch (_) {}
         return {
-          leaderName: SAMPLE_DATA.leaderName,
-          themeKey: SAMPLE_DATA.themeKey,
-          masterGoods: [...DEFAULT_MASTER_GOODS],
-          packages: JSON.parse(JSON.stringify(DEFAULT_CATALOG_PACKAGES)),
-          members: JSON.parse(JSON.stringify(SAMPLE_DATA.members))
+          leaderName: EMPTY_INITIAL_STATE.leaderName,
+          themeKey: EMPTY_INITIAL_STATE.themeKey,
+          masterGoods: [],
+          packages: [],
+          members: []
         };
       }
 
@@ -1107,7 +1049,7 @@
         }
         const badge = document.getElementById('leaderProfileSummaryBadge');
         if (badge) {
-          badge.textContent = `Ketua: ${state.leaderName || 'Ibu Koordinator'}`;
+          badge.textContent = `Ketua: ${state.leaderName || 'Koordinator Paket'}`;
         }
       }
 
@@ -1284,7 +1226,7 @@
         document.getElementById('statCollectedPct').textContent = `${pct}% dari target keseluruhan`;
         document.getElementById('statTotalTarget').textContent = formatRupiah(target);
         document.getElementById('statTotalRemaining').textContent = formatRupiah(remaining);
-        document.getElementById('headerLeaderBadge').textContent = `Ketua: ${state.leaderName || 'Ibu Koordinator'}`;
+        document.getElementById('headerLeaderBadge').textContent = `Ketua: ${state.leaderName || 'Koordinator Paket'}`;
         syncLeaderProfileForm();
       }
 
@@ -2677,17 +2619,20 @@
       });
 
       document.getElementById('btnResetSample').addEventListener('click', () => {
-        if (!confirm('Muat ulang contoh data anggota untuk pengujian? Data saat ini di browser akan diganti contoh.')) return;
+        if (!confirm('Kosongkan semua data anggota, paket, dan barang contoh di browser?')) return;
         state = {
-          leaderName: SAMPLE_DATA.leaderName,
-          themeKey: SAMPLE_DATA.themeKey,
-          packages: JSON.parse(JSON.stringify(SAMPLE_DATA.packages)),
-          members: JSON.parse(JSON.stringify(SAMPLE_DATA.members))
+          leaderName: '',
+          themeKey: 'krem_lentera',
+          masterGoods: [],
+          packages: [],
+          members: []
         };
-        selectedMemberId = state.members[0]?.id || null;
+        selectedMemberId = null;
+        pendingPaySlots.clear();
         saveState();
         renderAll();
-        if (selectedMemberId) selectMember(selectedMemberId);
+        startNewMemberForm(false);
+        updatePendingPaySlotsText();
       });
 
       const INDONESIAN_DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
