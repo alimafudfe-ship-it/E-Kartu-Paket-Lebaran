@@ -82,40 +82,143 @@
 </head>
 <body class="bg-amber-50/60 text-slate-800 min-h-screen">
   <!-- ===================================================================== -->
-  <!-- LAYAR KUNCI PASSWORD (AUTO-LOCK & LOGIN)                              -->
+  <!-- LAYAR KUNCI PASSWORD (SETUP USER-PASSWORD, LOGIN & LUPA PASSWORD)      -->
   <!-- ===================================================================== -->
   <div
     id="lockScreenOverlay"
-    class="fixed inset-0 z-50 bg-emerald-950/95 backdrop-blur-sm flex items-center justify-center p-4"
+    class="fixed inset-0 z-50 bg-emerald-950/95 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
   >
-    <div class="w-full max-w-md bg-white rounded-3xl border-2 border-amber-300 shadow-2xl p-6 space-y-5 text-slate-900">
+    <div class="w-full max-w-md bg-white rounded-3xl border-2 border-amber-300 shadow-2xl p-6 space-y-5 text-slate-900 my-auto">
       <div class="text-center space-y-1">
         <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-900 px-3 py-1 rounded-full">
           <span>Akses Terkunci</span>
-          <span>•</span>
+          <span>&bull;</span>
           <span id="lockReasonLabel">Auto-Lock</span>
         </div>
         <h2 class="text-xl font-black text-emerald-950 pt-1">e-Paket Lebaran</h2>
         <p class="text-xs text-slate-600">
-          Masukkan password untuk membuka aplikasi. Durasi auto-lock: <strong id="lockDurationInfo">15 menit</strong>.
+          Durasi auto-lock: <strong id="lockDurationInfo">15 menit</strong>.
         </p>
       </div>
 
-      <form id="unlockForm" class="space-y-4">
+      <!-- Mode 1: Buat User & Password Baru (Ketik Ulang Password) -->
+      <form id="setupUserPasswordForm" class="hidden space-y-3.5">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-[11px] text-emerald-900 font-semibold">
+          Buat akun <strong>User &amp; Password</strong> pertama kali untuk mengamankan aplikasi ini.
+        </div>
+
+        <div>
+          <label for="setupUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">
+            Username *
+          </label>
+          <input
+            type="text"
+            id="setupUsernameInput"
+            autocomplete="username"
+            placeholder="Contoh: admin atau bu_leni"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-700 focus:outline-none text-sm font-bold text-slate-900"
+          />
+        </div>
+
+        <div>
+          <label for="setupPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">
+            Password *
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="setupPasswordInput"
+              autocomplete="new-password"
+              placeholder="Minimal 4 karakter..."
+              class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-700 focus:outline-none text-sm font-bold text-slate-900"
+            />
+            <button
+              type="button"
+              data-toggle-pass="setupPasswordInput"
+              aria-label="Lihat atau sembunyikan password"
+              title="Lihat / Sembunyikan Password"
+              class="toggle-pass-btn absolute inset-y-0 right-0 px-3 text-slate-500 hover:text-slate-900 flex items-center justify-center"
+            >
+              <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="setupConfirmPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">
+            Ketik Ulang Password *
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="setupConfirmPasswordInput"
+              autocomplete="new-password"
+              placeholder="Ketik ulang password yang sama..."
+              class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-700 focus:outline-none text-sm font-bold text-slate-900"
+            />
+            <button
+              type="button"
+              data-toggle-pass="setupConfirmPasswordInput"
+              aria-label="Lihat atau sembunyikan konfirmasi password"
+              title="Lihat / Sembunyikan Password"
+              class="toggle-pass-btn absolute inset-y-0 right-0 px-3 text-slate-500 hover:text-slate-900 flex items-center justify-center"
+            >
+              <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+            </button>
+          </div>
+          <p id="setupErrorMsg" class="hidden text-xs font-bold text-rose-600 mt-1.5"></p>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-sm font-extrabold transition"
+        >
+          Simpan User &amp; Password
+        </button>
+      </form>
+
+      <!-- Mode 2: Login (User & Password) -->
+      <form id="unlockForm" class="space-y-3.5">
+        <div>
+          <label for="unlockUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">
+            Username
+          </label>
+          <input
+            type="text"
+            id="unlockUsernameInput"
+            autocomplete="username"
+            placeholder="Masukkan username..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-700 focus:outline-none text-sm font-bold text-slate-900"
+          />
+        </div>
+
         <div>
           <label for="unlockPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">
             Password Aplikasi
           </label>
-          <input
-            type="password"
-            id="unlockPasswordInput"
-            autocomplete="current-password"
-            required
-            placeholder="Masukkan password..."
-            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-700 focus:outline-none text-sm font-bold text-slate-900"
-          />
+          <div class="relative">
+            <input
+              type="password"
+              id="unlockPasswordInput"
+              autocomplete="current-password"
+              placeholder="Masukkan password..."
+              class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-700 focus:outline-none text-sm font-bold text-slate-900"
+            />
+            <button
+              type="button"
+              data-toggle-pass="unlockPasswordInput"
+              aria-label="Lihat atau sembunyikan password"
+              title="Lihat / Sembunyikan Password"
+              class="toggle-pass-btn absolute inset-y-0 right-0 px-3 text-slate-500 hover:text-slate-900 flex items-center justify-center"
+            >
+              <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+            </button>
+          </div>
           <p id="unlockErrorMsg" class="hidden text-xs font-bold text-rose-600 mt-1.5">
-            Password salah. Silakan coba lagi.
+            Username atau password salah. Silakan coba lagi.
           </p>
         </div>
 
@@ -127,14 +230,98 @@
         </button>
       </form>
 
-      <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between gap-2">
-        <span>Password awal: <code class="font-bold text-slate-700">Lebaran2026</code></span>
+      <!-- Mode 3: Lupa Password (Buat Ulang User & Password) -->
+      <form id="forgotPasswordForm" class="hidden space-y-3.5">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-[11px] text-amber-950 font-semibold">
+          <strong>Lupa Password:</strong> Tetapkan ulang username dan password baru Anda (ketik ulang password untuk konfirmasi).
+        </div>
+
+        <div>
+          <label for="forgotUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">
+            Username Baru *
+          </label>
+          <input
+            type="text"
+            id="forgotUsernameInput"
+            autocomplete="username"
+            placeholder="Masukkan username..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-700 focus:outline-none text-sm font-bold text-slate-900"
+          />
+        </div>
+
+        <div>
+          <label for="forgotNewPassInput" class="block text-xs font-bold text-slate-700 mb-1">
+            Password Baru *
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="forgotNewPassInput"
+              autocomplete="new-password"
+              placeholder="Minimal 4 karakter..."
+              class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-700 focus:outline-none text-sm font-bold text-slate-900"
+            />
+            <button
+              type="button"
+              data-toggle-pass="forgotNewPassInput"
+              aria-label="Lihat atau sembunyikan password baru"
+              title="Lihat / Sembunyikan Password"
+              class="toggle-pass-btn absolute inset-y-0 right-0 px-3 text-slate-500 hover:text-slate-900 flex items-center justify-center"
+            >
+              <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="forgotConfirmPassInput" class="block text-xs font-bold text-slate-700 mb-1">
+            Ketik Ulang Password Baru *
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="forgotConfirmPassInput"
+              autocomplete="new-password"
+              placeholder="Ketik ulang password baru..."
+              class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-700 focus:outline-none text-sm font-bold text-slate-900"
+            />
+            <button
+              type="button"
+              data-toggle-pass="forgotConfirmPassInput"
+              aria-label="Lihat atau sembunyikan konfirmasi password baru"
+              title="Lihat / Sembunyikan Password"
+              class="toggle-pass-btn absolute inset-y-0 right-0 px-3 text-slate-500 hover:text-slate-900 flex items-center justify-center"
+            >
+              <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+            </button>
+          </div>
+          <p id="forgotErrorMsg" class="hidden text-xs font-bold text-rose-600 mt-1.5"></p>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-sm font-extrabold transition"
+        >
+          Simpan Password Baru &amp; Masuk
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-100 text-xs text-slate-600 flex items-center justify-between gap-2">
         <button
           type="button"
-          id="btnResetDefaultPass"
-          class="text-emerald-800 hover:underline font-bold"
+          id="btnToggleForgotPassword"
+          class="text-emerald-800 hover:underline font-extrabold"
         >
-          Reset ke Default
+          Lupa Password?
+        </button>
+        <button
+          type="button"
+          id="btnSwitchToSetupPass"
+          class="text-slate-600 hover:text-slate-900 hover:underline font-bold"
+        >
+          Buat User / Password
         </button>
       </div>
     </div>
@@ -181,16 +368,66 @@
         </div>
 
         <div>
+          <label for="newAppUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">
+            Username Aplikasi
+          </label>
+          <input
+            type="text"
+            id="newAppUsernameInput"
+            autocomplete="username"
+            placeholder="Username..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-bold text-slate-900"
+          />
+        </div>
+
+        <div>
           <label for="newAppPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">
             Password Baru (Kosongkan jika tidak ingin mengganti)
           </label>
-          <input
-            type="password"
-            id="newAppPasswordInput"
-            autocomplete="new-password"
-            placeholder="Minimal 4 karakter..."
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-bold text-slate-900"
-          />
+          <div class="relative">
+            <input
+              type="password"
+              id="newAppPasswordInput"
+              autocomplete="new-password"
+              placeholder="Minimal 4 karakter..."
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-bold text-slate-900"
+            />
+            <button
+              type="button"
+              data-toggle-pass="newAppPasswordInput"
+              aria-label="Lihat atau sembunyikan password baru"
+              title="Lihat / Sembunyikan Password"
+              class="toggle-pass-btn absolute inset-y-0 right-0 px-2.5 text-slate-500 hover:text-slate-900 flex items-center justify-center"
+            >
+              <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="confirmNewPassBox" class="hidden">
+          <label for="confirmNewAppPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">
+            Ketik Ulang Password Baru *
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="confirmNewAppPasswordInput"
+              autocomplete="new-password"
+              placeholder="Ketik ulang password baru..."
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-bold text-slate-900"
+            />
+            <button
+              type="button"
+              data-toggle-pass="confirmNewAppPasswordInput"
+              aria-label="Lihat atau sembunyikan konfirmasi password baru"
+              title="Lihat / Sembunyikan Password"
+              class="toggle-pass-btn absolute inset-y-0 right-0 px-2.5 text-slate-500 hover:text-slate-900 flex items-center justify-center"
+            >
+              <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+            </button>
+          </div>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-2">
@@ -1475,7 +1712,9 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             return {
-              password: typeof parsed.password === 'string' && parsed.password.length >= 1 ? parsed.password : DEFAULT_PASS,
+              username: typeof parsed.username === 'string' ? parsed.username.trim() : '',
+              password: typeof parsed.password === 'string' && parsed.password.length >= 1 ? parsed.password : '',
+              hasConfiguredUserPass: Boolean(parsed.hasConfiguredUserPass),
               autoLockMinutes: Number.isFinite(Number(parsed.autoLockMinutes)) ? Number(parsed.autoLockMinutes) : 15,
               lastActivityAt: Number(parsed.lastActivityAt || Date.now()),
               locked: parsed.locked !== undefined ? Boolean(parsed.locked) : true
@@ -1483,7 +1722,9 @@
           }
         } catch (_) {}
         return {
-          password: DEFAULT_PASS,
+          username: '',
+          password: '',
+          hasConfiguredUserPass: false,
           autoLockMinutes: 15,
           lastActivityAt: Date.now(),
           locked: true
@@ -1491,6 +1732,7 @@
       }
 
       let security = loadSecurity();
+      let lockViewMode = 'login'; // 'setup' | 'login' | 'forgot'
 
       function saveSecurity() {
         try {
@@ -1505,7 +1747,69 @@
         return `${n} menit`;
       }
 
-      function lockApp(reasonText = 'Terkunci') {
+      function resetPasswordVisibilityIcons() {
+        document.querySelectorAll('.toggle-pass-btn').forEach((btn) => {
+          const targetId = btn.getAttribute('data-toggle-pass');
+          const inp = targetId ? document.getElementById(targetId) : null;
+          if (inp) inp.type = 'password';
+          btn.querySelector('.eye-open')?.classList.remove('hidden');
+          btn.querySelector('.eye-closed')?.classList.add('hidden');
+        });
+      }
+
+      function setLockViewMode(mode) {
+        const needsSetup = !security.hasConfiguredUserPass || !security.password;
+        if (needsSetup) {
+          lockViewMode = 'setup';
+        } else {
+          lockViewMode = (mode === 'forgot' || mode === 'setup') ? mode : 'login';
+        }
+
+        const setupForm = document.getElementById('setupUserPasswordForm');
+        const loginForm = document.getElementById('unlockForm');
+        const forgotForm = document.getElementById('forgotPasswordForm');
+        const btnForgot = document.getElementById('btnToggleForgotPassword');
+        const btnSetup = document.getElementById('btnSwitchToSetupPass');
+
+        setupForm?.classList.toggle('hidden', lockViewMode !== 'setup');
+        loginForm?.classList.toggle('hidden', lockViewMode !== 'login');
+        forgotForm?.classList.toggle('hidden', lockViewMode !== 'forgot');
+
+        document.getElementById('setupErrorMsg')?.classList.add('hidden');
+        document.getElementById('unlockErrorMsg')?.classList.add('hidden');
+        document.getElementById('forgotErrorMsg')?.classList.add('hidden');
+        resetPasswordVisibilityIcons();
+
+        if (lockViewMode === 'setup') {
+          if (btnForgot) btnForgot.textContent = 'Sudah Punya User? Masuk';
+          if (btnSetup) btnSetup.classList.add('hidden');
+          const uInp = document.getElementById('setupUsernameInput');
+          if (uInp && security.username) uInp.value = security.username;
+          setTimeout(() => (uInp && !uInp.value ? uInp.focus() : document.getElementById('setupPasswordInput')?.focus()), 60);
+        } else if (lockViewMode === 'forgot') {
+          if (btnForgot) btnForgot.textContent = 'Kembali ke Login';
+          if (btnSetup) {
+            btnSetup.classList.remove('hidden');
+            btnSetup.textContent = 'Buat User Baru';
+          }
+          const fu = document.getElementById('forgotUsernameInput');
+          if (fu && security.username) fu.value = security.username;
+          setTimeout(() => document.getElementById('forgotNewPassInput')?.focus(), 60);
+        } else {
+          if (btnForgot) btnForgot.textContent = 'Lupa Password?';
+          if (btnSetup) {
+            btnSetup.classList.remove('hidden');
+            btnSetup.textContent = 'Buat / Ganti User';
+          }
+          const lu = document.getElementById('unlockUsernameInput');
+          const lp = document.getElementById('unlockPasswordInput');
+          if (lu && security.username && !lu.value) lu.value = security.username;
+          if (lp) lp.value = '';
+          setTimeout(() => (lu && !lu.value ? lu.focus() : lp?.focus()), 60);
+        }
+      }
+
+      function lockApp(reasonText = 'Terkunci', preferredMode = null) {
         security.locked = true;
         saveSecurity();
         if (idleTimerId) {
@@ -1518,17 +1822,13 @@
         const overlay = document.getElementById('lockScreenOverlay');
         const reasonEl = document.getElementById('lockReasonLabel');
         const durEl = document.getElementById('lockDurationInfo');
-        const passInput = document.getElementById('unlockPasswordInput');
-        const errEl = document.getElementById('unlockErrorMsg');
 
-        if (reasonEl) reasonEl.textContent = reasonText;
+        const needsSetup = !security.hasConfiguredUserPass || !security.password;
+        if (reasonEl) reasonEl.textContent = needsSetup ? 'Buat User & Password' : reasonText;
         if (durEl) durEl.textContent = formatLockDurationLabel(security.autoLockMinutes);
-        if (errEl) errEl.classList.add('hidden');
-        if (passInput) {
-          passInput.value = '';
-          setTimeout(() => passInput.focus(), 80);
-        }
         if (overlay) overlay.classList.remove('hidden');
+
+        setLockViewMode(preferredMode || (needsSetup ? 'setup' : 'login'));
       }
 
       function unlockApp() {
@@ -1571,17 +1871,34 @@
         const durEl = document.getElementById('lockDurationInfo');
         if (durEl) durEl.textContent = formatLockDurationLabel(security.autoLockMinutes);
 
+        const needsSetup = !security.hasConfiguredUserPass || !security.password;
         const mins = Number(security.autoLockMinutes || 0);
         const elapsed = Date.now() - Number(security.lastActivityAt || 0);
         const shouldLockByElapsed = mins > 0 && elapsed >= mins * 60 * 1000;
 
-        if (security.locked || shouldLockByElapsed) {
-          lockApp(shouldLockByElapsed ? `Auto-Lock ${mins} Menit` : 'Perlu Password');
+        if (needsSetup || security.locked || shouldLockByElapsed) {
+          lockApp(
+            needsSetup ? 'Buat User & Password' : (shouldLockByElapsed ? `Auto-Lock ${mins} Menit` : 'Perlu Password'),
+            needsSetup ? 'setup' : 'login'
+          );
         } else {
           const overlay = document.getElementById('lockScreenOverlay');
           if (overlay) overlay.classList.add('hidden');
           scheduleAutoLock();
         }
+
+        // Toggle ikon mata untuk melihat / menyembunyikan password
+        document.querySelectorAll('.toggle-pass-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-toggle-pass');
+            const inp = targetId ? document.getElementById(targetId) : null;
+            if (!inp) return;
+            const showNow = inp.type === 'password';
+            inp.type = showNow ? 'text' : 'password';
+            btn.querySelector('.eye-open')?.classList.toggle('hidden', showNow);
+            btn.querySelector('.eye-closed')?.classList.toggle('hidden', !showNow);
+          });
+        });
 
         ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((evtName) => {
           window.addEventListener(evtName, recordUserActivity, { passive: true });
@@ -1598,42 +1915,153 @@
           }
         });
 
+        // Submit Buat User & Password Baru (dengan Ketik Ulang Password)
+        document.getElementById('setupUserPasswordForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const uInp = document.getElementById('setupUsernameInput');
+          const pInp = document.getElementById('setupPasswordInput');
+          const cInp = document.getElementById('setupConfirmPasswordInput');
+          const errEl = document.getElementById('setupErrorMsg');
+
+          const uVal = String(uInp?.value || '').trim();
+          const pVal = String(pInp?.value || '');
+          const cVal = String(cInp?.value || '');
+
+          if (!uVal) {
+            if (errEl) {
+              errEl.textContent = 'Username wajib diisi.';
+              errEl.classList.remove('hidden');
+            }
+            uInp?.focus();
+            return;
+          }
+          if (pVal.length < 4) {
+            if (errEl) {
+              errEl.textContent = 'Password minimal 4 karakter.';
+              errEl.classList.remove('hidden');
+            }
+            pInp?.focus();
+            return;
+          }
+          if (pVal !== cVal) {
+            if (errEl) {
+              errEl.textContent = 'Ketik ulang password tidak sama.';
+              errEl.classList.remove('hidden');
+            }
+            cInp?.focus();
+            return;
+          }
+
+          security.username = uVal;
+          security.password = pVal;
+          security.hasConfiguredUserPass = true;
+          if (errEl) errEl.classList.add('hidden');
+          unlockApp();
+        });
+
+        // Submit Login User & Password
         document.getElementById('unlockForm')?.addEventListener('submit', (e) => {
           e.preventDefault();
-          const inp = document.getElementById('unlockPasswordInput');
+          const uInp = document.getElementById('unlockUsernameInput');
+          const pInp = document.getElementById('unlockPasswordInput');
           const errEl = document.getElementById('unlockErrorMsg');
-          const entered = String(inp?.value || '');
-          if (entered === security.password) {
+
+          const enteredUser = String(uInp?.value || '').trim();
+          const enteredPass = String(pInp?.value || '');
+
+          const userOk = !security.username || enteredUser.toLowerCase() === security.username.toLowerCase();
+          const passOk = Boolean(security.password) && enteredPass === security.password;
+
+          if (userOk && passOk) {
+            if (!security.username && enteredUser) security.username = enteredUser;
             if (errEl) errEl.classList.add('hidden');
             unlockApp();
           } else {
-            if (errEl) errEl.classList.remove('hidden');
-            if (inp) {
-              inp.select();
-              inp.focus();
+            if (errEl) {
+              errEl.textContent = !userOk
+                ? `Username tidak sesuai. Terdaftar: "${security.username}".`
+                : 'Password salah. Silakan coba lagi atau klik Lupa Password.';
+              errEl.classList.remove('hidden');
             }
+            pInp?.focus();
           }
         });
 
-        document.getElementById('btnResetDefaultPass')?.addEventListener('click', () => {
-          if (!confirm(`Kembalikan password ke default "${DEFAULT_PASS}"?`)) return;
-          security.password = DEFAULT_PASS;
-          saveSecurity();
-          const errEl = document.getElementById('unlockErrorMsg');
+        // Submit Lupa Password (Buat Ulang User & Password + Ketik Ulang)
+        document.getElementById('forgotPasswordForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const uInp = document.getElementById('forgotUsernameInput');
+          const nInp = document.getElementById('forgotNewPassInput');
+          const cInp = document.getElementById('forgotConfirmPassInput');
+          const errEl = document.getElementById('forgotErrorMsg');
+
+          const uVal = String(uInp?.value || '').trim() || security.username || 'admin';
+          const nVal = String(nInp?.value || '');
+          const cVal = String(cInp?.value || '');
+
+          if (nVal.length < 4) {
+            if (errEl) {
+              errEl.textContent = 'Password baru minimal 4 karakter.';
+              errEl.classList.remove('hidden');
+            }
+            nInp?.focus();
+            return;
+          }
+          if (nVal !== cVal) {
+            if (errEl) {
+              errEl.textContent = 'Ketik ulang password baru tidak sama.';
+              errEl.classList.remove('hidden');
+            }
+            cInp?.focus();
+            return;
+          }
+
+          security.username = uVal;
+          security.password = nVal;
+          security.hasConfiguredUserPass = true;
           if (errEl) errEl.classList.add('hidden');
-          alert(`Password direset ke "${DEFAULT_PASS}".`);
+          unlockApp();
+        });
+
+        document.getElementById('btnToggleForgotPassword')?.addEventListener('click', () => {
+          if (lockViewMode === 'forgot' || lockViewMode === 'setup') {
+            if (security.hasConfiguredUserPass && security.password) {
+              setLockViewMode('login');
+            } else {
+              setLockViewMode('setup');
+            }
+          } else {
+            setLockViewMode('forgot');
+          }
+        });
+
+        document.getElementById('btnSwitchToSetupPass')?.addEventListener('click', () => {
+          setLockViewMode('setup');
         });
 
         document.getElementById('btnLockNow')?.addEventListener('click', () => {
-          lockApp('Dikunci Manual');
+          lockApp('Dikunci Manual', 'login');
         });
 
         document.getElementById('btnOpenSecurityModal')?.addEventListener('click', () => {
           const sel = document.getElementById('autoLockMinutesSelect');
+          const uInp = document.getElementById('newAppUsernameInput');
           const passInp = document.getElementById('newAppPasswordInput');
+          const confInp = document.getElementById('confirmNewAppPasswordInput');
+          const confBox = document.getElementById('confirmNewPassBox');
+
           if (sel) sel.value = String(security.autoLockMinutes ?? 15);
+          if (uInp) uInp.value = security.username || '';
           if (passInp) passInp.value = '';
+          if (confInp) confInp.value = '';
+          confBox?.classList.add('hidden');
+          resetPasswordVisibilityIcons();
           document.getElementById('securityModal')?.classList.remove('hidden');
+        });
+
+        document.getElementById('newAppPasswordInput')?.addEventListener('input', (e) => {
+          const hasVal = String(e.target?.value || '').length > 0;
+          document.getElementById('confirmNewPassBox')?.classList.toggle('hidden', !hasVal);
         });
 
         document.getElementById('btnCloseSecurityModal')?.addEventListener('click', () => {
@@ -1642,26 +2070,47 @@
 
         document.getElementById('btnLockFromModal')?.addEventListener('click', () => {
           document.getElementById('securityModal')?.classList.add('hidden');
-          lockApp('Dikunci Manual');
+          lockApp('Dikunci Manual', 'login');
         });
 
         document.getElementById('securitySettingsForm')?.addEventListener('submit', (e) => {
           e.preventDefault();
           const sel = document.getElementById('autoLockMinutesSelect');
+          const uInp = document.getElementById('newAppUsernameInput');
           const passInp = document.getElementById('newAppPasswordInput');
-          const newMins = Number(sel?.value ?? 15);
-          const newPass = String(passInp?.value || '').trim();
+          const confInp = document.getElementById('confirmNewAppPasswordInput');
 
-          if (newPass && newPass.length < 4) {
-            alert('Password baru minimal 4 karakter.');
-            passInp?.focus();
+          const newMins = Number(sel?.value ?? 15);
+          const newUser = String(uInp?.value || '').trim();
+          const newPass = String(passInp?.value || '');
+          const confPass = String(confInp?.value || '');
+
+          if (!newUser && !security.username) {
+            alert('Username tidak boleh kosong.');
+            uInp?.focus();
             return;
           }
 
-          security.autoLockMinutes = Number.isFinite(newMins) ? newMins : 15;
           if (newPass) {
+            if (newPass.length < 4) {
+              alert('Password baru minimal 4 karakter.');
+              passInp?.focus();
+              return;
+            }
+            if (newPass !== confPass) {
+              alert('Ketik ulang password baru tidak sama.');
+              confInp?.focus();
+              return;
+            }
             security.password = newPass;
+            security.hasConfiguredUserPass = true;
           }
+
+          if (newUser) {
+            security.username = newUser;
+          }
+
+          security.autoLockMinutes = Number.isFinite(newMins) ? newMins : 15;
           security.lastActivityAt = Date.now();
           saveSecurity();
 
@@ -1671,7 +2120,7 @@
           scheduleAutoLock();
           document.getElementById('securityModal')?.classList.add('hidden');
           alert(
-            `Pengaturan tersimpan. Auto-lock: ${formatLockDurationLabel(security.autoLockMinutes)}${
+            `Pengaturan tersimpan. User: "${security.username}" • Auto-lock: ${formatLockDurationLabel(security.autoLockMinutes)}${
               newPass ? ' • Password telah diperbarui.' : ''
             }`
           );
