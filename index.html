@@ -2395,5 +2395,94 @@
       }
     })();
   </script>
+  <script>
+(function () {
+  'use strict';
+
+  const PHRASES_TO_REMOVE = [
+    'Paket Sembako & Kue Lebaran',
+    '(Ketua)',
+    'Ketua'
+  ];
+
+  function cleanTextNode(node) {
+    if (!node || node.nodeType !== Node.TEXT_NODE) return;
+    let text = node.nodeValue || '';
+    let changed = false;
+
+    for (const phrase of PHRASES_TO_REMOVE) {
+      if (text.includes(phrase)) {
+        text = phrase === 'Ketua'
+          ? text.replace(/\(\s*Ketua\s*\)/gi, '').replace(/\bKetua\b/gi, '')
+          : text.split(phrase).join('');
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      node.nodeValue = text.replace(/\s{2,}/g, ' ').trim();
+    }
+  }
+
+  function cleanElementTree(rootEl) {
+    if (!rootEl) return;
+
+    const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    let current = walker.nextNode();
+    while (current) {
+      textNodes.push(current);
+      current = walker.nextNode();
+    }
+    textNodes.forEach(cleanTextNode);
+
+    rootEl.querySelectorAll('*').forEach((el) => {
+      if (['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA', 'SELECT', 'OPTION'].includes(el.tagName)) return;
+      const raw = (el.textContent || '').trim();
+      if (raw === 'Paket Sembako & Kue Lebaran' || raw === '(Ketua)') {
+        el.style.display = 'none';
+        el.remove();
+      }
+    });
+  }
+
+  function applyCleanup() {
+    cleanElementTree(document.body);
+  }
+
+  const origHtml2Canvas = window.html2canvas;
+  if (typeof origHtml2Canvas === 'function') {
+    window.html2canvas = function (element, options = {}) {
+      const prevOnClone = options.onclone;
+      const wrappedOptions = {
+        ...options,
+        onclone: (clonedDoc, clonedElement) => {
+          cleanElementTree(clonedDoc.body || clonedElement);
+          if (typeof prevOnClone === 'function') {
+            return prevOnClone(clonedDoc, clonedElement);
+          }
+        }
+      };
+      return origHtml2Canvas.call(this, element, wrappedOptions);
+    };
+  }
+
+  const observer = new MutationObserver(() => {
+    observer.disconnect();
+    applyCleanup();
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    applyCleanup();
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+
+  if (document.body) {
+    applyCleanup();
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+})();
+</script>
 </body>
 </html>
