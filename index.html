@@ -3,34 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>e-Paket Lebaran — Form, Checklist 1–48, Kartu JPEG &amp; Rekap Isi Paket</title>
+  <title>e-Paket Lebaran — Kartu Digital, Checklist Setoran &amp; Rekap Parcel</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    main input::placeholder,
-    main textarea::placeholder {
-      color: #64748B;
-      opacity: 1;
-    }
-    .tab-panel.hidden {
-      display: none;
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     }
     .report-grid-table {
       border-collapse: collapse;
-      border: 1.5px solid #475569;
+      width: 100%;
     }
     .report-grid-table th,
     .report-grid-table td {
-      border: 1px solid #64748B;
+      border: 1px solid #94A3B8;
     }
     .report-total-row td {
       background-color: #F1F5F9;
-      border-top: 2px solid #334155;
+      border-top: 2px solid #475569;
       font-weight: 800;
     }
     @media print {
       header,
-      #lockScreenOverlay,
-      #securityModal,
       #tab-anggota,
       #tab-ketua,
       #tab-paket,
@@ -41,20 +35,18 @@
       body {
         background: #FFFFFF !important;
         color: #0F172A !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      #tab-rekap {
-        display: block !important;
       }
       main {
         max-width: 100% !important;
         padding: 0 !important;
+        margin: 0 !important;
       }
-      #tab-rekap .grid.grid-cols-2.lg\:grid-cols-4 > div {
-        background: #FFFFFF !important;
-        border: 1.5px solid #334155 !important;
-        border-radius: 10px !important;
+      #tab-rekap {
+        display: block !important;
+      }
+      .shadow-sm,
+      .shadow-md,
+      .shadow-lg {
         box-shadow: none !important;
       }
       #recapSection,
@@ -449,8 +441,7 @@
     </div>
   </div>
 
-  <!-- Header & Navigasi 5 Tab -->
-    <!-- ===================================================================== -->
+  <!-- ===================================================================== -->
   <!-- MODAL AKTIVASI LISENSI e-PAKET LEBARAN                                  -->
   <!-- ===================================================================== -->
   <div
@@ -601,7 +592,8 @@
     </div>
   </div>
 
-<header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg sticky top-0 z-30">
+  <!-- Header & Navigasi 5 Tab -->
+  <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3.5 space-y-3">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
@@ -1566,8 +1558,18 @@
       const STORAGE_KEY = 'epakets_lebaran_draft_v1';
       const ACTIVE_TAB_KEY = 'epakets_lebaran_active_tab_v1';
       const SECURITY_KEY = 'epakets_lebaran_security_v1';
-      const DEFAULT_PASS = 'Lebaran2026';
+      const LICENSE_KEY = 'epakets_lebaran_license_v1';
+      const DEVICE_ID_KEY = 'epakets_lebaran_device_id_v1';
+      const TRIAL_MEMBER_LIMIT = 10;
+      const ADMIN_WA_PHONE = '6285697834766';
       const MAX_SLOTS = 48;
+
+      const LICENSE_PLANS = {
+        monthly: { key: 'monthly', codeTag: 'M', label: 'Bulanan (30 Hari)', priceText: 'Rp 29.000 / bulan', days: 30 },
+        yearly: { key: 'yearly', codeTag: 'Y', label: 'Tahunan (365 Hari)', priceText: 'Rp 199.000 / tahun', days: 365 },
+        permanent: { key: 'permanent', codeTag: 'P', label: 'Permanen', priceText: 'Rp 299.000 / permanen', days: 0 }
+      };
+
       let shoppingScope = 'all';
       let currentTab = 'tab-anggota';
       let isDataAnggotaOpen = true;
@@ -1575,6 +1577,8 @@
       let pendingPaySlots = new Set();
       let idleTimerId = null;
       let cachedSignatureImg = null;
+      let selectedLicensePlan = 'yearly';
+      let trialModalDismissedAtCount = -1;
       const INDONESIAN_DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
       const FREQ_CONFIG = {
@@ -1706,6 +1710,309 @@
         }
       };
 
+      function getOrCreateDeviceId() {
+        try {
+          const existing = localStorage.getItem(DEVICE_ID_KEY);
+          if (existing && /^[A-Z0-9-]{6,20}$/.test(existing)) return existing;
+        } catch (_) {}
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const part = (len) => {
+          let s = '';
+          for (let i = 0; i < len; i++) s += chars[Math.floor(Math.random() * chars.length)];
+          return s;
+        };
+        const id = `EPL-${part(4)}-${part(4)}`;
+        try {
+          localStorage.setItem(DEVICE_ID_KEY, id);
+        } catch (_) {}
+        return id;
+      }
+
+      const DEVICE_ID = getOrCreateDeviceId();
+
+      function loadLicenseState() {
+        try {
+          const raw = localStorage.getItem(LICENSE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              active: Boolean(parsed.active),
+              plan: parsed.plan || '',
+              code: String(parsed.code || ''),
+              activatedAt: Number(parsed.activatedAt || 0),
+              expiresAt: parsed.expiresAt ? Number(parsed.expiresAt) : null
+            };
+          }
+        } catch (_) {}
+        return { active: false, plan: '', code: '', activatedAt: 0, expiresAt: null };
+      }
+
+      let licenseState = loadLicenseState();
+
+      function saveLicenseState() {
+        try {
+          localStorage.setItem(LICENSE_KEY, JSON.stringify(licenseState));
+        } catch (_) {}
+      }
+
+      function computeChecksumChar(seed) {
+        let sum = 0;
+        for (let i = 0; i < seed.length; i++) {
+          sum = (sum * 31 + seed.charCodeAt(i) * (i + 3)) % 9973;
+        }
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        return alphabet[sum % alphabet.length];
+      }
+
+      function generateExpectedActivationCode(deviceId, planKey, dateStr) {
+        const plan = LICENSE_PLANS[planKey] || LICENSE_PLANS.yearly;
+        const cleanDev = String(deviceId || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+        const cleanDate = String(dateStr || '').replace(/[^0-9]/g, '');
+        const base = `${cleanDev}|${plan.codeTag}|${cleanDate}`;
+        let h1 = 2166136261;
+        let h2 = 1315423911;
+        for (let i = 0; i < base.length; i++) {
+          const ch = base.charCodeAt(i);
+          h1 ^= ch;
+          h1 = Math.imul(h1, 16777619);
+          h2 = ((h2 << 5) + h2 + ch) >>> 0;
+        }
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let body = '';
+        let mix = ((h1 >>> 0) ^ (h2 >>> 0)) >>> 0;
+        for (let i = 0; i < 5; i++) {
+          body += alphabet[mix % alphabet.length];
+          mix = (Math.imul(mix, 1664525) + 1013904223 + i * 97) >>> 0;
+        }
+        const chk = computeChecksumChar(cleanDev + plan.codeTag + cleanDate + body);
+        return `EPL-${plan.codeTag}-${cleanDate}-${body}${chk}`;
+      }
+
+      function verifyActivationCode(rawCode) {
+        const norm = String(rawCode || '').trim().toUpperCase().replace(/\s+/g, '');
+        const match = norm.match(/^EPL-([MYP])-(\d{8})-([A-Z0-9]{6})$/);
+        if (!match) {
+          return { valid: false, message: 'Format kode tidak valid. Contoh: EPL-Y-20271213-XXXXXX' };
+        }
+        const tag = match[1];
+        const dateStr = match[2];
+        const token = match[3];
+        const body = token.slice(0, 5);
+        const chk = token.slice(5);
+        const cleanDev = DEVICE_ID.replace(/[^A-Z0-9]/gi, '').toUpperCase();
+
+        if (computeChecksumChar(cleanDev + tag + dateStr + body) !== chk) {
+          return { valid: false, message: 'Kode aktivasi tidak cocok dengan ID Perangkat ini.' };
+        }
+
+        const planEntry = Object.values(LICENSE_PLANS).find((p) => p.codeTag === tag) || LICENSE_PLANS.yearly;
+        const expected = generateExpectedActivationCode(DEVICE_ID, planEntry.key, dateStr);
+        if (norm !== expected) {
+          return { valid: false, message: 'Kode aktivasi tidak sesuai untuk ID Perangkat Anda.' };
+        }
+
+        const now = Date.now();
+        let expiresAt = null;
+        if (planEntry.days > 0) {
+          expiresAt = now + planEntry.days * 24 * 60 * 60 * 1000;
+        }
+        return {
+          valid: true,
+          plan: planEntry.key,
+          planLabel: planEntry.label,
+          code: norm,
+          activatedAt: now,
+          expiresAt
+        };
+      }
+
+      function isLicenseActive() {
+        if (!licenseState.active) return false;
+        if (licenseState.expiresAt && Date.now() > Number(licenseState.expiresAt)) {
+          licenseState.active = false;
+          saveLicenseState();
+          return false;
+        }
+        return true;
+      }
+
+      function getMemberCount() {
+        return typeof state !== 'undefined' && Array.isArray(state.members) ? state.members.length : 0;
+      }
+
+      function isTrialLimitReached() {
+        if (isLicenseActive()) return false;
+        return getMemberCount() >= TRIAL_MEMBER_LIMIT;
+      }
+
+      function updateOrderWaLink() {
+        const waEl = document.getElementById('btnOrderLicenseWa');
+        if (!waEl) return;
+        const plan = LICENSE_PLANS[selectedLicensePlan] || LICENSE_PLANS.yearly;
+        const text = [
+          "Assalamu'alaikum Admin e-Paket Lebaran",
+          'Saya ingin aktivasi lisensi aplikasi:',
+          `• ID Perangkat: *${DEVICE_ID}*`,
+          `• Paket Pilihan: *${plan.label}* (${plan.priceText})`,
+          `• Jumlah Input Anggota Saat Ini: ${getMemberCount()}/${TRIAL_MEMBER_LIMIT}`
+        ].join('\n');
+        waEl.href = `https://wa.me/${ADMIN_WA_PHONE}?text=${encodeURIComponent(text)}`;
+      }
+
+      function selectLicensePlanUI(planKey) {
+        selectedLicensePlan = LICENSE_PLANS[planKey] ? planKey : 'yearly';
+        document.querySelectorAll('.license-plan-card').forEach((card) => {
+          const isSel = card.getAttribute('data-plan') === selectedLicensePlan;
+          card.className = isSel
+            ? 'license-plan-card w-full text-left p-3 rounded-2xl border-2 border-rose-600 bg-rose-50/50 flex items-center justify-between gap-2 transition'
+            : 'license-plan-card w-full text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-rose-300 bg-white flex items-center justify-between gap-2 transition';
+          const radio = card.querySelector('.plan-radio');
+          if (radio) {
+            if (isSel) {
+              radio.className = 'plan-radio w-5 h-5 rounded-full bg-rose-600 border-2 border-rose-600 text-white text-[11px] font-black flex items-center justify-center shrink-0';
+              radio.innerHTML = '&#10003;';
+            } else {
+              radio.className = 'plan-radio w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0';
+              radio.innerHTML = '';
+            }
+          }
+        });
+        updateOrderWaLink();
+      }
+
+      function updateLicenseHeaderBadge() {
+        const badge = document.getElementById('btnOpenLicenseModal');
+        const quotaEl = document.getElementById('licenseQuotaText');
+        const subEl = document.getElementById('licenseTrialSubtext');
+        const bannerEl = document.getElementById('licenseTrialBanner');
+        const count = getMemberCount();
+
+        if (isLicenseActive()) {
+          const planObj = LICENSE_PLANS[licenseState.plan];
+          const label = planObj ? planObj.label.split(' ')[0] : 'Aktif';
+          if (badge) {
+            badge.textContent = `Lisensi ${label}`;
+            badge.className = 'bg-emerald-400/25 hover:bg-emerald-400/35 border border-emerald-300/50 text-emerald-100 font-extrabold px-3 py-1.5 rounded-xl transition';
+          }
+          if (quotaEl) quotaEl.textContent = `Lisensi Aktif (${planObj ? planObj.label : 'Penuh'})`;
+          if (subEl) {
+            subEl.textContent = licenseState.expiresAt
+              ? `Berlaku sampai: ${new Date(Number(licenseState.expiresAt)).toLocaleDateString('id-ID')}`
+              : 'Lisensi aktif tanpa batas kuota input anggota.';
+          }
+          if (bannerEl) bannerEl.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2.5 text-xs text-emerald-950';
+          return;
+        }
+
+        if (badge) {
+          badge.textContent = `Trial (${count}/${TRIAL_MEMBER_LIMIT})`;
+          badge.className = count >= TRIAL_MEMBER_LIMIT
+            ? 'bg-rose-500 hover:bg-rose-400 border border-rose-300 text-white font-extrabold px-3 py-1.5 rounded-xl transition'
+            : 'bg-amber-300/20 hover:bg-amber-300/30 border border-amber-300/40 text-amber-100 font-extrabold px-3 py-1.5 rounded-xl transition';
+        }
+        if (quotaEl) quotaEl.textContent = `${Math.min(count, TRIAL_MEMBER_LIMIT)} / ${TRIAL_MEMBER_LIMIT} Anggota`;
+        if (subEl) {
+          subEl.textContent = count >= TRIAL_MEMBER_LIMIT
+            ? `Batas trial ${TRIAL_MEMBER_LIMIT} input anggota telah tercapai. Masukkan kode aktivasi untuk menambah anggota baru.`
+            : `Sisa kuota trial: ${Math.max(0, TRIAL_MEMBER_LIMIT - count)} input anggota lagi.`;
+        }
+        if (bannerEl) bannerEl.className = 'bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5 text-xs text-amber-950';
+      }
+
+      function openLicenseModal(forceLimitMode = false) {
+        const devEl = document.getElementById('deviceIdDisplay');
+        if (devEl) devEl.textContent = DEVICE_ID;
+        selectLicensePlanUI(selectedLicensePlan);
+        updateLicenseHeaderBadge();
+        updateOrderWaLink();
+        const errEl = document.getElementById('activationErrorMsg');
+        const okEl = document.getElementById('activationSuccessMsg');
+        if (errEl) errEl.classList.add('hidden');
+        if (okEl) okEl.classList.add('hidden');
+        if (forceLimitMode) {
+          trialModalDismissedAtCount = -1;
+        }
+        document.getElementById('licenseModal')?.classList.remove('hidden');
+      }
+
+      function maybeTriggerTrialPopupAfterMemberSave() {
+        updateLicenseHeaderBadge();
+        if (isLicenseActive()) return;
+        const count = getMemberCount();
+        if (count >= TRIAL_MEMBER_LIMIT && trialModalDismissedAtCount !== count) {
+          openLicenseModal(true);
+        }
+      }
+
+      function initLicenseSystem() {
+        updateLicenseHeaderBadge();
+        updateOrderWaLink();
+
+        document.getElementById('btnOpenLicenseModal')?.addEventListener('click', () => {
+          openLicenseModal(false);
+        });
+
+        document.getElementById('btnCloseLicenseModal')?.addEventListener('click', () => {
+          trialModalDismissedAtCount = getMemberCount();
+          document.getElementById('licenseModal')?.classList.add('hidden');
+        });
+
+        document.getElementById('btnCopyDeviceId')?.addEventListener('click', () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(DEVICE_ID).then(
+              () => alert(`ID Perangkat "${DEVICE_ID}" disalin.`),
+              () => prompt('Salin ID Perangkat:', DEVICE_ID)
+            );
+          } else {
+            prompt('Salin ID Perangkat:', DEVICE_ID);
+          }
+        });
+
+        document.querySelectorAll('.license-plan-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            selectLicensePlanUI(card.getAttribute('data-plan') || 'yearly');
+          });
+        });
+
+        document.getElementById('activateLicenseForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('activationCodeInput');
+          const errEl = document.getElementById('activationErrorMsg');
+          const okEl = document.getElementById('activationSuccessMsg');
+          const codeVal = String(inp?.value || '').trim();
+
+          const res = verifyActivationCode(codeVal);
+          if (!res.valid) {
+            if (okEl) okEl.classList.add('hidden');
+            if (errEl) {
+              errEl.textContent = res.message;
+              errEl.classList.remove('hidden');
+            }
+            inp?.focus();
+            return;
+          }
+
+          licenseState = {
+            active: true,
+            plan: res.plan,
+            code: res.code,
+            activatedAt: res.activatedAt,
+            expiresAt: res.expiresAt
+          };
+          saveLicenseState();
+          updateLicenseHeaderBadge();
+
+          if (errEl) errEl.classList.add('hidden');
+          if (okEl) {
+            okEl.textContent = `Lisensi ${res.planLabel} berhasil diaktifkan!`;
+            okEl.classList.remove('hidden');
+          }
+          setTimeout(() => {
+            document.getElementById('licenseModal')?.classList.add('hidden');
+          }, 700);
+        });
+      }
+
       function loadSecurity() {
         try {
           const raw = localStorage.getItem(SECURITY_KEY);
@@ -1732,7 +2039,7 @@
       }
 
       let security = loadSecurity();
-      let lockViewMode = 'login'; // 'setup' | 'login' | 'forgot'
+      let lockViewMode = 'login';
 
       function saveSecurity() {
         try {
@@ -1887,7 +2194,6 @@
           scheduleAutoLock();
         }
 
-        // Toggle ikon mata untuk melihat / menyembunyikan password
         document.querySelectorAll('.toggle-pass-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const targetId = btn.getAttribute('data-toggle-pass');
@@ -1915,7 +2221,6 @@
           }
         });
 
-        // Submit Buat User & Password Baru (dengan Ketik Ulang Password)
         document.getElementById('setupUserPasswordForm')?.addEventListener('submit', (e) => {
           e.preventDefault();
           const uInp = document.getElementById('setupUsernameInput');
@@ -1959,7 +2264,6 @@
           unlockApp();
         });
 
-        // Submit Login User & Password
         document.getElementById('unlockForm')?.addEventListener('submit', (e) => {
           e.preventDefault();
           const uInp = document.getElementById('unlockUsernameInput');
@@ -1987,7 +2291,6 @@
           }
         });
 
-        // Submit Lupa Password (Buat Ulang User & Password + Ketik Ulang)
         document.getElementById('forgotPasswordForm')?.addEventListener('submit', (e) => {
           e.preventDefault();
           const uInp = document.getElementById('forgotUsernameInput');
@@ -2127,9 +2430,6 @@
         });
       }
 
-      let state = loadState();
-      let selectedMemberId = state.members[0]?.id || null;
-
       function normalizeLoadedState(parsed) {
         if (!parsed || !Array.isArray(parsed.members)) return null;
         return {
@@ -2159,6 +2459,9 @@
           members: []
         };
       }
+
+      let state = loadState();
+      let selectedMemberId = state.members[0]?.id || null;
 
       function saveState() {
         try {
@@ -4070,7 +4373,7 @@
         renderCardSection();
         renderRecapSection();
         applyPageTheme(getActiveTheme());
-        if (typeof updateLicenseHeaderBadge === 'function') updateLicenseHeaderBadge();
+        updateLicenseHeaderBadge();
       }
 
       // Event Listeners
@@ -4494,326 +4797,6 @@
       }
       updatePendingPaySlotsText();
       setActiveTab(savedTab, false);
-      // =====================================================================
-      // SISTEM LISENSI TRIAL (10 INPUT ANGGOTA) & KODE AKTIVASI
-      // =====================================================================
-      const LICENSE_KEY = 'epakets_lebaran_license_v1';
-      const DEVICE_ID_KEY = 'epakets_lebaran_device_id_v1';
-      const TRIAL_MEMBER_LIMIT = 10;
-      const ADMIN_WA_PHONE = '6285697834766';
-      const LICENSE_PLANS = {
-        monthly: { key: 'monthly', codeTag: 'M', label: 'Bulanan (30 Hari)', priceText: 'Rp 29.000 / bulan', days: 30 },
-        yearly: { key: 'yearly', codeTag: 'Y', label: 'Tahunan (365 Hari)', priceText: 'Rp 199.000 / tahun', days: 365 },
-        permanent: { key: 'permanent', codeTag: 'P', label: 'Permanen', priceText: 'Rp 299.000 / permanen', days: 0 }
-      };
-      let selectedLicensePlan = 'yearly';
-      let trialModalDismissedAtCount = -1;
-
-      function getOrCreateDeviceId() {
-        try {
-          const existing = localStorage.getItem(DEVICE_ID_KEY);
-          if (existing && /^[A-Z0-9-]{6,20}$/.test(existing)) return existing;
-        } catch (_) {}
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        const part = (len) => {
-          let s = '';
-          for (let i = 0; i < len; i++) s += chars[Math.floor(Math.random() * chars.length)];
-          return s;
-        };
-        const id = `EPL-${part(4)}-${part(4)}`;
-        try {
-          localStorage.setItem(DEVICE_ID_KEY, id);
-        } catch (_) {}
-        return id;
-      }
-
-      const DEVICE_ID = getOrCreateDeviceId();
-
-      function loadLicenseState() {
-        try {
-          const raw = localStorage.getItem(LICENSE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            return {
-              active: Boolean(parsed.active),
-              plan: parsed.plan || '',
-              code: String(parsed.code || ''),
-              activatedAt: Number(parsed.activatedAt || 0),
-              expiresAt: parsed.expiresAt ? Number(parsed.expiresAt) : null
-            };
-          }
-        } catch (_) {}
-        return { active: false, plan: '', code: '', activatedAt: 0, expiresAt: null };
-      }
-
-      let licenseState = loadLicenseState();
-
-      function saveLicenseState() {
-        try {
-          localStorage.setItem(LICENSE_KEY, JSON.stringify(licenseState));
-        } catch (_) {}
-      }
-
-      function computeChecksumChar(seed) {
-        let sum = 0;
-        for (let i = 0; i < seed.length; i++) {
-          sum = (sum * 31 + seed.charCodeAt(i) * (i + 3)) % 9973;
-        }
-        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        return alphabet[sum % alphabet.length];
-      }
-
-      // Menghasilkan kode aktivasi valid untuk perangkat tertentu & paket tertentu
-      // Format: EPL-<M|Y|P>-<YYYYMMDD>-<5 CHAR ALPHANUMERIC + 1 CHECK CHAR>
-      function generateExpectedActivationCode(deviceId, planKey, dateStr) {
-        const plan = LICENSE_PLANS[planKey] || LICENSE_PLANS.yearly;
-        const cleanDev = String(deviceId || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
-        const cleanDate = String(dateStr || '').replace(/[^0-9]/g, '');
-        const base = `${cleanDev}|${plan.codeTag}|${cleanDate}`;
-        let h1 = 2166136261;
-        let h2 = 1315423911;
-        for (let i = 0; i < base.length; i++) {
-          const ch = base.charCodeAt(i);
-          h1 ^= ch;
-          h1 = Math.imul(h1, 16777619);
-          h2 = ((h2 << 5) + h2 + ch) >>> 0;
-        }
-        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let body = '';
-        let mix = ((h1 >>> 0) ^ (h2 >>> 0)) >>> 0;
-        for (let i = 0; i < 5; i++) {
-          body += alphabet[mix % alphabet.length];
-          mix = (Math.imul(mix, 1664525) + 1013904223 + i * 97) >>> 0;
-        }
-        const chk = computeChecksumChar(cleanDev + plan.codeTag + cleanDate + body);
-        return `EPL-${plan.codeTag}-${cleanDate}-${body}${chk}`;
-      }
-
-      function verifyActivationCode(rawCode) {
-        const norm = String(rawCode || '').trim().toUpperCase().replace(/\s+/g, '');
-        const match = norm.match(/^EPL-([MYP])-(\d{8})-([A-Z0-9]{6})$/);
-        if (!match) {
-          return { valid: false, message: 'Format kode tidak valid. Contoh: EPL-Y-20271213-XXXXXX' };
-        }
-        const tag = match[1];
-        const dateStr = match[2];
-        const token = match[3];
-        const body = token.slice(0, 5);
-        const chk = token.slice(5);
-        const cleanDev = DEVICE_ID.replace(/[^A-Z0-9]/gi, '').toUpperCase();
-
-        if (computeChecksumChar(cleanDev + tag + dateStr + body) !== chk) {
-          return { valid: false, message: 'Kode aktivasi tidak cocok dengan ID Perangkat ini.' };
-        }
-
-        const planEntry = Object.values(LICENSE_PLANS).find((p) => p.codeTag === tag) || LICENSE_PLANS.yearly;
-        const expected = generateExpectedActivationCode(DEVICE_ID, planEntry.key, dateStr);
-        if (norm !== expected) {
-          return { valid: false, message: 'Kode aktivasi tidak sesuai untuk ID Perangkat Anda.' };
-        }
-
-        const now = Date.now();
-        let expiresAt = null;
-        if (planEntry.days > 0) {
-          expiresAt = now + planEntry.days * 24 * 60 * 60 * 1000;
-        }
-        return {
-          valid: true,
-          plan: planEntry.key,
-          planLabel: planEntry.label,
-          code: norm,
-          activatedAt: now,
-          expiresAt
-        };
-      }
-
-      function isLicenseActive() {
-        if (!licenseState.active) return false;
-        if (licenseState.expiresAt && Date.now() > Number(licenseState.expiresAt)) {
-          licenseState.active = false;
-          saveLicenseState();
-          return false;
-        }
-        return true;
-      }
-
-      function getMemberCount() {
-        return Array.isArray(state.members) ? state.members.length : 0;
-      }
-
-      function isTrialLimitReached() {
-        if (isLicenseActive()) return false;
-        return getMemberCount() >= TRIAL_MEMBER_LIMIT;
-      }
-
-      function updateOrderWaLink() {
-        const waEl = document.getElementById('btnOrderLicenseWa');
-        if (!waEl) return;
-        const plan = LICENSE_PLANS[selectedLicensePlan] || LICENSE_PLANS.yearly;
-        const text = [
-          "Assalamu'alaikum Admin e-Paket Lebaran",
-          'Saya ingin aktivasi lisensi aplikasi:',
-          `• ID Perangkat: *${DEVICE_ID}*`,
-          `• Paket Pilihan: *${plan.label}* (${plan.priceText})`,
-          `• Jumlah Input Anggota Saat Ini: ${getMemberCount()}/${TRIAL_MEMBER_LIMIT}`
-        ].join('\n');
-        waEl.href = `https://wa.me/${ADMIN_WA_PHONE}?text=${encodeURIComponent(text)}`;
-      }
-
-      function selectLicensePlanUI(planKey) {
-        selectedLicensePlan = LICENSE_PLANS[planKey] ? planKey : 'yearly';
-        document.querySelectorAll('.license-plan-card').forEach((card) => {
-          const isSel = card.getAttribute('data-plan') === selectedLicensePlan;
-          card.className = isSel
-            ? 'license-plan-card w-full text-left p-3 rounded-2xl border-2 border-rose-600 bg-rose-50/50 flex items-center justify-between gap-2 transition'
-            : 'license-plan-card w-full text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-rose-300 bg-white flex items-center justify-between gap-2 transition';
-          const radio = card.querySelector('.plan-radio');
-          if (radio) {
-            if (isSel) {
-              radio.className = 'plan-radio w-5 h-5 rounded-full bg-rose-600 border-2 border-rose-600 text-white text-[11px] font-black flex items-center justify-center shrink-0';
-              radio.innerHTML = '&#10003;';
-            } else {
-              radio.className = 'plan-radio w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0';
-              radio.innerHTML = '';
-            }
-          }
-        });
-        updateOrderWaLink();
-      }
-
-      function updateLicenseHeaderBadge() {
-        const badge = document.getElementById('btnOpenLicenseModal');
-        const quotaEl = document.getElementById('licenseQuotaText');
-        const subEl = document.getElementById('licenseTrialSubtext');
-        const bannerEl = document.getElementById('licenseTrialBanner');
-        const count = getMemberCount();
-
-        if (isLicenseActive()) {
-          const planObj = LICENSE_PLANS[licenseState.plan];
-          const label = planObj ? planObj.label.split(' ')[0] : 'Aktif';
-          if (badge) {
-            badge.textContent = `Lisensi ${label}`;
-            badge.className = 'bg-emerald-400/25 hover:bg-emerald-400/35 border border-emerald-300/50 text-emerald-100 font-extrabold px-3 py-1.5 rounded-xl transition';
-          }
-          if (quotaEl) quotaEl.textContent = `Lisensi Aktif (${planObj ? planObj.label : 'Penuh'})`;
-          if (subEl) {
-            subEl.textContent = licenseState.expiresAt
-              ? `Berlaku sampai: ${new Date(Number(licenseState.expiresAt)).toLocaleDateString('id-ID')}`
-              : 'Lisensi aktif tanpa batas kuota input anggota.';
-          }
-          if (bannerEl) bannerEl.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2.5 text-xs text-emerald-950';
-          return;
-        }
-
-        if (badge) {
-          badge.textContent = `Trial (${count}/${TRIAL_MEMBER_LIMIT})`;
-          badge.className = count >= TRIAL_MEMBER_LIMIT
-            ? 'bg-rose-500 hover:bg-rose-400 border border-rose-300 text-white font-extrabold px-3 py-1.5 rounded-xl transition'
-            : 'bg-amber-300/20 hover:bg-amber-300/30 border border-amber-300/40 text-amber-100 font-extrabold px-3 py-1.5 rounded-xl transition';
-        }
-        if (quotaEl) quotaEl.textContent = `${Math.min(count, TRIAL_MEMBER_LIMIT)} / ${TRIAL_MEMBER_LIMIT} Anggota`;
-        if (subEl) {
-          subEl.textContent = count >= TRIAL_MEMBER_LIMIT
-            ? `Batas trial ${TRIAL_MEMBER_LIMIT} input anggota telah tercapai. Masukkan kode aktivasi untuk menambah anggota baru.`
-            : `Sisa kuota trial: ${Math.max(0, TRIAL_MEMBER_LIMIT - count)} input anggota lagi.`;
-        }
-        if (bannerEl) bannerEl.className = 'bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5 text-xs text-amber-950';
-      }
-
-      function openLicenseModal(forceLimitMode = false) {
-        const devEl = document.getElementById('deviceIdDisplay');
-        if (devEl) devEl.textContent = DEVICE_ID;
-        selectLicensePlanUI(selectedLicensePlan);
-        updateLicenseHeaderBadge();
-        updateOrderWaLink();
-        const errEl = document.getElementById('activationErrorMsg');
-        const okEl = document.getElementById('activationSuccessMsg');
-        if (errEl) errEl.classList.add('hidden');
-        if (okEl) okEl.classList.add('hidden');
-        if (forceLimitMode) {
-          trialModalDismissedAtCount = -1;
-        }
-        document.getElementById('licenseModal')?.classList.remove('hidden');
-      }
-
-      function initLicenseSystem() {
-        updateLicenseHeaderBadge();
-        updateOrderWaLink();
-
-        document.getElementById('btnOpenLicenseModal')?.addEventListener('click', () => {
-          openLicenseModal(false);
-        });
-
-        document.getElementById('btnCloseLicenseModal')?.addEventListener('click', () => {
-          trialModalDismissedAtCount = getMemberCount();
-          document.getElementById('licenseModal')?.classList.add('hidden');
-        });
-
-        document.getElementById('btnCopyDeviceId')?.addEventListener('click', () => {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(DEVICE_ID).then(
-              () => alert(`ID Perangkat "${DEVICE_ID}" disalin.`),
-              () => prompt('Salin ID Perangkat:', DEVICE_ID)
-            );
-          } else {
-            prompt('Salin ID Perangkat:', DEVICE_ID);
-          }
-        });
-
-        document.querySelectorAll('.license-plan-card').forEach((card) => {
-          card.addEventListener('click', () => {
-            selectLicensePlanUI(card.getAttribute('data-plan') || 'yearly');
-          });
-        });
-
-        document.getElementById('activateLicenseForm')?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const inp = document.getElementById('activationCodeInput');
-          const errEl = document.getElementById('activationErrorMsg');
-          const okEl = document.getElementById('activationSuccessMsg');
-          const codeVal = String(inp?.value || '').trim();
-
-          const res = verifyActivationCode(codeVal);
-          if (!res.valid) {
-            if (okEl) okEl.classList.add('hidden');
-            if (errEl) {
-              errEl.textContent = res.message;
-              errEl.classList.remove('hidden');
-            }
-            inp?.focus();
-            return;
-          }
-
-          licenseState = {
-            active: true,
-            plan: res.plan,
-            code: res.code,
-            activatedAt: res.activatedAt,
-            expiresAt: res.expiresAt
-          };
-          saveLicenseState();
-          updateLicenseHeaderBadge();
-
-          if (errEl) errEl.classList.add('hidden');
-          if (okEl) {
-            okEl.textContent = `Lisensi ${res.planLabel} berhasil diaktifkan!`;
-            okEl.classList.remove('hidden');
-          }
-          setTimeout(() => {
-            document.getElementById('licenseModal')?.classList.add('hidden');
-          }, 700);
-        });
-      }
-
-      function maybeTriggerTrialPopupAfterMemberSave() {
-        updateLicenseHeaderBadge();
-        if (isLicenseActive()) return;
-        const count = getMemberCount();
-        if (count >= TRIAL_MEMBER_LIMIT && trialModalDismissedAtCount !== count) {
-          openLicenseModal(true);
-        }
-      }
-
       initSecuritySystem();
       initLicenseSystem();
     })();
