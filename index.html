@@ -745,6 +745,39 @@
             />
           </div>
 
+          <div>
+            <label for="leaderSignatureCanvas" class="block text-xs font-bold text-slate-700 mb-1">
+              Tanda Tangan (TTD) Penanggung Jawab Paket Lebaran
+            </label>
+            <div class="bg-slate-50 border border-slate-300 rounded-2xl p-3 space-y-2.5">
+              <canvas
+                id="leaderSignatureCanvas"
+                width="540"
+                height="150"
+                class="w-full h-36 rounded-xl bg-white border border-slate-300 touch-none cursor-crosshair"
+              ></canvas>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <label
+                    for="uploadSignatureInput"
+                    class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold cursor-pointer transition"
+                  >
+                    Unggah Gambar TTD
+                  </label>
+                  <input type="file" id="uploadSignatureInput" accept="image/png,image/jpeg,image/webp" class="hidden" />
+                  <button
+                    type="button"
+                    id="btnClearSignature"
+                    class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition"
+                  >
+                    Hapus TTD
+                  </button>
+                </div>
+                <span class="text-[11px] text-slate-500">Tanda tangani di kotak atau unggah gambar TTD.</span>
+              </div>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1">
               <div class="text-xs font-extrabold text-slate-800">Terapan ke Anggota Aktif</div>
@@ -884,7 +917,7 @@
               rel="noopener noreferrer"
               class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition"
             >
-              Buka Chat WA Anggota
+              Kirim Bukti Cicilan/Setoran ke Anggota
             </a>
           </div>
         </div>
@@ -898,11 +931,18 @@
           <div id="themeSelectorGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
         </div>
 
-        <!-- Pratinjau Kartu Interaktif + Canvas Export JPEG -->
+        <!-- Pratinjau Kartu Interaktif (Terkunci) + Canvas Export JPEG -->
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           <div class="xl:col-span-7">
-            <div class="text-[11px] font-bold text-slate-500 mb-2">Pratinjau Kartu Anggota</div>
-            <div id="cardPreviewWrapper" class="rounded-2xl overflow-hidden border border-slate-200 shadow-md"></div>
+            <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-2">
+              <span>Pratinjau Bukti Cicilan / Kartu Anggota</span>
+              <span class="text-slate-700 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded-full">Terkunci (Tidak Dapat Diedit)</span>
+            </div>
+            <div
+              id="cardPreviewWrapper"
+              class="rounded-2xl overflow-hidden border border-slate-300 shadow-md select-none pointer-events-none"
+              aria-readonly="true"
+            ></div>
           </div>
           <div class="xl:col-span-5 space-y-2">
             <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
@@ -1132,6 +1172,7 @@
       let checkedGoodsSet = new Set();
       let pendingPaySlots = new Set();
       let idleTimerId = null;
+      let cachedSignatureImg = null;
       const INDONESIAN_DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
       const FREQ_CONFIG = {
@@ -1479,6 +1520,7 @@
         if (!parsed || !Array.isArray(parsed.members)) return null;
         return {
           leaderName: String(parsed.leaderName || ''),
+          leaderSignature: typeof parsed.leaderSignature === 'string' ? parsed.leaderSignature : '',
           themeKey: CARD_THEMES[parsed.themeKey] ? parsed.themeKey : 'krem_lentera',
           masterGoods: Array.isArray(parsed.masterGoods) ? parsed.masterGoods.map(String) : [],
           packages: Array.isArray(parsed.packages) ? parsed.packages : [],
@@ -1496,6 +1538,7 @@
         } catch (_) {}
         return {
           leaderName: '',
+          leaderSignature: '',
           themeKey: 'krem_lentera',
           masterGoods: [],
           packages: [],
@@ -1544,6 +1587,37 @@
         }
       }
 
+      function refreshCachedSignatureImg() {
+        if (!state.leaderSignature) {
+          cachedSignatureImg = null;
+          renderLeaderSignatureCanvas();
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          cachedSignatureImg = img;
+          renderLeaderSignatureCanvas();
+          renderCardSection();
+        };
+        img.src = state.leaderSignature;
+      }
+
+      function renderLeaderSignatureCanvas() {
+        const sigCanvas = document.getElementById('leaderSignatureCanvas');
+        if (!sigCanvas || !sigCanvas.getContext) return;
+        const sctx = sigCanvas.getContext('2d');
+        sctx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+        sctx.fillStyle = '#FFFFFF';
+        sctx.fillRect(0, 0, sigCanvas.width, sigCanvas.height);
+
+        if (state.leaderSignature && cachedSignatureImg && cachedSignatureImg.complete && cachedSignatureImg.naturalWidth > 0) {
+          const ratio = Math.min(sigCanvas.width / cachedSignatureImg.naturalWidth, sigCanvas.height / cachedSignatureImg.naturalHeight);
+          const w = cachedSignatureImg.naturalWidth * ratio;
+          const h = cachedSignatureImg.naturalHeight * ratio;
+          sctx.drawImage(cachedSignatureImg, (sigCanvas.width - w) / 2, (sigCanvas.height - h) / 2, w, h);
+        }
+      }
+
       function syncLeaderProfileForm() {
         const inp = document.getElementById('profileLeaderNameInput');
         if (inp && document.activeElement !== inp) {
@@ -1553,6 +1627,7 @@
         if (badge) {
           badge.textContent = `Ketua: ${state.leaderName || 'Koordinator Paket'}`;
         }
+        renderLeaderSignatureCanvas();
       }
 
       function formatRupiah(num) {
@@ -2059,6 +2134,7 @@
             selectedMemberId = state.members[0]?.id || null;
             pendingPaySlots.clear();
             saveState();
+            refreshCachedSignatureImg();
             renderAll();
             if (selectedMemberId) {
               selectMember(selectedMemberId);
@@ -2761,9 +2837,21 @@
                 </ul>
               </div>
 
-              <div class="pt-2.5 border-t flex items-center justify-between gap-2 text-[10px] font-semibold" style="border-color: ${theme.boxBorder}; color: ${theme.textMuted};">
-                <span>Ketua: ${escapeHtml(leaderLabel)}</span>
-                <span>${todayIso()}</span>
+              <div class="pt-3 border-t flex items-end justify-between gap-3 text-[10px] font-semibold" style="border-color: ${theme.boxBorder}; color: ${theme.textMuted};">
+                <div class="space-y-1">
+                  <div>Penanggung Jawab Paket Lebaran: <strong style="color: ${theme.textDark};">${escapeHtml(leaderLabel)}</strong></div>
+                  <div>Tanggal: ${todayIso()} • Dokumen Bukti Resmi</div>
+                </div>
+                <div class="text-right shrink-0">
+                  ${
+                    state.leaderSignature
+                      ? `<img src="${state.leaderSignature}" alt="TTD Penanggung Jawab" class="h-11 w-auto max-w-[130px] object-contain ml-auto mb-0.5" />`
+                      : `<div class="h-9 flex items-end justify-end italic opacity-75 mb-0.5">(TTD Belum Diisi)</div>`
+                  }
+                  <div class="border-t pt-0.5 px-2 font-bold" style="border-color: ${theme.textMuted}; color: ${theme.textDark};">
+                    ${escapeHtml(leaderLabel)}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -2950,7 +3038,7 @@
           ctx.fillText(String(item).slice(0, 32), ix + 20, iy);
         });
 
-        const footerLineY = cardY + cardH - 54;
+        const footerLineY = cardY + cardH - 118;
         ctx.strokeStyle = theme.boxBorder;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -2961,11 +3049,42 @@
         const leaderLabel = member.leaderName || state.leaderName || 'Koordinator Paket';
         ctx.textAlign = 'left';
         ctx.fillStyle = theme.textMuted;
-        ctx.font = '600 17px sans-serif';
-        ctx.fillText(`Penanggung Jawab: ${String(leaderLabel).slice(0, 42)}`, innerX, footerLineY + 30);
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText('PENANGGUNG JAWAB PAKET LEBARAN', innerX, footerLineY + 26);
 
-        ctx.textAlign = 'right';
-        ctx.fillText(`Dicetak: ${todayIso()}`, innerRight, footerLineY + 30);
+        ctx.fillStyle = theme.textDark;
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText(String(leaderLabel).slice(0, 38), innerX, footerLineY + 52);
+
+        ctx.fillStyle = theme.textMuted;
+        ctx.font = '600 15px sans-serif';
+        ctx.fillText(`Dicetak: ${todayIso()} • Bukti Cicilan Sah`, innerX, footerLineY + 78);
+
+        const sigBoxW = 230;
+        const sigBoxH = 56;
+        const sigBoxX = innerRight - sigBoxW;
+        const sigBoxY = footerLineY + 12;
+
+        if (state.leaderSignature && cachedSignatureImg && cachedSignatureImg.complete && cachedSignatureImg.naturalWidth > 0) {
+          const ratio = Math.min(sigBoxW / cachedSignatureImg.naturalWidth, sigBoxH / cachedSignatureImg.naturalHeight);
+          const drawW = cachedSignatureImg.naturalWidth * ratio;
+          const drawH = cachedSignatureImg.naturalHeight * ratio;
+          const drawX = sigBoxX + (sigBoxW - drawW) / 2;
+          const drawY = sigBoxY + (sigBoxH - drawH) / 2;
+          ctx.drawImage(cachedSignatureImg, drawX, drawY, drawW, drawH);
+        }
+
+        ctx.strokeStyle = theme.textMuted;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(sigBoxX, sigBoxY + sigBoxH + 6);
+        ctx.lineTo(innerRight, sigBoxY + sigBoxH + 6);
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = theme.textDark;
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText(`TTD: ${String(leaderLabel).slice(0, 26)}`, sigBoxX + sigBoxW / 2, sigBoxY + sigBoxH + 24);
       }
 
       function downloadCardJpeg() {
@@ -3272,10 +3391,86 @@
 
       document.getElementById('packageItemsInput')?.addEventListener('input', renderMasterGoodsPicker);
 
+      (function setupSignaturePad() {
+        const sigCanvas = document.getElementById('leaderSignatureCanvas');
+        if (!sigCanvas || !sigCanvas.getContext) return;
+        const sctx = sigCanvas.getContext('2d');
+        let drawing = false;
+
+        function getPos(evt) {
+          const rect = sigCanvas.getBoundingClientRect();
+          const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+          const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+          return {
+            x: ((clientX - rect.left) / rect.width) * sigCanvas.width,
+            y: ((clientY - rect.top) / rect.height) * sigCanvas.height
+          };
+        }
+
+        function startDraw(evt) {
+          evt.preventDefault();
+          drawing = true;
+          const pos = getPos(evt);
+          sctx.strokeStyle = '#0F172A';
+          sctx.lineWidth = 3.2;
+          sctx.lineCap = 'round';
+          sctx.lineJoin = 'round';
+          sctx.beginPath();
+          sctx.moveTo(pos.x, pos.y);
+        }
+
+        function moveDraw(evt) {
+          if (!drawing) return;
+          evt.preventDefault();
+          const pos = getPos(evt);
+          sctx.lineTo(pos.x, pos.y);
+          sctx.stroke();
+        }
+
+        function endDraw() {
+          if (!drawing) return;
+          drawing = false;
+          sctx.closePath();
+          state.leaderSignature = sigCanvas.toDataURL('image/png');
+          refreshCachedSignatureImg();
+        }
+
+        sigCanvas.addEventListener('mousedown', startDraw);
+        sigCanvas.addEventListener('mousemove', moveDraw);
+        window.addEventListener('mouseup', endDraw);
+        sigCanvas.addEventListener('touchstart', startDraw, { passive: false });
+        sigCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+        window.addEventListener('touchend', endDraw);
+
+        document.getElementById('btnClearSignature')?.addEventListener('click', () => {
+          state.leaderSignature = '';
+          cachedSignatureImg = null;
+          renderLeaderSignatureCanvas();
+          renderCardSection();
+        });
+
+        document.getElementById('uploadSignatureInput')?.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            state.leaderSignature = String(ev.target?.result || '');
+            refreshCachedSignatureImg();
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
+      })();
+
       document.getElementById('leaderProfileForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const nameVal = (document.getElementById('profileLeaderNameInput')?.value || '').trim();
         if (!nameVal) return;
+
+        const sigCanvas = document.getElementById('leaderSignatureCanvas');
+        if (sigCanvas && !state.leaderSignature) {
+          state.leaderSignature = sigCanvas.toDataURL('image/png');
+        }
 
         state.leaderName = nameVal;
         document.getElementById('leaderNameInput').value = nameVal;
@@ -3288,8 +3483,9 @@
         }
 
         saveState();
+        refreshCachedSignatureImg();
         renderAll();
-        alert(`Profil ketua "${nameVal}" berhasil disimpan.`);
+        alert(`Profil ketua & TTD "${nameVal}" berhasil disimpan.`);
       });
 
       document.querySelectorAll('.recap-scope-btn').forEach((btn) => {
@@ -3517,11 +3713,13 @@
         if (!confirm('Kosongkan semua data anggota, paket, dan barang di browser?')) return;
         state = {
           leaderName: '',
+          leaderSignature: '',
           themeKey: 'krem_lentera',
           masterGoods: [],
           packages: [],
           members: []
         };
+        cachedSignatureImg = null;
         selectedMemberId = null;
         pendingPaySlots.clear();
         saveState();
@@ -3537,6 +3735,7 @@
       } catch (_) {}
 
       initPayDayDateDefaults();
+      refreshCachedSignatureImg();
       renderAll();
       if (selectedMemberId) {
         selectMember(selectedMemberId);
