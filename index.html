@@ -91,38 +91,34 @@
     <!-- ===================================================================== -->
     <!-- 1. INPUT ANGGOTA (Daftar Anggota + Form Ringkas Satu Layar + 1–48)    -->
     <!-- ===================================================================== -->
-    <section id="tab-anggota" class="tab-panel space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Kolom Kiri: Daftar & Pencarian Anggota -->
-        <div class="lg:col-span-4 bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <button
-                type="button"
-                id="btnToggleDataAnggota"
-                title="Klik untuk menampilkan atau menyembunyikan seluruh anggota yang telah diinput"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm transition cursor-pointer"
-              >
-                <span>Data Anggota</span>
-                <span id="dataAnggotaCountBadge" class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black">0</span>
-                <span id="dataAnggotaChevron" class="text-xs">&#9662;</span>
-              </button>
-              <p class="text-xs text-slate-500 mt-1.5">Klik tombol <strong>Data Anggota</strong> untuk memunculkan semua anggota yang sudah diinput, lalu klik namanya.</p>
-            </div>
+    <section id="tab-anggota" class="tab-panel space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Kolom Kiri: Daftar & Pencarian Anggota (Simpel & Elegan) -->
+        <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <button
+              type="button"
+              id="btnToggleDataAnggota"
+              title="Klik untuk menampilkan atau menyembunyikan seluruh anggota yang telah diinput"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              <span>Data Anggota</span>
+              <span id="dataAnggotaCountBadge" class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold">0</span>
+              <span id="dataAnggotaChevron" class="text-[11px] opacity-80">&#9652;</span>
+            </button>
           </div>
 
-          <div id="dataAnggotaDrawer" class="space-y-3 pt-1">
-            <!-- Pencarian & Filter Pola Cicilan -->
+          <div id="dataAnggotaDrawer" class="space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input
                 type="text"
                 id="searchMemberInput"
-                placeholder="Cari nama atau No. Telp..."
-                class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
+                placeholder="Cari nama / No. WA..."
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-medium"
               />
               <select
                 id="filterFrequencySelect"
-                class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-700"
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-semibold text-slate-700"
               >
                 <option value="all">Semua Cicilan</option>
                 <option value="harian">Harian</option>
@@ -131,40 +127,35 @@
               </select>
             </div>
 
-            <div id="memberListContainer" class="space-y-2 max-h-[680px] overflow-y-auto pr-1"></div>
+            <div id="memberListContainer" class="space-y-2 max-h-[660px] overflow-y-auto pr-0.5"></div>
           </div>
         </div>
 
-        <!-- Kolom Kanan: Form Tambah/Edit Anggota (Semua Utama Langsung Satu Form) & Checklist 1-48 -->
-        <div class="lg:col-span-8 space-y-6">
-          <form id="memberForm" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-              <div>
-                <h2 id="formTitle" class="text-base font-extrabold text-slate-900">Tambah Anggota Baru</h2>
-                <p class="text-xs text-slate-500">
-                  Isi <strong>1. Nama</strong>, <strong>2. No. Telp</strong>, <strong>3. Pilihan Paket</strong>, dan <strong>4. Cicilan (Harian / Mingguan / Bulanan)</strong> langsung dalam satu form tanpa lompat jauh.
-                </p>
-              </div>
+        <!-- Kolom Kanan: Form Anggota Bersih & Checklist 1-48 -->
+        <div class="lg:col-span-8 space-y-5">
+          <form id="memberForm" class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div class="flex items-center gap-2">
-                <span id="activeMemberBadge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                <h2 id="formTitle" class="text-base font-extrabold text-slate-900">Tambah Anggota Baru</h2>
+                <span id="activeMemberBadge" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                   Mode Edit
                 </span>
-                <button
-                  type="button"
-                  id="btnFormQuickAdd"
-                  class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition"
-                >
-                  + Tambah Anggota
-                </button>
               </div>
+              <button
+                type="button"
+                id="btnFormQuickAdd"
+                class="px-3 py-1.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-bold transition"
+              >
+                + Tambah Anggota
+              </button>
             </div>
 
             <input type="hidden" id="memberIdInput" />
 
-            <!-- Baris 1: 1. Nama & 2. No. Telp / WA -->
+            <!-- 1. Nama & 2. No. Telp / WA -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label for="memberNameInput" class="block text-xs font-extrabold text-slate-800 mb-1">
+                <label for="memberNameInput" class="block text-xs font-bold text-slate-700 mb-1">
                   1. Nama Anggota *
                 </label>
                 <input
@@ -172,33 +163,33 @@
                   id="memberNameInput"
                   required
                   placeholder="Contoh: Ibu Siti Aminah"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-semibold"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-700 focus:outline-none text-sm font-semibold"
                 />
               </div>
 
               <div>
-                <label for="memberPhoneInput" class="block text-xs font-extrabold text-slate-800 mb-1">
+                <label for="memberPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">
                   2. No. Telp / WhatsApp
                 </label>
                 <input
                   type="tel"
                   id="memberPhoneInput"
                   placeholder="Contoh: 081234567890"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-semibold"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-700 focus:outline-none text-sm font-semibold"
                 />
               </div>
             </div>
 
-            <!-- Baris 2: 3. Pilihan Paket (Langsung dalam 1 blok rapi) -->
-            <div class="bg-emerald-50/50 border border-emerald-200/80 rounded-2xl p-3.5 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label for="packageChoiceSelect" class="block text-xs font-extrabold text-slate-800">
+            <!-- 3. Pilihan Paket -->
+            <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="packageChoiceSelect" class="block text-xs font-bold text-slate-800">
                   3. Pilihan Paket *
                 </label>
                 <button
                   type="button"
                   data-jump-tab="tab-paket"
-                  class="text-[11px] font-extrabold text-emerald-800 hover:underline"
+                  class="text-[11px] font-bold text-emerald-800 hover:underline"
                 >
                   Kelola Daftar Paket &rarr;
                 </button>
@@ -206,31 +197,31 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <select
                   id="packageChoiceSelect"
-                  class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-800"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-semibold text-slate-800"
                 ></select>
                 <input
                   type="text"
                   id="packageLabelInput"
                   required
                   placeholder="Nama paket (misal: Paket Lebaran A)"
-                  class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-semibold"
                 />
               </div>
             </div>
 
-            <!-- Baris 3: 4. Cicilan (Harian / Mingguan / Bulanan + Nominal + Jumlah Slot 1-48) -->
-            <div class="bg-amber-50/80 border border-amber-200/90 rounded-2xl p-3.5 space-y-2.5">
-              <div class="text-xs font-extrabold text-slate-800">
+            <!-- 4. Cicilan -->
+            <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+              <div class="text-xs font-bold text-slate-800">
                 4. Cicilan (Harian / Mingguan / Bulanan) *
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label for="frequencyInput" class="block text-[11px] font-bold text-slate-700 mb-1">
+                  <label for="frequencyInput" class="block text-[11px] font-semibold text-slate-600 mb-1">
                     Pola Cicilan
                   </label>
                   <select
                     id="frequencyInput"
-                    class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-extrabold text-slate-800"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-bold text-slate-800"
                   >
                     <option value="harian">Harian</option>
                     <option value="mingguan" selected>Mingguan</option>
@@ -239,13 +230,13 @@
                 </div>
 
                 <div>
-                  <label for="installmentPresetSelect" class="block text-[11px] font-bold text-slate-700 mb-1">
+                  <label for="installmentPresetSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">
                     Nominal Setoran (Rp)
                   </label>
                   <div class="flex gap-1.5">
                     <select
                       id="installmentPresetSelect"
-                      class="w-1/2 px-2 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-800"
+                      class="w-1/2 px-2 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-semibold text-slate-800"
                     >
                       <option value="2000">Rp 2.000</option>
                       <option value="5000">Rp 5.000</option>
@@ -265,13 +256,13 @@
                       required
                       value="10000"
                       placeholder="Nominal"
-                      class="w-1/2 px-2.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-900"
+                      class="w-1/2 px-2.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-bold text-slate-900"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label for="installmentCountInput" class="block text-[11px] font-bold text-slate-700 mb-1">
+                  <label for="installmentCountInput" class="block text-[11px] font-semibold text-slate-600 mb-1">
                     Jumlah Cicilan (1–48)
                   </label>
                   <input
@@ -281,18 +272,18 @@
                     max="48"
                     required
                     value="48"
-                    class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-900"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-bold text-slate-900"
                   />
                 </div>
               </div>
             </div>
 
-            <!-- Baris Tombol Simpan Utama (Langsung di Bawah 4 Input Pokok Tanpa Scroll Jauh) -->
+            <!-- Tombol Aksi Form -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
               <button
                 type="button"
                 id="btnDeleteMember"
-                class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 transition"
+                class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 transition"
               >
                 Hapus Anggota
               </button>
@@ -300,53 +291,53 @@
                 <button
                   type="button"
                   id="btnClearForm"
-                  class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+                  class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
                 >
                   Kosongkan
                 </button>
                 <button
                   type="submit"
-                  class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition"
+                  class="px-5 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-extrabold transition"
                 >
                   Simpan Anggota
                 </button>
                 <button
                   type="button"
                   data-jump-tab="tab-kartu"
-                  class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition"
+                  class="px-4 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-950 text-xs font-extrabold transition"
                 >
                   Kartu Digital &rarr;
                 </button>
               </div>
             </div>
 
-            <!-- Bagian Opsional / Detail Isi Paket & Ketua (Bisa Dilipat agar Tidak Panjang) -->
-            <details id="optionalPackageDetails" class="group border border-slate-200 rounded-2xl bg-slate-50/70 p-3.5">
-              <summary class="cursor-pointer list-none flex items-center justify-between text-xs font-extrabold text-slate-700">
-                <span>Rincian Isi Barang Paket &amp; Nama Ketua (Opsional — klik untuk buka/tutup)</span>
+            <!-- Rincian Opsional -->
+            <details id="optionalPackageDetails" class="group border border-slate-200/80 rounded-xl bg-slate-50/60 p-3">
+              <summary class="cursor-pointer list-none flex items-center justify-between text-xs font-bold text-slate-700">
+                <span>Rincian Isi Barang Paket &amp; Nama Ketua (Opsional)</span>
                 <span class="text-emerald-800 group-open:rotate-180 transition-transform">&#9662;</span>
               </summary>
 
-              <div class="mt-3 pt-3 border-t border-slate-200/80 space-y-3">
+              <div class="mt-3 pt-3 border-t border-slate-200/70 space-y-3">
                 <div>
                   <label for="leaderNameInput" class="block text-xs font-bold text-slate-700 mb-1">
-                    Nama Ketua / Kelompok (Tampil di Kartu)
+                    Nama Ketua / Kelompok
                   </label>
                   <input
                     type="text"
                     id="leaderNameInput"
                     placeholder="Contoh: Ibu Leni — Paguyuban Melati"
-                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-semibold"
                   />
                 </div>
 
-                <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-3 space-y-2">
+                <div class="bg-white border border-slate-200/80 rounded-xl p-3 space-y-2">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="text-xs font-extrabold text-emerald-950">Pilih Cepat Barang Isi Paket</div>
+                    <div class="text-xs font-bold text-slate-800">Pilih Cepat Barang Isi Paket</div>
                     <button
                       type="button"
                       id="btnApplyCheckedGoods"
-                      class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition"
+                      class="px-2.5 py-1 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-white text-[11px] font-bold transition"
                     >
                       Masukkan Barang Terpilih
                     </button>
@@ -357,12 +348,12 @@
                       type="text"
                       id="newMasterGoodInput"
                       placeholder="Tambah barang baru, misal: Kopi bubuk 250 gr"
-                      class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold text-slate-900"
+                      class="flex-1 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-semibold text-slate-900"
                     />
                     <button
                       type="button"
                       id="btnAddMasterGood"
-                      class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition whitespace-nowrap"
+                      class="px-3 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-950 text-xs font-bold transition whitespace-nowrap"
                     >
                       + Tambah Barang
                     </button>
@@ -379,7 +370,7 @@
                     id="packageItemsInput"
                     rows="3"
                     placeholder="Contoh:&#10;Beras 5 kg&#10;Minyak goreng 2 liter&#10;Sirup 2 botol"
-                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs"
                   ></textarea>
                 </div>
               </div>
@@ -387,7 +378,7 @@
           </form>
 
           <!-- Checklist Setoran 1-48 -->
-          <div id="checklistCard" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div id="checklistCard" class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
             <div class="flex flex-col gap-3 border-b border-slate-100 pb-3.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -401,33 +392,32 @@
                 <button
                   type="button"
                   id="btnMarkNextSlot"
-                  class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition"
+                  class="px-3 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-950 text-xs font-bold transition"
                 >
                   + Pilih Berikutnya
                 </button>
               </div>
 
-              <!-- Baris Input Bayar Cicilan: Nomor Cicilan + Hari + Tanggal + Tombol Simpan Tersendiri -->
-              <div class="bg-amber-50/90 border border-amber-300 rounded-2xl p-3 flex flex-wrap items-end gap-2.5 text-xs">
+              <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl p-3 flex flex-wrap items-end gap-2.5 text-xs">
                 <div class="flex-1 min-w-[140px]">
-                  <label for="quickPaySlotsInput" class="block text-[11px] font-extrabold text-amber-950 mb-1">
+                  <label for="quickPaySlotsInput" class="block text-[11px] font-bold text-slate-700 mb-1">
                     Bayar Cicilan Ke
                   </label>
                   <input
                     type="text"
                     id="quickPaySlotsInput"
                     placeholder="misal: 1,2 atau 1-5"
-                    class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-amber-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-900"
+                    class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-bold text-slate-900"
                   />
                 </div>
 
                 <div class="w-28">
-                  <label for="payDayInput" class="block text-[11px] font-extrabold text-amber-950 mb-1">
+                  <label for="payDayInput" class="block text-[11px] font-bold text-slate-700 mb-1">
                     Hari
                   </label>
                   <select
                     id="payDayInput"
-                    class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-amber-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-900"
+                    class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-bold text-slate-900"
                   >
                     <option value="Senin">Senin</option>
                     <option value="Selasa">Selasa</option>
@@ -440,13 +430,13 @@
                 </div>
 
                 <div class="w-36">
-                  <label for="payDateInput" class="block text-[11px] font-extrabold text-amber-950 mb-1">
+                  <label for="payDateInput" class="block text-[11px] font-bold text-slate-700 mb-1">
                     Tanggal
                   </label>
                   <input
                     type="date"
                     id="payDateInput"
-                    class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-amber-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-900"
+                    class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-bold text-slate-900"
                   />
                 </div>
 
@@ -454,45 +444,43 @@
                   <button
                     type="button"
                     id="btnApplyQuickPay"
-                    class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-extrabold transition whitespace-nowrap"
+                    class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold transition whitespace-nowrap"
                   >
                     Pilih Kotak
                   </button>
                   <button
                     type="button"
                     id="btnSaveInstallmentPayment"
-                    class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold shadow-sm transition whitespace-nowrap"
+                    class="px-3.5 py-1.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white font-bold transition whitespace-nowrap"
                   >
                     Simpan Cicilan
                   </button>
                 </div>
               </div>
-              <div id="selectedPaySlotsInfo" class="text-[11px] font-semibold text-slate-600">
-                Cicilan dipilih: <span id="selectedPaySlotsListText" class="font-extrabold text-emerald-800">Belum ada yang dipilih</span>
+              <div id="selectedPaySlotsInfo" class="text-[11px] font-medium text-slate-600">
+                Cicilan dipilih: <span id="selectedPaySlotsListText" class="font-bold text-emerald-800">Belum ada yang dipilih</span>
               </div>
             </div>
 
-            <!-- Progres Anggota Terpilih -->
-            <div id="memberProgressBox" class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-xs">
+            <div id="memberProgressBox" class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50/90 border border-slate-200/80 rounded-xl p-3.5 text-xs">
               <div>
-                <div class="text-slate-500 font-semibold">Setoran Masuk</div>
+                <div class="text-slate-500 font-medium">Setoran Masuk</div>
                 <div id="progPaidCount" class="text-base font-extrabold text-emerald-700 mt-0.5">0 / 0</div>
               </div>
               <div>
-                <div class="text-slate-500 font-semibold">Uang Terkumpul</div>
+                <div class="text-slate-500 font-medium">Uang Terkumpul</div>
                 <div id="progCollected" class="text-base font-extrabold text-slate-900 mt-0.5">Rp 0</div>
               </div>
               <div>
-                <div class="text-slate-500 font-semibold">Sisa Kekurangan</div>
+                <div class="text-slate-500 font-medium">Sisa Kekurangan</div>
                 <div id="progRemaining" class="text-base font-extrabold text-amber-700 mt-0.5">Rp 0</div>
               </div>
               <div>
-                <div class="text-slate-500 font-semibold">Status Paket</div>
+                <div class="text-slate-500 font-medium">Status Paket</div>
                 <div id="progStatus" class="text-base font-extrabold text-slate-700 mt-0.5">-</div>
               </div>
             </div>
 
-            <!-- Grid Kotak 1-48 -->
             <div id="slotsGrid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2"></div>
           </div>
         </div>
@@ -1395,7 +1383,7 @@
 
         if (filtered.length === 0) {
           container.innerHTML =
-            '<div class="text-xs text-slate-400 text-center py-8 border border-dashed border-slate-200 rounded-2xl">Belum ada anggota yang cocok dengan pencarian.</div>';
+            '<div class="text-xs text-slate-400 text-center py-8 border border-dashed border-slate-200 rounded-xl">Belum ada anggota yang cocok.</div>';
           return;
         }
 
@@ -1412,24 +1400,24 @@
               <button
                 type="button"
                 data-member-id="${m.id}"
-                class="member-item w-full text-left p-3.5 rounded-2xl border transition ${
+                class="member-item w-full text-left px-3.5 py-3 rounded-xl border transition ${
                   isSelected
-                    ? 'bg-emerald-50 border-emerald-600 shadow-sm'
-                    : 'bg-slate-50/70 hover:bg-white border-slate-200'
+                    ? 'bg-emerald-50/90 border-emerald-700 ring-1 ring-emerald-700/20'
+                    : 'bg-white hover:bg-slate-50 border-slate-200/90'
                 }"
               >
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <div class="text-sm font-extrabold text-slate-900">${escapeHtml(m.name)}</div>
-                    <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(m.packageLabel || '-')}</div>
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(m.name)}</div>
+                    <div class="text-[11px] text-slate-500 truncate">${escapeHtml(m.packageLabel || '-')} • ${formatRupiah(m.amount)}/${cfg.shortUnit}</div>
                   </div>
-                  <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 shrink-0">
                     ${cfg.label}
                   </span>
                 </div>
-                <div class="flex items-center justify-between text-[11px] mt-2.5 pt-2 border-t border-slate-200/70">
-                  <span class="font-bold text-emerald-700">${paidCount}/${totalSlots} setoran (${formatRupiah(m.amount)}/${cfg.shortUnit})</span>
-                  <span class="font-bold text-slate-700">${formatRupiah(collected)} / ${formatRupiah(target)}</span>
+                <div class="flex items-center justify-between text-[11px] mt-2 pt-1.5 border-t border-slate-100">
+                  <span class="font-bold text-emerald-700">${paidCount}/${totalSlots} setoran</span>
+                  <span class="font-bold text-slate-800">${formatRupiah(collected)} <span class="text-slate-400 font-normal">/ ${formatRupiah(target)}</span></span>
                 </div>
               </button>
             `;
