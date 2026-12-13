@@ -11,601 +11,735 @@
       color: #64748B;
       opacity: 1;
     }
+    .tab-panel.hidden {
+      display: none;
+    }
   </style>
 </head>
 <body class="bg-amber-50/60 text-slate-800 min-h-screen">
-  <!-- Header -->
-  <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div>
-        <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-200 px-2.5 py-1 rounded-full">
-          <span>Draf — Kartu JPEG + Rekap Paket &amp; Kas</span>
-          <span>•</span>
-          <span>Koordinator 50–100 Anggota</span>
+  <!-- Header & Navigasi 5 Tab -->
+  <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-200 px-2.5 py-0.5 rounded-full">
+            <span>e-Kartu Paket Lebaran</span>
+            <span>•</span>
+            <span>Kartu JPEG + Checklist 1–48 + Rekap</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold mt-1">e-Paket Lebaran</h1>
+          <p class="text-xs text-emerald-100/90">
+            1. Input Anggota • 2. Profil Ketua • 3. Daftar Paket • 4. Kartu Digital • 5. Rekap
+          </p>
         </div>
-        <h1 class="text-xl sm:text-2xl font-extrabold mt-1">e-Paket Lebaran</h1>
-        <p class="text-xs text-emerald-100/90">
-          Form anggota, cicilan harian / mingguan / bulanan, checklist 1–48, kartu JPEG &amp; rekap belanja parcel
-        </p>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span id="headerLeaderBadge" class="bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl font-semibold">
+            Ketua: Ibu Koordinator
+          </span>
+          <button
+            type="button"
+            id="btnResetSample"
+            class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl transition"
+          >
+            Muat Contoh Data
+          </button>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2 text-xs">
-        <span id="headerLeaderBadge" class="bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl font-semibold">
-          Ketua: Ibu Koordinator
-        </span>
+
+      <!-- Bar Navigasi 5 Tab -->
+      <nav aria-label="Menu Utama e-Kartu Paket Lebaran" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 bg-black/20 p-1.5 rounded-2xl">
         <button
           type="button"
-          id="btnResetSample"
-          class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl transition"
+          data-tab="tab-anggota"
+          class="main-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold text-left sm:text-center transition flex items-center justify-center sm:justify-center gap-1.5"
         >
-          Muat Contoh Data
+          <span>1. Input Anggota</span>
         </button>
-      </div>
+        <button
+          type="button"
+          data-tab="tab-ketua"
+          class="main-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-left sm:text-center transition flex items-center justify-center gap-1.5"
+        >
+          <span>2. Profil Ketua</span>
+        </button>
+        <button
+          type="button"
+          data-tab="tab-paket"
+          class="main-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-left sm:text-center transition flex items-center justify-center gap-1.5"
+        >
+          <span>3. Daftar Paket</span>
+        </button>
+        <button
+          type="button"
+          data-tab="tab-kartu"
+          class="main-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-left sm:text-center transition flex items-center justify-center gap-1.5"
+        >
+          <span>4. Kartu Digital</span>
+        </button>
+        <button
+          type="button"
+          data-tab="tab-rekap"
+          class="main-tab-btn col-span-2 sm:col-span-1 px-3 py-2 rounded-xl text-xs font-bold text-center transition flex items-center justify-center gap-1.5"
+        >
+          <span>5. Rekap</span>
+        </button>
+      </nav>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-    <!-- Ringkasan Cepat Kas & Anggota -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="bg-white border border-amber-200/80 rounded-2xl p-4 shadow-sm">
-        <div class="text-xs font-semibold text-slate-500">Total Anggota</div>
-        <div id="statTotalMembers" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
-        <div id="statMemberBreakdown" class="text-[11px] text-slate-400 mt-0.5">0 Lunas • 0 Berjalan</div>
-      </div>
-      <div class="bg-white border border-amber-200/80 rounded-2xl p-4 shadow-sm">
-        <div class="text-xs font-semibold text-slate-500">Total Kas Terkumpul</div>
-        <div id="statTotalCollected" class="text-2xl font-extrabold text-emerald-700 mt-1">Rp 0</div>
-        <div id="statCollectedPct" class="text-[11px] text-slate-400 mt-0.5">0% dari target keseluruhan</div>
-      </div>
-      <div class="bg-white border border-amber-200/80 rounded-2xl p-4 shadow-sm">
-        <div class="text-xs font-semibold text-slate-500">Target Kas Keseluruhan</div>
-        <div id="statTotalTarget" class="text-2xl font-extrabold text-slate-900 mt-1">Rp 0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Akumulasi seluruh paket anggota</div>
-      </div>
-      <div class="bg-white border border-amber-200/80 rounded-2xl p-4 shadow-sm">
-        <div class="text-xs font-semibold text-slate-500">Sisa Kekurangan Kas</div>
-        <div id="statTotalRemaining" class="text-2xl font-extrabold text-amber-700 mt-1">Rp 0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Belum terbayar</div>
-      </div>
-    </section>
-
-    <!-- Layout Utama: Kiri Daftar Anggota (50-100), Kanan Form, Checklist 1-48 & Kartu JPEG -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Kolom Kiri: Daftar & Pencarian Anggota -->
-      <div class="lg:col-span-4 bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-extrabold text-slate-900">Daftar Anggota</h2>
-            <p class="text-xs text-slate-500">Klik nama untuk membuka checklist &amp; kartu JPEG.</p>
-          </div>
-          <button
-            type="button"
-            id="btnNewMember"
-            title="Kosongkan form dan lompat ke bagian Tambah Anggota Baru"
-            class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition"
-          >
-            + Reset Form
-          </button>
-        </div>
-
-        <!-- Pencarian & Filter Pola Cicilan -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input
-            type="text"
-            id="searchMemberInput"
-            placeholder="Cari nama atau No. WA..."
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
-          />
-          <select
-            id="filterFrequencySelect"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-700"
-          >
-            <option value="all">Semua Cicilan</option>
-            <option value="harian">Harian</option>
-            <option value="mingguan">Mingguan</option>
-            <option value="bulanan">Bulanan</option>
-          </select>
-        </div>
-
-        <div id="memberListContainer" class="space-y-2 max-h-[680px] overflow-y-auto pr-1"></div>
-      </div>
-
-      <!-- Kolom Kanan: Form Anggota, Checklist Setoran 1-48 & Kartu Output Ber-Background JPEG -->
-      <div class="lg:col-span-8 space-y-6">
-        <!-- Master Katalog Paket Barang (Diinput Ketua) -->
-        <div id="catalogCard" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+    <!-- ===================================================================== -->
+    <!-- 1. INPUT ANGGOTA (Daftar Anggota + Form Anggota + Checklist 1–48)     -->
+    <!-- ===================================================================== -->
+    <section id="tab-anggota" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Kolom Kiri: Daftar & Pencarian Anggota -->
+        <div class="lg:col-span-4 bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-base font-extrabold text-slate-900">Master Paket Barang (Input Ketua)</h2>
-              <p class="text-xs text-slate-500">
-                Buat pilihan paket barang di sini agar saat input/edit anggota, anggota cukup memilih paket sesuai kemampuannya.
-              </p>
+              <h2 class="text-base font-extrabold text-slate-900">Daftar Anggota</h2>
+              <p class="text-xs text-slate-500">Klik nama untuk membuka checklist &amp; kartu JPEG.</p>
             </div>
-            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900" id="catalogCountBadge">
-              0 Paket
-            </span>
+            <button
+              type="button"
+              id="btnNewMember"
+              title="Kosongkan form dan lompat ke bagian Tambah Anggota Baru"
+              class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-extrabold transition"
+            >
+              + Reset Form
+            </button>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-            <div class="md:col-span-5 space-y-3 bg-amber-50/60 border border-amber-200/80 rounded-2xl p-3.5">
+          <!-- Pencarian & Filter Pola Cicilan -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input
+              type="text"
+              id="searchMemberInput"
+              placeholder="Cari nama atau No. WA..."
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
+            />
+            <select
+              id="filterFrequencySelect"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-700"
+            >
+              <option value="all">Semua Cicilan</option>
+              <option value="harian">Harian</option>
+              <option value="mingguan">Mingguan</option>
+              <option value="bulanan">Bulanan</option>
+            </select>
+          </div>
+
+          <div id="memberListContainer" class="space-y-2 max-h-[680px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Kolom Kanan: Form Biodata & Paket Anggota + Checklist Setoran 1-48 -->
+        <div class="lg:col-span-8 space-y-6">
+          <form id="memberForm" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
-                <label for="catalogPkgNameInput" class="block text-xs font-bold text-slate-700 mb-1">
-                  Nama Paket Barang *
+                <h2 id="formTitle" class="text-base font-extrabold text-slate-900">Tambah Anggota Baru</h2>
+                <p class="text-xs text-slate-500">Isi data anggota baru di bawah ini, atau klik salah satu nama di <strong>Daftar Anggota</strong> untuk mengedit.</p>
+              </div>
+              <span id="activeMemberBadge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                Mode Edit
+              </span>
+            </div>
+
+            <input type="hidden" id="memberIdInput" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="memberNameInput" class="block text-xs font-bold text-slate-700 mb-1">
+                  Nama Anggota *
                 </label>
                 <input
                   type="text"
-                  id="catalogPkgNameInput"
-                  placeholder="Contoh: Paket Hemat A / Parcel Sultan"
-                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
+                  id="memberNameInput"
+                  required
+                  placeholder="Contoh: Ibu Siti Aminah"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-semibold"
                 />
               </div>
+
               <div>
-                <label for="catalogPkgAmountInput" class="block text-xs font-bold text-slate-700 mb-1">
-                  Rekomendasi Nominal Setoran (Rp)
+                <label for="memberPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">
+                  No. WhatsApp
+                </label>
+                <input
+                  type="text"
+                  id="memberPhoneInput"
+                  placeholder="Contoh: 081234567890"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-semibold"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <label for="packageChoiceSelect" class="block text-xs font-bold text-slate-700">
+                    Pilihan Paket Barang (Input Ketua) *
+                  </label>
+                  <button
+                    type="button"
+                    data-jump-tab="tab-paket"
+                    class="text-[11px] font-extrabold text-emerald-800 hover:underline"
+                  >
+                    Atur di 3. Daftar Paket &rarr;
+                  </button>
+                </div>
+                <select
+                  id="packageChoiceSelect"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-bold text-slate-800"
+                ></select>
+                <input
+                  type="text"
+                  id="packageLabelInput"
+                  required
+                  placeholder="Nama paket bebas diisi ketua (misal: Paket Lebaran A / Berkah 1)"
+                  class="mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
+                />
+                <p class="text-[11px] text-slate-500 mt-1">Nama paket &amp; nama ketua bebas diisi sesuai kesepakatan tiap ketua kelompok.</p>
+              </div>
+
+              <div>
+                <label for="leaderNameInput" class="block text-xs font-bold text-slate-700 mb-1">
+                  Nama Ketua / Kelompok (Tampil di Bawah Kartu)
+                </label>
+                <input
+                  type="text"
+                  id="leaderNameInput"
+                  placeholder="Contoh: Ibu Leni — Paguyuban Melati"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-semibold"
+                />
+                <p class="text-[11px] text-slate-500 mt-1">Setiap kelompok bisa mengisi nama ketuanya sendiri di kartu peserta.</p>
+              </div>
+            </div>
+
+            <!-- Pola Cicilan & Pilihan Nominal Setoran Sesuai Kemampuan Anggota -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4">
+              <div>
+                <label for="frequencyInput" class="block text-xs font-bold text-slate-700 mb-1">
+                  Pola Cicilan *
+                </label>
+                <select
+                  id="frequencyInput"
+                  class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-bold text-slate-800"
+                >
+                  <option value="harian">Harian</option>
+                  <option value="mingguan" selected>Mingguan</option>
+                  <option value="bulanan">Bulanan</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="installmentPresetSelect" class="block text-xs font-bold text-slate-700 mb-1">
+                  Pilihan Nominal Setoran (Kemampuan) *
+                </label>
+                <select
+                  id="installmentPresetSelect"
+                  class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-bold text-slate-800"
+                >
+                  <option value="2000">Rp 2.000 / setoran</option>
+                  <option value="5000">Rp 5.000 / setoran</option>
+                  <option value="10000" selected>Rp 10.000 / setoran</option>
+                  <option value="15000">Rp 15.000 / setoran</option>
+                  <option value="20000">Rp 20.000 / setoran</option>
+                  <option value="25000">Rp 25.000 / setoran</option>
+                  <option value="50000">Rp 50.000 / setoran</option>
+                  <option value="100000">Rp 100.000 / setoran</option>
+                  <option value="custom">Nominal Bebas (Custom)...</option>
+                </select>
+                <input
+                  type="number"
+                  id="installmentAmountInput"
+                  min="500"
+                  step="500"
+                  required
+                  value="10000"
+                  placeholder="Nominal Rp"
+                  class="mt-2 w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-900"
+                />
+              </div>
+
+              <div>
+                <label for="installmentCountInput" class="block text-xs font-bold text-slate-700 mb-1">
+                  Jumlah Cicilan Aktif (1–48) *
                 </label>
                 <input
                   type="number"
-                  id="catalogPkgAmountInput"
-                  min="500"
-                  step="500"
-                  placeholder="Contoh: 10000"
-                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold"
+                  id="installmentCountInput"
+                  min="1"
+                  max="48"
+                  required
+                  value="48"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-bold text-slate-900"
                 />
+                <p class="text-[11px] text-slate-500 mt-1">Standar kartu setoran: 1 s.d. 48.</p>
               </div>
+            </div>
+
+            <!-- Rincian Isi Paket & Daftar Barang yang Disiapkan Ketua -->
+            <div class="space-y-3">
+              <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-extrabold text-emerald-950">Daftar Barang Siap Pilih (Input Ketua)</div>
+                    <p class="text-[11px] text-slate-600">
+                      Ketua menyiapkan daftar barang di sini; klik barang untuk memasukkan ke paket anggota, atau tambah item baru.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    id="btnApplyCheckedGoods"
+                    class="px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition"
+                  >
+                    Masukkan Barang Terpilih
+                  </button>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    id="newMasterGoodInput"
+                    placeholder="Tambah barang baru buatan ketua, misal: Kopi bubuk 250 gr"
+                    class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold text-slate-900"
+                  />
+                  <button
+                    type="button"
+                    id="btnAddMasterGood"
+                    class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition whitespace-nowrap"
+                  >
+                    + Tambah ke Daftar Barang
+                  </button>
+                </div>
+
+                <div id="masterGoodsPickerList" class="flex flex-wrap gap-1.5 pt-1"></div>
+              </div>
+
               <div>
-                <label for="catalogPkgItemsInput" class="block text-xs font-bold text-slate-700 mb-1">
-                  Isi Barang Paket (1 baris = 1 item)
+                <label for="packageItemsInput" class="block text-xs font-bold text-slate-700 mb-1">
+                  Rincian Isi Paket Anggota (1 baris = 1 item; bisa tulis angka jumlah di awal/akhir, misal: "Beras 5 kg" atau "Sirup 2 botol")
                 </label>
                 <textarea
-                  id="catalogPkgItemsInput"
+                  id="packageItemsInput"
                   rows="3"
-                  placeholder="Beras 5 kg&#10;Minyak goreng 2 liter&#10;Sirup 2 botol"
-                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs"
+                  placeholder="Contoh:&#10;Beras 5 kg&#10;Minyak goreng 2 liter&#10;Sirup 2 botol"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm"
                 ></textarea>
               </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
               <button
                 type="button"
-                id="btnAddCatalogPackage"
-                class="w-full px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+                id="btnDeleteMember"
+                class="hidden px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 transition"
               >
-                + Simpan ke Pilihan Paket Ketua
+                Hapus Anggota
               </button>
+              <div class="flex flex-wrap items-center gap-2 ml-auto">
+                <button
+                  type="button"
+                  id="btnClearForm"
+                  class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+                >
+                  Bersihkan
+                </button>
+                <button
+                  type="submit"
+                  class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+                >
+                  Simpan Anggota
+                </button>
+                <button
+                  type="button"
+                  data-jump-tab="tab-kartu"
+                  class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition"
+                >
+                  Lihat Kartu Digital &rarr;
+                </button>
+              </div>
             </div>
+          </form>
 
-            <div class="md:col-span-7">
-              <div id="catalogPackagesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Form Biodata & Paket Anggota -->
-        <form id="memberForm" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h2 id="formTitle" class="text-base font-extrabold text-slate-900">Tambah Anggota Baru</h2>
-              <p class="text-xs text-slate-500">Isi data anggota baru di bawah ini, atau klik salah satu nama di <strong>Daftar Anggota</strong> untuk mengedit.</p>
-            </div>
-            <span id="activeMemberBadge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
-              Mode Edit
-            </span>
-          </div>
-
-          <input type="hidden" id="memberIdInput" />
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="memberNameInput" class="block text-xs font-bold text-slate-700 mb-1">
-                Nama Anggota *
-              </label>
-              <input
-                type="text"
-                id="memberNameInput"
-                required
-                placeholder="Contoh: Ibu Siti Aminah"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-semibold"
-              />
-            </div>
-
-            <div>
-              <label for="memberPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">
-                No. WhatsApp
-              </label>
-              <input
-                type="text"
-                id="memberPhoneInput"
-                placeholder="Contoh: 081234567890"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-semibold"
-              />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="packageChoiceSelect" class="block text-xs font-bold text-slate-700 mb-1">
-                Pilihan Paket Barang (Input Ketua) *
-              </label>
-              <select
-                id="packageChoiceSelect"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-bold text-slate-800"
-              ></select>
-              <input
-                type="text"
-                id="packageLabelInput"
-                required
-                placeholder="Nama paket bebas diisi ketua (misal: Paket Lebaran A / Berkah 1)"
-                class="mt-2 w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
-              />
-              <p class="text-[11px] text-slate-500 mt-1">Nama paket &amp; nama ketua bebas diisi sesuai kesepakatan tiap ketua kelompok.</p>
-            </div>
-
-            <div>
-              <label for="leaderNameInput" class="block text-xs font-bold text-slate-700 mb-1">
-                Nama Ketua / Kelompok (Tampil di Bawah Kartu)
-              </label>
-              <input
-                type="text"
-                id="leaderNameInput"
-                placeholder="Contoh: Ibu Leni — Paguyuban Melati"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-semibold"
-              />
-              <p class="text-[11px] text-slate-500 mt-1">Setiap kelompok bisa mengisi nama ketuanya sendiri di kartu peserta.</p>
-            </div>
-          </div>
-
-          <!-- Pola Cicilan & Pilihan Nominal Setoran Sesuai Kemampuan Anggota -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4">
-            <div>
-              <label for="frequencyInput" class="block text-xs font-bold text-slate-700 mb-1">
-                Pola Cicilan *
-              </label>
-              <select
-                id="frequencyInput"
-                class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-bold text-slate-800"
-              >
-                <option value="harian">Harian</option>
-                <option value="mingguan" selected>Mingguan</option>
-                <option value="bulanan">Bulanan</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="installmentPresetSelect" class="block text-xs font-bold text-slate-700 mb-1">
-                Pilihan Nominal Setoran (Kemampuan) *
-              </label>
-              <select
-                id="installmentPresetSelect"
-                class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-bold text-slate-800"
-              >
-                <option value="2000">Rp 2.000 / setoran</option>
-                <option value="5000">Rp 5.000 / setoran</option>
-                <option value="10000" selected>Rp 10.000 / setoran</option>
-                <option value="15000">Rp 15.000 / setoran</option>
-                <option value="20000">Rp 20.000 / setoran</option>
-                <option value="25000">Rp 25.000 / setoran</option>
-                <option value="50000">Rp 50.000 / setoran</option>
-                <option value="100000">Rp 100.000 / setoran</option>
-                <option value="custom">Nominal Bebas (Custom)...</option>
-              </select>
-              <input
-                type="number"
-                id="installmentAmountInput"
-                min="500"
-                step="500"
-                required
-                value="10000"
-                placeholder="Nominal Rp"
-                class="mt-2 w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label for="installmentCountInput" class="block text-xs font-bold text-slate-700 mb-1">
-                Jumlah Cicilan Aktif (1–48) *
-              </label>
-              <input
-                type="number"
-                id="installmentCountInput"
-                min="1"
-                max="48"
-                required
-                value="48"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-bold text-slate-900"
-              />
-              <p class="text-[11px] text-slate-500 mt-1">Standar kartu setoran: 1 s.d. 48.</p>
-            </div>
-          </div>
-
-          <!-- Rincian Isi Paket & Daftar Barang yang Disiapkan Ketua -->
-          <div class="space-y-3">
-            <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-3.5 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div class="text-xs font-extrabold text-emerald-950">Daftar Barang Siap Pilih (Input Ketua)</div>
-                  <p class="text-[11px] text-slate-600">
-                    Ketua menyiapkan daftar barang di sini; klik barang untuk memasukkan ke paket anggota, atau tambah item baru.
-                  </p>
+          <!-- Checklist Setoran 1-48 -->
+          <div id="checklistCard" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">
+                  Checklist Setoran <span id="checklistPeriodLabel">Minggu ke 1–48</span>
+                </h2>
+                <p id="checklistSubtitle" class="text-xs text-slate-500">
+                  Pilih atau simpan anggota terlebih dahulu untuk mencentang setoran.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1">
+                  <label for="quickPaySlotsInput" class="font-extrabold text-amber-950 whitespace-nowrap">
+                    Bayar Cicilan Ke:
+                  </label>
+                  <input
+                    type="text"
+                    id="quickPaySlotsInput"
+                    placeholder="misal: 1,2 atau 1-5"
+                    class="w-28 px-2 py-1 rounded-lg bg-white border border-amber-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-900"
+                  />
+                  <button
+                    type="button"
+                    id="btnApplyQuickPay"
+                    class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold transition whitespace-nowrap"
+                  >
+                    Centang Otomatis
+                  </button>
                 </div>
                 <button
                   type="button"
-                  id="btnApplyCheckedGoods"
-                  class="px-3 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition"
+                  id="btnMarkNextSlot"
+                  class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold transition"
                 >
-                  Masukkan Barang Terpilih
+                  + Berikutnya
                 </button>
               </div>
+            </div>
 
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input
-                  type="text"
-                  id="newMasterGoodInput"
-                  placeholder="Tambah barang baru buatan ketua, misal: Kopi bubuk 250 gr"
-                  class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold text-slate-900"
-                />
-                <button
-                  type="button"
-                  id="btnAddMasterGood"
-                  class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition whitespace-nowrap"
-                >
-                  + Tambah ke Daftar Barang
-                </button>
+            <!-- Progres Anggota Terpilih -->
+            <div id="memberProgressBox" class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-xs">
+              <div>
+                <div class="text-slate-500 font-semibold">Setoran Masuk</div>
+                <div id="progPaidCount" class="text-base font-extrabold text-emerald-700 mt-0.5">0 / 0</div>
               </div>
-
-              <div id="masterGoodsPickerList" class="flex flex-wrap gap-1.5 pt-1"></div>
-            </div>
-
-            <div>
-              <label for="packageItemsInput" class="block text-xs font-bold text-slate-700 mb-1">
-                Rincian Isi Paket Anggota (1 baris = 1 item; bisa tulis angka jumlah di awal/akhir, misal: "Beras 5 kg" atau "Sirup 2 botol")
-              </label>
-              <textarea
-                id="packageItemsInput"
-                rows="3"
-                placeholder="Contoh:&#10;Beras 5 kg&#10;Minyak goreng 2 liter&#10;Sirup 2 botol"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm"
-              ></textarea>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <button
-              type="button"
-              id="btnDeleteMember"
-              class="hidden px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 transition"
-            >
-              Hapus Anggota
-            </button>
-            <div class="flex items-center gap-2 ml-auto">
-              <button
-                type="button"
-                id="btnClearForm"
-                class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
-              >
-                Bersihkan
-              </button>
-              <button
-                type="submit"
-                class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
-              >
-                Simpan Anggota
-              </button>
-            </div>
-          </div>
-        </form>
-
-        <!-- Checklist Setoran 1-48 -->
-        <div id="checklistCard" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h2 class="text-base font-extrabold text-slate-900">
-                Checklist Setoran <span id="checklistPeriodLabel">Minggu ke 1–48</span>
-              </h2>
-              <p id="checklistSubtitle" class="text-xs text-slate-500">
-                Pilih atau simpan anggota terlebih dahulu untuk mencentang setoran.
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1">
-                <label for="quickPaySlotsInput" class="font-extrabold text-amber-950 whitespace-nowrap">
-                  Bayar Cicilan Ke:
-                </label>
-                <input
-                  type="text"
-                  id="quickPaySlotsInput"
-                  placeholder="misal: 1,2 atau 1-5"
-                  class="w-28 px-2 py-1 rounded-lg bg-white border border-amber-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-900"
-                />
-                <button
-                  type="button"
-                  id="btnApplyQuickPay"
-                  class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold transition whitespace-nowrap"
-                >
-                  Centang Otomatis
-                </button>
+              <div>
+                <div class="text-slate-500 font-semibold">Uang Terkumpul</div>
+                <div id="progCollected" class="text-base font-extrabold text-slate-900 mt-0.5">Rp 0</div>
               </div>
-              <button
-                type="button"
-                id="btnMarkNextSlot"
-                class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold transition"
-              >
-                + Berikutnya
-              </button>
-            </div>
-          </div>
-
-          <!-- Progres Anggota Terpilih -->
-          <div id="memberProgressBox" class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 text-xs">
-            <div>
-              <div class="text-slate-500 font-semibold">Setoran Masuk</div>
-              <div id="progPaidCount" class="text-base font-extrabold text-emerald-700 mt-0.5">0 / 0</div>
-            </div>
-            <div>
-              <div class="text-slate-500 font-semibold">Uang Terkumpul</div>
-              <div id="progCollected" class="text-base font-extrabold text-slate-900 mt-0.5">Rp 0</div>
-            </div>
-            <div>
-              <div class="text-slate-500 font-semibold">Sisa Kekurangan</div>
-              <div id="progRemaining" class="text-base font-extrabold text-amber-700 mt-0.5">Rp 0</div>
-            </div>
-            <div>
-              <div class="text-slate-500 font-semibold">Status Paket</div>
-              <div id="progStatus" class="text-base font-extrabold text-slate-700 mt-0.5">-</div>
-            </div>
-          </div>
-
-          <!-- Grid Kotak 1-48 -->
-          <div id="slotsGrid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2"></div>
-        </div>
-
-        <!-- Kartu Output Ber-Background & Unduh JPEG -->
-        <div id="cardOutputSection" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
-          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
-            <div>
-              <h2 class="text-base font-extrabold text-slate-900">Kartu Output Ber-Background &amp; Unduh JPEG</h2>
-              <p class="text-xs text-slate-500">
-                Pilih tema warna kartu seperti desain Lebaran, lalu unduh sebagai file JPEG untuk dikirim ke anggota via WA.
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                id="btnDownloadJpeg"
-                class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition"
-              >
-                Unduh Kartu JPEG
-              </button>
-              <a
-                id="btnShareWaLink"
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition"
-              >
-                Buka Chat WA Anggota
-              </a>
-            </div>
-          </div>
-
-          <!-- Pilihan Tema Warna -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-slate-700">Pilihan Tema Background Kartu:</span>
-              <span id="activeThemeName" class="font-extrabold text-emerald-800">Krem Lentera</span>
-            </div>
-            <div id="themeSelectorGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
-          </div>
-
-          <!-- Pratinjau Kartu Interaktif + Canvas Export JPEG -->
-          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-            <div class="xl:col-span-7">
-              <div class="text-[11px] font-bold text-slate-500 mb-2">Pratinjau Kartu Anggota</div>
-              <div id="cardPreviewWrapper" class="rounded-2xl overflow-hidden border border-slate-200 shadow-md"></div>
-            </div>
-            <div class="xl:col-span-5 space-y-2">
-              <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
-                <span>Hasil Render JPEG (HD 1200×760)</span>
-                <span class="text-emerald-700">Siap Simpan .JPG</span>
+              <div>
+                <div class="text-slate-500 font-semibold">Sisa Kekurangan</div>
+                <div id="progRemaining" class="text-base font-extrabold text-amber-700 mt-0.5">Rp 0</div>
               </div>
-              <canvas
-                id="cardExportCanvas"
-                width="1200"
-                height="760"
-                class="w-full h-auto rounded-2xl border border-slate-200 shadow-sm bg-slate-100"
-              ></canvas>
-              <p id="jpegStatusHint" class="text-[11px] text-slate-500">
-                Klik <strong>Unduh Kartu JPEG</strong> untuk menyimpan gambar kartu anggota.
-              </p>
+              <div>
+                <div class="text-slate-500 font-semibold">Status Paket</div>
+                <div id="progStatus" class="text-base font-extrabold text-slate-700 mt-0.5">-</div>
+              </div>
             </div>
+
+            <!-- Grid Kotak 1-48 -->
+            <div id="slotsGrid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Bagian Rekap Isi Paket (Belanja Parcel) & Total Setoran (Kas) -->
-    <section id="recapSection" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-6">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
-        <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full">
-            Rekap Belanja &amp; Kas Kelompok
+    <!-- ===================================================================== -->
+    <!-- 2. PROFIL KETUA (PENANGGUNG JAWAB PAKET)                              -->
+    <!-- ===================================================================== -->
+    <section id="tab-ketua" class="tab-panel hidden space-y-6">
+      <div class="max-w-3xl mx-auto bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">2. Profil Ketua (Penanggung Jawab Paket)</h2>
+            <p class="text-xs text-slate-500">
+              Atur identitas ketua / kelompok penanggung jawab paket yang tampil di header dan kartu peserta.
+            </p>
+          </div>
+          <span id="leaderProfileSummaryBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+            Aktif
           </span>
-          <h2 class="text-lg font-extrabold text-slate-900 mt-1.5">
-            Rekap Isi Paket &amp; Total Setoran Seluruh Anggota
-          </h2>
-          <p class="text-xs text-slate-500">
-            Akumulasi kebutuhan barang belanja parcel dari seluruh anggota serta rincian kas per pola cicilan.
-          </p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            id="btnCopyShoppingRecap"
-            class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
-          >
-            Salin Daftar Belanja WA
-          </button>
-          <a
-            id="btnWaShoppingRecap"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition"
-          >
-            Kirim Rekap ke WA
-          </a>
+
+        <form id="leaderProfileForm" class="space-y-4">
+          <div>
+            <label for="profileLeaderNameInput" class="block text-xs font-bold text-slate-700 mb-1">
+              Nama Ketua / Kelompok Penanggung Jawab *
+            </label>
+            <input
+              type="text"
+              id="profileLeaderNameInput"
+              required
+              placeholder="Contoh: Ibu Leni — Paguyuban Melati"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-sm font-semibold"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1">
+              <div class="text-xs font-extrabold text-slate-800">Terapan ke Anggota Aktif</div>
+              <p class="text-[11px] text-slate-600">
+                Simpan profil untuk memperbarui nama ketua bawaan sekaligus mengisi nama ketua pada anggota yang sedang dipilih.
+              </p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-1">
+              <div class="text-xs font-extrabold text-slate-800">Contoh Data Pengujian</div>
+              <p class="text-[11px] text-slate-600">
+                Gunakan tombol <strong>Muat Contoh Data</strong> di bagian atas jika ingin mencoba data simulasi anggota &amp; setoran.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+            <button
+              type="submit"
+              class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+            >
+              Simpan Profil Ketua
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. DAFTAR PAKET                                                       -->
+    <!-- ===================================================================== -->
+    <section id="tab-paket" class="tab-panel hidden space-y-6">
+      <div id="catalogCard" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">3. Daftar Paket Barang (Input Ketua)</h2>
+            <p class="text-xs text-slate-500">
+              Buat pilihan paket barang di sini agar saat input/edit anggota, anggota cukup memilih paket sesuai kemampuannya.
+            </p>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900" id="catalogCountBadge">
+            0 Paket
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+          <div class="md:col-span-5 space-y-3 bg-amber-50/60 border border-amber-200/80 rounded-2xl p-3.5">
+            <div>
+              <label for="catalogPkgNameInput" class="block text-xs font-bold text-slate-700 mb-1">
+                Nama Paket Barang *
+              </label>
+              <input
+                type="text"
+                id="catalogPkgNameInput"
+                placeholder="Contoh: Paket Hemat A / Parcel Sultan"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
+              />
+            </div>
+            <div>
+              <label for="catalogPkgAmountInput" class="block text-xs font-bold text-slate-700 mb-1">
+                Rekomendasi Nominal Setoran (Rp)
+              </label>
+              <input
+                type="number"
+                id="catalogPkgAmountInput"
+                min="500"
+                step="500"
+                placeholder="Contoh: 10000"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold"
+              />
+            </div>
+            <div>
+              <label for="catalogPkgItemsInput" class="block text-xs font-bold text-slate-700 mb-1">
+                Isi Barang Paket (1 baris = 1 item)
+              </label>
+              <textarea
+                id="catalogPkgItemsInput"
+                rows="3"
+                placeholder="Beras 5 kg&#10;Minyak goreng 2 liter&#10;Sirup 2 botol"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs"
+              ></textarea>
+            </div>
+            <button
+              type="button"
+              id="btnAddCatalogPackage"
+              class="w-full px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+            >
+              + Simpan ke Pilihan Paket Ketua
+            </button>
+          </div>
+
+          <div class="md:col-span-7">
+            <div id="catalogPackagesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-96 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. KARTU DIGITAL (BUKTI YANG DIKIRIM KE PESERTA PAKET)                 -->
+    <!-- ===================================================================== -->
+    <section id="tab-kartu" class="tab-panel hidden space-y-6">
+      <div id="cardOutputSection" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">4. Kartu Digital (Bukti Peserta Paket &amp; Unduh JPEG)</h2>
+            <p class="text-xs text-slate-500">
+              Pilih tema warna kartu seperti desain Lebaran, lalu unduh sebagai file JPEG untuk dikirim ke anggota via WA.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btnDownloadJpeg"
+              class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition"
+            >
+              Unduh Kartu JPEG
+            </button>
+            <a
+              id="btnShareWaLink"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition"
+            >
+              Buka Chat WA Anggota
+            </a>
+          </div>
+        </div>
+
+        <!-- Pilihan Tema Warna -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-700">Pilihan Tema Background Kartu:</span>
+            <span id="activeThemeName" class="font-extrabold text-emerald-800">Krem Lentera</span>
+          </div>
+          <div id="themeSelectorGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
+        </div>
+
+        <!-- Pratinjau Kartu Interaktif + Canvas Export JPEG -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+          <div class="xl:col-span-7">
+            <div class="text-[11px] font-bold text-slate-500 mb-2">Pratinjau Kartu Anggota</div>
+            <div id="cardPreviewWrapper" class="rounded-2xl overflow-hidden border border-slate-200 shadow-md"></div>
+          </div>
+          <div class="xl:col-span-5 space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
+              <span>Hasil Render JPEG (HD 1200×760)</span>
+              <span class="text-emerald-700">Siap Simpan .JPG</span>
+            </div>
+            <canvas
+              id="cardExportCanvas"
+              width="1200"
+              height="760"
+              class="w-full h-auto rounded-2xl border border-slate-200 shadow-sm bg-slate-100"
+            ></canvas>
+            <p id="jpegStatusHint" class="text-[11px] text-slate-500">
+              Klik <strong>Unduh Kartu JPEG</strong> untuk menyimpan gambar kartu anggota.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. REKAP (PEMBUKUAN KAS & BELANJA PARCEL)                            -->
+    <!-- ===================================================================== -->
+    <section id="tab-rekap" class="tab-panel hidden space-y-6">
+      <!-- Ringkasan Cepat Kas & Anggota -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white border border-amber-200/80 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Total Anggota</div>
+          <div id="statTotalMembers" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          <div id="statMemberBreakdown" class="text-[11px] text-slate-400 mt-0.5">0 Lunas • 0 Berjalan</div>
+        </div>
+        <div class="bg-white border border-amber-200/80 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Total Kas Terkumpul</div>
+          <div id="statTotalCollected" class="text-2xl font-extrabold text-emerald-700 mt-1">Rp 0</div>
+          <div id="statCollectedPct" class="text-[11px] text-slate-400 mt-0.5">0% dari target keseluruhan</div>
+        </div>
+        <div class="bg-white border border-amber-200/80 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Target Kas Keseluruhan</div>
+          <div id="statTotalTarget" class="text-2xl font-extrabold text-slate-900 mt-1">Rp 0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Akumulasi seluruh paket anggota</div>
+        </div>
+        <div class="bg-white border border-amber-200/80 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500">Sisa Kekurangan Kas</div>
+          <div id="statTotalRemaining" class="text-2xl font-extrabold text-amber-700 mt-1">Rp 0</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Belum terbayar</div>
         </div>
       </div>
 
-      <!-- Ringkasan Kas per Pola Cicilan (Harian / Mingguan / Bulanan) -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="frequencyRecapCards"></div>
-
-      <!-- Dua Panel Rekap: Kiri Akumulasi Barang Belanja Parcel, Kanan Rekap Jenis Paket & Status Setoran -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Akumulasi Barang Isi Paket (Belanja Parcel) -->
-        <div class="lg:col-span-7 bg-amber-50/50 border border-amber-200/80 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-extrabold text-slate-900">Akumulasi Barang Isi Paket (Daftar Belanja)</h3>
-              <p class="text-[11px] text-slate-500">
-                Dihitung otomatis dari rincian <em>ISI PAKET</em> semua anggota (satuan yang sama digabung otomatis).
-              </p>
-            </div>
-            <div class="flex items-center gap-1.5 text-xs">
-              <button
-                type="button"
-                data-scope="all"
-                class="recap-scope-btn px-2.5 py-1 rounded-lg bg-emerald-800 text-white font-bold"
-              >
-                Semua Anggota
-              </button>
-              <button
-                type="button"
-                data-scope="paid_full"
-                class="recap-scope-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold"
-              >
-                Sudah Lunas
-              </button>
-            </div>
+      <!-- Bagian Rekap Isi Paket (Belanja Parcel) & Total Setoran (Kas) -->
+      <div id="recapSection" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full">
+              5. Rekap Pembukuan &amp; Belanja Parcel
+            </span>
+            <h2 class="text-lg font-extrabold text-slate-900 mt-1.5">
+              Rekap Isi Paket &amp; Total Setoran Seluruh Anggota
+            </h2>
+            <p class="text-xs text-slate-500">
+              Akumulasi kebutuhan barang belanja parcel dari seluruh anggota serta rincian kas per pola cicilan.
+            </p>
           </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-amber-200 text-slate-600">
-                  <th class="py-2 pr-2 font-extrabold">Item Barang</th>
-                  <th class="py-2 px-2 font-extrabold text-right">Total Kuantitas</th>
-                  <th class="py-2 pl-2 font-extrabold text-right">Jumlah Anggota</th>
-                </tr>
-              </thead>
-              <tbody id="shoppingItemsTableBody" class="divide-y divide-amber-200/60"></tbody>
-            </table>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btnCopyShoppingRecap"
+              class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+            >
+              Salin Daftar Belanja WA
+            </button>
+            <a
+              id="btnWaShoppingRecap"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition"
+            >
+              Kirim Rekap ke WA
+            </a>
           </div>
         </div>
 
-        <!-- Rekap Per Jenis Paket & Ringkasan Kas -->
-        <div class="lg:col-span-5 bg-slate-50 border border-slate-200/90 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div>
-            <h3 class="text-sm font-extrabold text-slate-900">Rekap Per Jenis Paket</h3>
-            <p class="text-[11px] text-slate-500">Jumlah peserta, kas terkumpul, dan target tiap varian paket.</p>
+        <!-- Ringkasan Kas per Pola Cicilan (Harian / Mingguan / Bulanan) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="frequencyRecapCards"></div>
+
+        <!-- Dua Panel Rekap: Kiri Akumulasi Barang Belanja Parcel, Kanan Rekap Jenis Paket & Status Setoran -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Akumulasi Barang Isi Paket (Belanja Parcel) -->
+          <div class="lg:col-span-7 bg-amber-50/50 border border-amber-200/80 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Akumulasi Barang Isi Paket (Daftar Belanja)</h3>
+                <p class="text-[11px] text-slate-500">
+                  Dihitung otomatis dari rincian <em>ISI PAKET</em> semua anggota (satuan yang sama digabung otomatis).
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 text-xs">
+                <button
+                  type="button"
+                  data-scope="all"
+                  class="recap-scope-btn px-2.5 py-1 rounded-lg bg-emerald-800 text-white font-bold"
+                >
+                  Semua Anggota
+                </button>
+                <button
+                  type="button"
+                  data-scope="paid_full"
+                  class="recap-scope-btn px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold"
+                >
+                  Sudah Lunas
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-amber-200 text-slate-600">
+                    <th class="py-2 pr-2 font-extrabold">Item Barang</th>
+                    <th class="py-2 px-2 font-extrabold text-right">Total Kuantitas</th>
+                    <th class="py-2 pl-2 font-extrabold text-right">Jumlah Anggota</th>
+                  </tr>
+                </thead>
+                <tbody id="shoppingItemsTableBody" class="divide-y divide-amber-200/60"></tbody>
+              </table>
+            </div>
           </div>
-          <div id="packageBreakdownList" class="space-y-2.5"></div>
+
+          <!-- Rekap Per Jenis Paket & Ringkasan Kas -->
+          <div class="lg:col-span-5 bg-slate-50 border border-slate-200/90 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Rekap Per Jenis Paket</h3>
+              <p class="text-[11px] text-slate-500">Jumlah peserta, kas terkumpul, dan target tiap varian paket.</p>
+            </div>
+            <div id="packageBreakdownList" class="space-y-2.5"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -616,8 +750,10 @@
       'use strict';
 
       const STORAGE_KEY = 'epakets_lebaran_draft_v1';
+      const ACTIVE_TAB_KEY = 'epakets_lebaran_active_tab_v1';
       const MAX_SLOTS = 48;
       let shoppingScope = 'all';
+      let currentTab = 'tab-anggota';
 
       const FREQ_CONFIG = {
         harian: { label: 'Harian', unitPrefix: 'Hari ke', shortUnit: 'H' },
@@ -856,6 +992,59 @@
         } catch (_) {}
       }
 
+      function setActiveTab(tabId, shouldScrollTop = true) {
+        const validTabs = ['tab-anggota', 'tab-ketua', 'tab-paket', 'tab-kartu', 'tab-rekap'];
+        currentTab = validTabs.includes(tabId) ? tabId : 'tab-anggota';
+
+        try {
+          localStorage.setItem(ACTIVE_TAB_KEY, currentTab);
+        } catch (_) {}
+
+        validTabs.forEach((id) => {
+          const panel = document.getElementById(id);
+          if (panel) {
+            panel.classList.toggle('hidden', id !== currentTab);
+          }
+        });
+
+        document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+          const isCurrent = btn.getAttribute('data-tab') === currentTab;
+          if (isCurrent) {
+            btn.className =
+              'main-tab-btn px-3 py-2 rounded-xl text-xs font-extrabold text-center transition flex items-center justify-center gap-1.5 bg-amber-400 text-slate-950 shadow-sm' +
+              (btn.getAttribute('data-tab') === 'tab-rekap' ? ' col-span-2 sm:col-span-1' : '');
+          } else {
+            btn.className =
+              'main-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-center transition flex items-center justify-center gap-1.5 text-emerald-100 hover:bg-white/10 hover:text-white' +
+              (btn.getAttribute('data-tab') === 'tab-rekap' ? ' col-span-2 sm:col-span-1' : '');
+          }
+        });
+
+        syncLeaderProfileForm();
+        if (currentTab === 'tab-kartu') {
+          renderCardSection();
+        } else if (currentTab === 'tab-rekap') {
+          renderSummary();
+          renderRecapSection();
+        }
+        applyPageTheme(getActiveTheme());
+
+        if (shouldScrollTop) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      function syncLeaderProfileForm() {
+        const inp = document.getElementById('profileLeaderNameInput');
+        if (inp && document.activeElement !== inp) {
+          inp.value = state.leaderName || '';
+        }
+        const badge = document.getElementById('leaderProfileSummaryBadge');
+        if (badge) {
+          badge.textContent = `Ketua: ${state.leaderName || 'Ibu Koordinator'}`;
+        }
+      }
+
       function formatRupiah(num) {
         return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
       }
@@ -890,12 +1079,10 @@
         return CARD_THEMES[state.themeKey] || CARD_THEMES.krem_lentera;
       }
 
-      // Mengurai baris isi paket seperti "Beras 5 kg", "Sirup 2 botol", atau "Biskuit kaleng"
       function parsePackageItemLine(line) {
         const clean = String(line || '').trim().replace(/^[•\-*]\s*/, '');
         if (!clean) return null;
 
-        // Pola 1: "<Nama Barang> <angka> <satuan opsional>" misal "Beras 5 kg" atau "Sirup 2 botol"
         const trailingMatch = clean.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)(?:\s+([a-zA-Z0-9.%]+))?$/);
         if (trailingMatch) {
           const itemName = trailingMatch[1].trim();
@@ -912,7 +1099,6 @@
           }
         }
 
-        // Pola 2: "<angka> <satuan opsional> <Nama Barang>" misal "2 kg beras"
         const leadingMatch = clean.match(/^(\d+(?:[.,]\d+)?)(?:\s+([a-zA-Z0-9.%]+))?\s+(.+)$/);
         if (leadingMatch) {
           const qty = Number(leadingMatch[1].replace(',', '.'));
@@ -929,7 +1115,6 @@
           }
         }
 
-        // Pola 3: Tanpa angka eksplisit -> dihitung 1 paket/item
         return {
           key: `${clean.toLowerCase()}__item`,
           displayName: clean,
@@ -1034,10 +1219,10 @@
         document.getElementById('statTotalTarget').textContent = formatRupiah(target);
         document.getElementById('statTotalRemaining').textContent = formatRupiah(remaining);
         document.getElementById('headerLeaderBadge').textContent = `Ketua: ${state.leaderName || 'Ibu Koordinator'}`;
+        syncLeaderProfileForm();
       }
 
       function renderRecapSection() {
-        // 1. Kartu Kas per Pola Cicilan (Harian / Mingguan / Bulanan)
         const freqCardsEl = document.getElementById('frequencyRecapCards');
         const freqKeys = ['harian', 'mingguan', 'bulanan'];
 
@@ -1068,7 +1253,6 @@
           })
           .join('');
 
-        // 2. Akumulasi Barang Isi Paket (Daftar Belanja)
         const scopedMembers =
           shoppingScope === 'paid_full'
             ? state.members.filter((m) => isMemberPaidFull(m))
@@ -1102,7 +1286,6 @@
             .join('');
         }
 
-        // 3. Rekap Per Jenis Paket
         const pkgMap = new Map();
         state.members.forEach((m) => {
           const pkgName = (m.packageLabel || 'Paket Tanpa Nama').trim();
@@ -1145,7 +1328,6 @@
             .join('');
         }
 
-        // Update link WA Rekap Belanja & Kas
         const recapText = buildShoppingRecapMessage(shoppingItems, scopedMembers);
         document.getElementById('btnWaShoppingRecap').href = `https://wa.me/?text=${encodeURIComponent(recapText)}`;
       }
@@ -1292,7 +1474,7 @@
         listEl.innerHTML = pkgs
           .map(
             (p) => `
-              <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50/80 flex flex-col justify-between gap-2">
+              <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/80 flex flex-col justify-between gap-2.5">
                 <div>
                   <div class="flex items-start justify-between gap-1.5">
                     <div class="text-xs font-extrabold text-slate-900">${escapeHtml(p.name)}</div>
@@ -1307,19 +1489,19 @@
                   </div>
                   ${
                     p.defaultAmount
-                      ? `<div class="text-[11px] font-bold text-emerald-700 mt-0.5"> Saran setoran: ${formatRupiah(p.defaultAmount)}</div>`
+                      ? `<div class="text-[11px] font-bold text-emerald-700 mt-0.5">Saran setoran: ${formatRupiah(p.defaultAmount)}</div>`
                       : ''
                   }
-                  <div class="text-[11px] text-slate-600 mt-1 line-clamp-2">
+                  <div class="text-[11px] text-slate-600 mt-1">
                     ${escapeHtml((p.items || []).join(', ') || '-')}
                   </div>
                 </div>
                 <button
                   type="button"
                   data-use-pkg="${p.id}"
-                  class="use-pkg-btn w-full py-1.5 px-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-extrabold transition"
+                  class="use-pkg-btn w-full py-2 px-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-extrabold transition"
                 >
-                  Pakai Paket Ini di Form
+                  Pakai Paket Ini di 1. Input Anggota
                 </button>
               </div>
             `
@@ -1330,6 +1512,7 @@
           btn.addEventListener('click', () => {
             const pkgId = btn.getAttribute('data-use-pkg');
             applyCatalogPackageToForm(pkgId);
+            setActiveTab('tab-anggota', true);
           });
         });
 
@@ -1353,6 +1536,7 @@
           document.getElementById('installmentAmountInput').value = Number(pkg.defaultAmount);
           syncInstallmentPresetSelect(Number(pkg.defaultAmount));
         }
+        renderMasterGoodsPicker();
       }
 
       function selectMember(id) {
@@ -1385,6 +1569,7 @@
         renderMemberList();
         renderChecklist();
         renderCardSection();
+        renderMasterGoodsPicker();
       }
 
       function clearForm() {
@@ -1408,6 +1593,7 @@
         renderMemberList();
         renderChecklist();
         renderCardSection();
+        renderMasterGoodsPicker();
       }
 
       function renderChecklist() {
@@ -1616,7 +1802,7 @@
                     ${escapeHtml(member.packageLabel)}
                   </div>
                   <div class="text-[11px] font-bold mt-0.5" style="color: ${theme.textMuted};">
-                    Ketua: ${escapeHtml(member.leaderName || state.leaderName || 'Koordinator Paket')}
+                    Penanggung Jawab: ${escapeHtml(member.leaderName || state.leaderName || 'Koordinator Paket')}
                   </div>
                 </div>
                 <span
@@ -1775,7 +1961,7 @@
 
         ctx.fillStyle = theme.textMuted;
         ctx.font = 'bold 18px sans-serif';
-        ctx.fillText(`Ketua: ${String(member.leaderName || state.leaderName || 'Koordinator Paket').slice(0, 34)}`, rightX, 180);
+        ctx.fillText(`Penanggung Jawab: ${String(member.leaderName || state.leaderName || 'Koordinator Paket').slice(0, 30)}`, rightX, 180);
 
         const boxX = rightX;
         const boxY = 202;
@@ -1953,28 +2139,28 @@
         bodyEl.style.background = `linear-gradient(135deg, ${hexToRgba(theme.bgGradient[0], isDarkBg ? 0.22 : 0.45)}, ${hexToRgba(theme.bgGradient[1], isDarkBg ? 0.16 : 0.35)})`;
         bodyEl.style.color = isDarkBg ? '#F8FAFC' : '#0F172A';
 
-        // Gunakan permukaan kartu/panel terang ber-tint lembut (atau putih bersih) agar semua teks gelap selalu kontras & tajam
         const panelBg = isDarkBg ? '#F8FAFC' : hexToRgba(theme.boxBg, 0.98);
         const panelText = '#0F172A';
         const headingColor = isDarkBg ? '#064E3B' : theme.textDark;
         const mutedColor = '#334155';
 
         const panelSelectors = [
-          'section.grid.grid-cols-2 > div',
-          'section.grid.grid-cols-12 > div > div',
-          'section.grid.grid-cols-12 > div > form',
+          'section.tab-panel > div.grid > div',
+          'section.tab-panel > div.grid > div > form',
+          'section.tab-panel > div.grid > div > div',
+          'section.tab-panel > div',
           '#recapSection'
         ];
 
         panelSelectors.forEach((sel) => {
           document.querySelectorAll(sel).forEach((el) => {
+            if (el.closest('#cardPreviewWrapper')) return;
             el.style.backgroundColor = panelBg;
             el.style.borderColor = theme.boxBorder;
             el.style.color = panelText;
           });
         });
 
-        // Pastikan sub-kartu di dalam rekap & progress juga kontras tinggi
         document.querySelectorAll('#frequencyRecapCards > div, #memberProgressBox, #packageBreakdownList > div').forEach((subEl) => {
           subEl.style.backgroundColor = isDarkBg ? '#FFFFFF' : hexToRgba(theme.leftPanelBg, 0.72);
           subEl.style.borderColor = theme.boxBorder;
@@ -1993,13 +2179,11 @@
           }
         });
 
-        // Pastikan angka statistik utama di 4 kartu ringkasan tetap kontras jelas
         const totalMembersEl = document.getElementById('statTotalMembers');
         const totalTargetEl = document.getElementById('statTotalTarget');
         if (totalMembersEl) totalMembersEl.style.color = '#0F172A';
         if (totalTargetEl) totalTargetEl.style.color = '#0F172A';
 
-        // Pastikan semua kotak input, select, textarea, dan option selalu berlatar terang & berteks gelap tajam
         document.querySelectorAll('main input, main select, main textarea').forEach((ctrl) => {
           if (!ctrl.closest('#cardPreviewWrapper')) {
             ctrl.style.backgroundColor = '#FFFFFF';
@@ -2184,6 +2368,43 @@
         applyPageTheme(getActiveTheme());
       }
 
+      document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetTab = btn.getAttribute('data-tab') || 'tab-anggota';
+          setActiveTab(targetTab, true);
+        });
+      });
+
+      document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetTab = btn.getAttribute('data-jump-tab') || 'tab-anggota';
+          setActiveTab(targetTab, true);
+        });
+      });
+
+      document.getElementById('leaderProfileForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameVal = (document.getElementById('profileLeaderNameInput')?.value || '').trim();
+        if (!nameVal) return;
+
+        state.leaderName = nameVal;
+        document.getElementById('leaderNameInput').value = nameVal;
+
+        if (selectedMemberId) {
+          const idx = state.members.findIndex((m) => m.id === selectedMemberId);
+          if (idx !== -1) {
+            state.members[idx] = {
+              ...state.members[idx],
+              leaderName: nameVal
+            };
+          }
+        }
+
+        saveState();
+        renderAll();
+        alert(`Profil ketua "${nameVal}" berhasil disimpan.`);
+      });
+
       document.querySelectorAll('.recap-scope-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           shoppingScope = btn.getAttribute('data-scope') || 'all';
@@ -2275,6 +2496,7 @@
         saveState();
         renderAll();
         selectMember(selectedMemberId);
+        alert(`Data anggota "${name}" tersimpan.`);
       });
 
       document.getElementById('btnDeleteMember').addEventListener('click', () => {
@@ -2296,6 +2518,7 @@
       });
 
       document.getElementById('btnNewMember').addEventListener('click', () => {
+        setActiveTab('tab-anggota', false);
         clearForm();
         const formEl = document.getElementById('memberForm');
         if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2389,100 +2612,17 @@
         if (selectedMemberId) selectMember(selectedMemberId);
       });
 
+      let savedTab = 'tab-anggota';
+      try {
+        savedTab = localStorage.getItem(ACTIVE_TAB_KEY) || 'tab-anggota';
+      } catch (_) {}
+
       renderAll();
       if (selectedMemberId) {
         selectMember(selectedMemberId);
       }
+      setActiveTab(savedTab, false);
     })();
   </script>
-  <script>
-(function () {
-  'use strict';
-
-  const PHRASES_TO_REMOVE = [
-    'Paket Sembako & Kue Lebaran',
-    '(Ketua)',
-    'Ketua'
-  ];
-
-  function cleanTextNode(node) {
-    if (!node || node.nodeType !== Node.TEXT_NODE) return;
-    let text = node.nodeValue || '';
-    let changed = false;
-
-    for (const phrase of PHRASES_TO_REMOVE) {
-      if (text.includes(phrase)) {
-        text = phrase === 'Ketua'
-          ? text.replace(/\(\s*Ketua\s*\)/gi, '').replace(/\bKetua\b/gi, '')
-          : text.split(phrase).join('');
-        changed = true;
-      }
-    }
-
-    if (changed) {
-      node.nodeValue = text.replace(/\s{2,}/g, ' ').trim();
-    }
-  }
-
-  function cleanElementTree(rootEl) {
-    if (!rootEl) return;
-
-    const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
-    const textNodes = [];
-    let current = walker.nextNode();
-    while (current) {
-      textNodes.push(current);
-      current = walker.nextNode();
-    }
-    textNodes.forEach(cleanTextNode);
-
-    rootEl.querySelectorAll('*').forEach((el) => {
-      if (['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA', 'SELECT', 'OPTION'].includes(el.tagName)) return;
-      const raw = (el.textContent || '').trim();
-      if (raw === 'Paket Sembako & Kue Lebaran' || raw === '(Ketua)') {
-        el.style.display = 'none';
-        el.remove();
-      }
-    });
-  }
-
-  function applyCleanup() {
-    cleanElementTree(document.body);
-  }
-
-  const origHtml2Canvas = window.html2canvas;
-  if (typeof origHtml2Canvas === 'function') {
-    window.html2canvas = function (element, options = {}) {
-      const prevOnClone = options.onclone;
-      const wrappedOptions = {
-        ...options,
-        onclone: (clonedDoc, clonedElement) => {
-          cleanElementTree(clonedDoc.body || clonedElement);
-          if (typeof prevOnClone === 'function') {
-            return prevOnClone(clonedDoc, clonedElement);
-          }
-        }
-      };
-      return origHtml2Canvas.call(this, element, wrappedOptions);
-    };
-  }
-
-  const observer = new MutationObserver(() => {
-    observer.disconnect();
-    applyCleanup();
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-  });
-
-  window.addEventListener('DOMContentLoaded', () => {
-    applyCleanup();
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-  });
-
-  if (document.body) {
-    applyCleanup();
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-  }
-})();
-</script>
 </body>
 </html>
