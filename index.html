@@ -2506,7 +2506,7 @@
 
       document.getElementById('memberForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const existingId = document.getElementById('memberIdInput').value;
+        const existingId = (document.getElementById('memberIdInput').value || '').trim();
         const name = (document.getElementById('memberNameInput').value || '').trim();
         const phone = (document.getElementById('memberPhoneInput').value || '').trim();
         const packageLabel = (document.getElementById('packageLabelInput').value || '').trim();
@@ -2528,25 +2528,30 @@
           state.leaderName = leaderName;
         }
 
-        if (existingId) {
-          const idx = state.members.findIndex((m) => m.id === existingId);
-          if (idx !== -1) {
-            state.members[idx] = {
-              ...state.members[idx],
-              name,
-              phone,
-              packageLabel,
-              leaderName: leaderName || state.leaderName,
-              frequency,
-              amount,
-              totalSlots,
-              packageItems
-            };
-            selectedMemberId = existingId;
-          }
+        const existingMember = existingId ? state.members.find((m) => m.id === existingId) : null;
+        const isSameNameAsExisting = existingMember && String(existingMember.name || '').trim().toLowerCase() === name.toLowerCase();
+
+        if (existingMember && isSameNameAsExisting) {
+          state.members = state.members.map((m) =>
+            m.id === existingId
+              ? {
+                  ...m,
+                  name,
+                  phone,
+                  packageLabel,
+                  leaderName: leaderName || state.leaderName,
+                  frequency,
+                  amount,
+                  totalSlots,
+                  packageItems
+                }
+              : m
+          );
+          selectedMemberId = existingId;
         } else {
-          const newId = 'm-' + Date.now();
-          state.members.unshift({
+          // Nama baru atau tambah anggota baru: selalu tambahkan sebagai anggota baru tanpa menimpa anggota lain
+          const newId = 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+          state.members.push({
             id: newId,
             name,
             phone,
@@ -2561,10 +2566,17 @@
           selectedMemberId = newId;
         }
 
+        // Pastikan drawer Data Anggota terbuka dan filter tidak menyembunyikan anggota lain
+        isDataAnggotaOpen = true;
+        const searchEl = document.getElementById('searchMemberInput');
+        const freqEl = document.getElementById('filterFrequencySelect');
+        if (searchEl) searchEl.value = '';
+        if (freqEl) freqEl.value = 'all';
+
         saveState();
         renderAll();
         selectMember(selectedMemberId);
-        alert(`Data anggota "${name}" tersimpan.`);
+        alert(`Data anggota "${name}" tersimpan (Total: ${state.members.length} anggota).`);
       });
 
       document.getElementById('btnDeleteMember').addEventListener('click', () => {
@@ -2586,6 +2598,7 @@
       });
 
       document.getElementById('btnFormQuickAdd').addEventListener('click', () => {
+        document.getElementById('memberIdInput').value = '';
         startNewMemberForm(true);
       });
       document.getElementById('btnClearForm').addEventListener('click', () => {
