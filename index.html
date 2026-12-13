@@ -95,31 +95,44 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Kolom Kiri: Daftar & Pencarian Anggota -->
         <div class="lg:col-span-4 bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
-          <div class="border-b border-slate-100 pb-3">
-            <h2 class="text-base font-extrabold text-slate-900">Data Anggota</h2>
-            <p class="text-xs text-slate-500">Klik nama di bawah untuk melihat atau mengedit semua data &amp; cicilan.</p>
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <button
+                type="button"
+                id="btnToggleDataAnggota"
+                title="Klik untuk menampilkan atau menyembunyikan seluruh anggota yang telah diinput"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm transition cursor-pointer"
+              >
+                <span>Data Anggota</span>
+                <span id="dataAnggotaCountBadge" class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black">0</span>
+                <span id="dataAnggotaChevron" class="text-xs">&#9662;</span>
+              </button>
+              <p class="text-xs text-slate-500 mt-1.5">Klik tombol <strong>Data Anggota</strong> untuk memunculkan semua anggota yang sudah diinput, lalu klik namanya.</p>
+            </div>
           </div>
 
-          <!-- Pencarian & Filter Pola Cicilan -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input
-              type="text"
-              id="searchMemberInput"
-              placeholder="Cari nama atau No. Telp..."
-              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
-            />
-            <select
-              id="filterFrequencySelect"
-              class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-700"
-            >
-              <option value="all">Semua Cicilan</option>
-              <option value="harian">Harian</option>
-              <option value="mingguan">Mingguan</option>
-              <option value="bulanan">Bulanan</option>
-            </select>
-          </div>
+          <div id="dataAnggotaDrawer" class="space-y-3 pt-1">
+            <!-- Pencarian & Filter Pola Cicilan -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                type="text"
+                id="searchMemberInput"
+                placeholder="Cari nama atau No. Telp..."
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
+              />
+              <select
+                id="filterFrequencySelect"
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-700"
+              >
+                <option value="all">Semua Cicilan</option>
+                <option value="harian">Harian</option>
+                <option value="mingguan">Mingguan</option>
+                <option value="bulanan">Bulanan</option>
+              </select>
+            </div>
 
-          <div id="memberListContainer" class="space-y-2 max-h-[680px] overflow-y-auto pr-1"></div>
+            <div id="memberListContainer" class="space-y-2 max-h-[680px] overflow-y-auto pr-1"></div>
+          </div>
         </div>
 
         <!-- Kolom Kanan: Form Tambah/Edit Anggota (Semua Utama Langsung Satu Form) & Checklist 1-48 -->
@@ -1365,6 +1378,7 @@
       }
 
       function renderMemberList() {
+        syncDataAnggotaDrawerUI();
         const container = document.getElementById('memberListContainer');
         const q = (document.getElementById('searchMemberInput').value || '').trim().toLowerCase();
         const freqFilter = document.getElementById('filterFrequencySelect').value;
@@ -1429,6 +1443,37 @@
           });
         });
       }
+
+      let isDataAnggotaOpen = true;
+
+      function syncDataAnggotaDrawerUI() {
+        const drawer = document.getElementById('dataAnggotaDrawer');
+        const chevron = document.getElementById('dataAnggotaChevron');
+        const badge = document.getElementById('dataAnggotaCountBadge');
+        if (badge) {
+          badge.textContent = String((state.members || []).length);
+        }
+        if (drawer) {
+          drawer.classList.toggle('hidden', !isDataAnggotaOpen);
+        }
+        if (chevron) {
+          chevron.innerHTML = isDataAnggotaOpen ? '&#9652;' : '&#9662;';
+        }
+      }
+
+      document.getElementById('btnToggleDataAnggota')?.addEventListener('click', () => {
+        isDataAnggotaOpen = !isDataAnggotaOpen;
+        if (isDataAnggotaOpen) {
+          const searchEl = document.getElementById('searchMemberInput');
+          const freqEl = document.getElementById('filterFrequencySelect');
+          if (searchEl) searchEl.value = '';
+          if (freqEl) freqEl.value = 'all';
+        }
+        syncDataAnggotaDrawerUI();
+        if (isDataAnggotaOpen) {
+          renderMemberList();
+        }
+      });
 
       function syncInstallmentPresetSelect(amountVal) {
         const sel = document.getElementById('installmentPresetSelect');
