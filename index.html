@@ -16,11 +16,18 @@
     }
     .report-grid-table {
       border-collapse: collapse;
-      border: 1.5px solid #475569;
+      border: 1.5px solid #334155;
     }
     .report-grid-table th,
     .report-grid-table td {
-      border: 1px solid #64748B;
+      border: 1px solid #475569;
+    }
+    .section-card-frame {
+      border: 1.5px solid #94A3B8 !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+    }
+    .sub-panel-frame {
+      border: 1.5px solid #CBD5E1 !important;
     }
     @media print {
       header,
@@ -147,7 +154,7 @@
     <section id="tab-anggota" class="tab-panel space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- Kolom Kiri: Daftar & Pencarian Anggota (Simpel & Elegan) -->
-        <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
+        <div class="lg:col-span-4 bg-white section-card-frame rounded-2xl p-4 sm:p-5 space-y-3.5">
           <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
             <button
               type="button"
@@ -186,7 +193,7 @@
 
         <!-- Kolom Kanan: Form Anggota Bersih & Checklist 1-48 -->
         <div class="lg:col-span-8 space-y-5">
-          <form id="memberForm" class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <form id="memberForm" class="bg-white section-card-frame rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div class="flex items-center gap-2">
                 <h2 id="formTitle" class="text-base font-extrabold text-slate-900">Tambah Anggota Baru</h2>
@@ -234,7 +241,7 @@
             </div>
 
             <!-- 3. Pilihan Paket & Harga Paket -->
-            <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl p-3.5 space-y-2.5">
+            <div class="bg-slate-50/90 sub-panel-frame rounded-xl p-3.5 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <label for="packageChoiceSelect" class="block text-xs font-bold text-slate-800">
                   3. Pilihan Paket &amp; Harga Paket *
@@ -281,7 +288,7 @@
             </div>
 
             <!-- 4. Cicilan -->
-            <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
+            <div class="bg-slate-50/90 sub-panel-frame rounded-xl p-3.5 space-y-2">
               <div class="text-xs font-bold text-slate-800">
                 4. Cicilan (Harian / Mingguan / Bulanan) *
               </div>
@@ -449,7 +456,7 @@
           </form>
 
           <!-- Checklist Setoran 1-48 -->
-          <div id="checklistCard" class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div id="checklistCard" class="bg-white section-card-frame rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex flex-col gap-3 border-b border-slate-100 pb-3.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -469,7 +476,7 @@
                 </button>
               </div>
 
-              <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl p-3 flex flex-wrap items-end gap-2.5 text-xs">
+              <div class="bg-slate-50/90 sub-panel-frame rounded-xl p-3 flex flex-wrap items-end gap-2.5 text-xs">
                 <div class="flex-1 min-w-[140px]">
                   <label for="quickPaySlotsInput" class="block text-[11px] font-bold text-slate-700 mb-1">
                     Bayar Cicilan Ke
@@ -533,7 +540,7 @@
               </div>
             </div>
 
-            <div id="memberProgressBox" class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50/90 border border-slate-200/80 rounded-xl p-3.5 text-xs">
+            <div id="memberProgressBox" class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50/90 sub-panel-frame rounded-xl p-3.5 text-xs">
               <div>
                 <div class="text-slate-500 font-medium">Setoran Masuk</div>
                 <div id="progPaidCount" class="text-base font-extrabold text-emerald-700 mt-0.5">0 / 0</div>
@@ -562,7 +569,7 @@
     <!-- 2. PROFIL KETUA (PENANGGUNG JAWAB PAKET)                              -->
     <!-- ===================================================================== -->
     <section id="tab-ketua" class="tab-panel hidden space-y-6">
-      <div class="max-w-3xl mx-auto bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+      <div class="max-w-3xl mx-auto bg-white section-card-frame rounded-3xl p-5 sm:p-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">2. Profil Ketua (Penanggung Jawab Paket)</h2>
@@ -620,7 +627,7 @@
     <!-- 3. DAFTAR PAKET                                                       -->
     <!-- ===================================================================== -->
     <section id="tab-paket" class="tab-panel hidden space-y-6">
-      <div id="catalogCard" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+      <div id="catalogCard" class="bg-white section-card-frame rounded-3xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">3. Daftar Paket Barang (Input Ketua)</h2>
@@ -705,7 +712,7 @@
     <!-- 4. KARTU DIGITAL (BUKTI YANG DIKIRIM KE PESERTA PAKET)                 -->
     <!-- ===================================================================== -->
     <section id="tab-kartu" class="tab-panel hidden space-y-6">
-      <div id="cardOutputSection" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+      <div id="cardOutputSection" class="bg-white section-card-frame rounded-3xl p-5 sm:p-6 space-y-5">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">4. Kartu Digital (Bukti Peserta Paket &amp; Unduh JPEG)</h2>
@@ -2688,14 +2695,15 @@
           document.querySelectorAll(sel).forEach((el) => {
             if (el.closest('#cardPreviewWrapper')) return;
             el.style.backgroundColor = panelBg;
-            el.style.borderColor = theme.boxBorder;
+            if (!el.classList.contains('section-card-frame')) {
+              el.style.borderColor = theme.boxBorder;
+            }
             el.style.color = panelText;
           });
         });
 
-        document.querySelectorAll('#frequencyRecapCards > div, #memberProgressBox, #packageBreakdownList > div').forEach((subEl) => {
+        document.querySelectorAll('.sub-panel-frame, #memberProgressBox').forEach((subEl) => {
           subEl.style.backgroundColor = isDarkBg ? '#FFFFFF' : hexToRgba(theme.leftPanelBg, 0.72);
-          subEl.style.borderColor = theme.boxBorder;
           subEl.style.color = panelText;
         });
 
