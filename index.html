@@ -16,21 +16,21 @@
     }
     .report-grid-table {
       border-collapse: collapse;
-      border: 1.5px solid #334155;
+      border: 1.5px solid #475569;
     }
     .report-grid-table th,
     .report-grid-table td {
-      border: 1px solid #475569;
+      border: 1px solid #64748B;
     }
-    .section-card-frame {
-      border: 1.5px solid #94A3B8 !important;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
-    }
-    .sub-panel-frame {
-      border: 1.5px solid #CBD5E1 !important;
+    .report-total-row td {
+      background-color: #F1F5F9;
+      border-top: 2px solid #334155;
+      font-weight: 800;
     }
     @media print {
       header,
+      #lockScreenOverlay,
+      #securityModal,
       #tab-anggota,
       #tab-ketua,
       #tab-paket,
@@ -73,10 +73,145 @@
         border: 1px solid #334155 !important;
         color: #0F172A !important;
       }
+      .report-total-row td {
+        background-color: #E2E8F0 !important;
+        border-top: 2px solid #0F172A !important;
+      }
     }
   </style>
 </head>
 <body class="bg-amber-50/60 text-slate-800 min-h-screen">
+  <!-- ===================================================================== -->
+  <!-- LAYAR KUNCI PASSWORD (AUTO-LOCK & LOGIN)                              -->
+  <!-- ===================================================================== -->
+  <div
+    id="lockScreenOverlay"
+    class="fixed inset-0 z-50 bg-emerald-950/95 backdrop-blur-sm flex items-center justify-center p-4"
+  >
+    <div class="w-full max-w-md bg-white rounded-3xl border-2 border-amber-300 shadow-2xl p-6 space-y-5 text-slate-900">
+      <div class="text-center space-y-1">
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-900 px-3 py-1 rounded-full">
+          <span>Akses Terkunci</span>
+          <span>•</span>
+          <span id="lockReasonLabel">Auto-Lock</span>
+        </div>
+        <h2 class="text-xl font-black text-emerald-950 pt-1">e-Paket Lebaran</h2>
+        <p class="text-xs text-slate-600">
+          Masukkan password untuk membuka aplikasi. Durasi auto-lock: <strong id="lockDurationInfo">15 menit</strong>.
+        </p>
+      </div>
+
+      <form id="unlockForm" class="space-y-4">
+        <div>
+          <label for="unlockPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">
+            Password Aplikasi
+          </label>
+          <input
+            type="password"
+            id="unlockPasswordInput"
+            autocomplete="current-password"
+            required
+            placeholder="Masukkan password..."
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-700 focus:outline-none text-sm font-bold text-slate-900"
+          />
+          <p id="unlockErrorMsg" class="hidden text-xs font-bold text-rose-600 mt-1.5">
+            Password salah. Silakan coba lagi.
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-sm font-extrabold transition"
+        >
+          Buka Aplikasi
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between gap-2">
+        <span>Password awal: <code class="font-bold text-slate-700">Lebaran2026</code></span>
+        <button
+          type="button"
+          id="btnResetDefaultPass"
+          class="text-emerald-800 hover:underline font-bold"
+        >
+          Reset ke Default
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL PENGATURAN PASSWORD & DURASI AUTO-LOCK                          -->
+  <!-- ===================================================================== -->
+  <div
+    id="securityModal"
+    class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-[1px] flex items-center justify-center p-4"
+  >
+    <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-2xl p-6 space-y-4 text-slate-900">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-black text-slate-900">Pengaturan Password &amp; Auto-Lock</h3>
+          <p class="text-xs text-slate-500">Atur durasi otomatis mengunci saat tidak aktif.</p>
+        </div>
+        <button
+          type="button"
+          id="btnCloseSecurityModal"
+          class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"
+        >
+          Tutup
+        </button>
+      </div>
+
+      <form id="securitySettingsForm" class="space-y-3.5">
+        <div>
+          <label for="autoLockMinutesSelect" class="block text-xs font-bold text-slate-700 mb-1">
+            Durasi Kunci Otomatis (Tanpa Aktivitas)
+          </label>
+          <select
+            id="autoLockMinutesSelect"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-bold text-slate-900"
+          >
+            <option value="1">1 Menit (Uji Cepat)</option>
+            <option value="5">5 Menit</option>
+            <option value="15" selected>15 Menit</option>
+            <option value="30">30 Menit</option>
+            <option value="60">60 Menit (1 Jam)</option>
+            <option value="0">Nonaktif (Tidak Auto-Lock)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="newAppPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">
+            Password Baru (Kosongkan jika tidak ingin mengganti)
+          </label>
+          <input
+            type="password"
+            id="newAppPasswordInput"
+            autocomplete="new-password"
+            placeholder="Minimal 4 karakter..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-bold text-slate-900"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            id="btnLockFromModal"
+            class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition"
+          >
+            Kunci Sekarang
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-extrabold transition"
+          >
+            Simpan Pengaturan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Header & Navigasi 5 Tab -->
   <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3.5 space-y-3">
@@ -96,6 +231,20 @@
           <span id="headerLeaderBadge" class="bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl font-semibold">
             Ketua: Belum Diatur
           </span>
+          <button
+            type="button"
+            id="btnOpenSecurityModal"
+            class="bg-white/15 hover:bg-white/25 border border-white/20 text-white font-bold px-3 py-1.5 rounded-xl transition"
+          >
+            Password &amp; Timer
+          </button>
+          <button
+            type="button"
+            id="btnLockNow"
+            class="bg-rose-500 hover:bg-rose-400 text-white font-extrabold px-3 py-1.5 rounded-xl transition"
+          >
+            Kunci
+          </button>
           <button
             type="button"
             id="btnResetSample"
@@ -154,7 +303,7 @@
     <section id="tab-anggota" class="tab-panel space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- Kolom Kiri: Daftar & Pencarian Anggota (Simpel & Elegan) -->
-        <div class="lg:col-span-4 bg-white section-card-frame rounded-2xl p-4 sm:p-5 space-y-3.5">
+        <div class="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
           <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
             <button
               type="button"
@@ -193,7 +342,7 @@
 
         <!-- Kolom Kanan: Form Anggota Bersih & Checklist 1-48 -->
         <div class="lg:col-span-8 space-y-5">
-          <form id="memberForm" class="bg-white section-card-frame rounded-2xl p-5 sm:p-6 space-y-4">
+          <form id="memberForm" class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div class="flex items-center gap-2">
                 <h2 id="formTitle" class="text-base font-extrabold text-slate-900">Tambah Anggota Baru</h2>
@@ -241,7 +390,7 @@
             </div>
 
             <!-- 3. Pilihan Paket & Harga Paket -->
-            <div class="bg-slate-50/90 sub-panel-frame rounded-xl p-3.5 space-y-2.5">
+            <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl p-3.5 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <label for="packageChoiceSelect" class="block text-xs font-bold text-slate-800">
                   3. Pilihan Paket &amp; Harga Paket *
@@ -288,7 +437,7 @@
             </div>
 
             <!-- 4. Cicilan -->
-            <div class="bg-slate-50/90 sub-panel-frame rounded-xl p-3.5 space-y-2">
+            <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
               <div class="text-xs font-bold text-slate-800">
                 4. Cicilan (Harian / Mingguan / Bulanan) *
               </div>
@@ -456,7 +605,7 @@
           </form>
 
           <!-- Checklist Setoran 1-48 -->
-          <div id="checklistCard" class="bg-white section-card-frame rounded-2xl p-5 sm:p-6 space-y-4">
+          <div id="checklistCard" class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
             <div class="flex flex-col gap-3 border-b border-slate-100 pb-3.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -476,7 +625,7 @@
                 </button>
               </div>
 
-              <div class="bg-slate-50/90 sub-panel-frame rounded-xl p-3 flex flex-wrap items-end gap-2.5 text-xs">
+              <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl p-3 flex flex-wrap items-end gap-2.5 text-xs">
                 <div class="flex-1 min-w-[140px]">
                   <label for="quickPaySlotsInput" class="block text-[11px] font-bold text-slate-700 mb-1">
                     Bayar Cicilan Ke
@@ -540,7 +689,7 @@
               </div>
             </div>
 
-            <div id="memberProgressBox" class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50/90 sub-panel-frame rounded-xl p-3.5 text-xs">
+            <div id="memberProgressBox" class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50/90 border border-slate-200/80 rounded-xl p-3.5 text-xs">
               <div>
                 <div class="text-slate-500 font-medium">Setoran Masuk</div>
                 <div id="progPaidCount" class="text-base font-extrabold text-emerald-700 mt-0.5">0 / 0</div>
@@ -569,7 +718,7 @@
     <!-- 2. PROFIL KETUA (PENANGGUNG JAWAB PAKET)                              -->
     <!-- ===================================================================== -->
     <section id="tab-ketua" class="tab-panel hidden space-y-6">
-      <div class="max-w-3xl mx-auto bg-white section-card-frame rounded-3xl p-5 sm:p-6 space-y-5">
+      <div class="max-w-3xl mx-auto bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">2. Profil Ketua (Penanggung Jawab Paket)</h2>
@@ -627,7 +776,7 @@
     <!-- 3. DAFTAR PAKET                                                       -->
     <!-- ===================================================================== -->
     <section id="tab-paket" class="tab-panel hidden space-y-6">
-      <div id="catalogCard" class="bg-white section-card-frame rounded-3xl p-5 sm:p-6 space-y-4">
+      <div id="catalogCard" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">3. Daftar Paket Barang (Input Ketua)</h2>
@@ -712,7 +861,7 @@
     <!-- 4. KARTU DIGITAL (BUKTI YANG DIKIRIM KE PESERTA PAKET)                 -->
     <!-- ===================================================================== -->
     <section id="tab-kartu" class="tab-panel hidden space-y-6">
-      <div id="cardOutputSection" class="bg-white section-card-frame rounded-3xl p-5 sm:p-6 space-y-5">
+      <div id="cardOutputSection" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">4. Kartu Digital (Bukti Peserta Paket &amp; Unduh JPEG)</h2>
@@ -793,12 +942,12 @@
         <div class="bg-white border border-slate-400 rounded-2xl p-4 shadow-sm">
           <div class="text-xs font-semibold text-slate-500">Target Kas Keseluruhan</div>
           <div id="statTotalTarget" class="text-2xl font-extrabold text-slate-900 mt-1">Rp 0</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">Akumulasi seluruh paket anggota</div>
+          <div id="statTotalTargetSub" class="text-[11px] text-slate-400 mt-0.5">Akumulasi seluruh paket anggota</div>
         </div>
         <div class="bg-white border border-slate-400 rounded-2xl p-4 shadow-sm">
           <div class="text-xs font-semibold text-slate-500">Sisa Kekurangan Kas</div>
           <div id="statTotalRemaining" class="text-2xl font-extrabold text-amber-700 mt-1">Rp 0</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">Belum terbayar</div>
+          <div id="statTotalRemainingSub" class="text-[11px] text-slate-400 mt-0.5">Belum terbayar</div>
         </div>
       </div>
 
@@ -874,7 +1023,7 @@
           </div>
         </div>
 
-        <!-- Rekap Kas per Pola Cicilan (Berbentuk Tabel) -->
+        <!-- Rekap Kas per Pola Cicilan (Berbentuk Tabel dengan Kolom No & Baris Jumlah) -->
         <div class="bg-slate-50/80 border border-slate-400 rounded-2xl p-4 sm:p-5 space-y-3">
           <div>
             <h3 class="text-sm font-extrabold text-slate-900">Rekap Kas per Pola Cicilan</h3>
@@ -884,7 +1033,7 @@
             <table class="report-grid-table w-full text-left text-xs bg-white">
               <thead>
                 <tr class="bg-slate-100 text-slate-800">
-                  <th class="py-2 px-3 font-extrabold text-center w-12">No</th>
+                  <th class="py-2 px-2.5 font-extrabold text-center w-12">No</th>
                   <th class="py-2 px-3 font-extrabold">Pola Cicilan</th>
                   <th class="py-2 px-3 font-extrabold text-center">Anggota</th>
                   <th class="py-2 px-3 font-extrabold text-right">Kas Terkumpul</th>
@@ -893,12 +1042,11 @@
                 </tr>
               </thead>
               <tbody id="frequencyRecapCards"></tbody>
-              <tfoot id="frequencyRecapTotalFoot"></tfoot>
             </table>
           </div>
         </div>
 
-        <!-- Dua Panel Rekap: Kiri Akumulasi Barang Belanja Parcel, Kanan Rekap Jenis Paket & Status Setoran -->
+        <!-- Dua Panel Rekap: Kiri Akumulasi Barang Belanja Parcel, Kanan Rekap Jenis Paket -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <!-- Akumulasi Barang Isi Paket (Belanja Parcel) -->
           <div class="lg:col-span-7 bg-amber-50/50 border border-slate-400 rounded-2xl p-4 sm:p-5 space-y-4">
@@ -931,19 +1079,18 @@
               <table class="report-grid-table w-full text-left text-xs bg-white">
                 <thead>
                   <tr class="bg-amber-100/80 text-slate-800">
-                    <th class="py-2 px-2.5 font-extrabold text-center w-12">No</th>
+                    <th class="py-2 px-2 font-extrabold text-center w-12">No</th>
                     <th class="py-2 px-2.5 font-extrabold">Item Barang</th>
                     <th class="py-2 px-2.5 font-extrabold text-right">Total Kuantitas</th>
                     <th class="py-2 px-2.5 font-extrabold text-right">Jumlah Anggota</th>
                   </tr>
                 </thead>
                 <tbody id="shoppingItemsTableBody"></tbody>
-                <tfoot id="shoppingItemsTableFoot"></tfoot>
               </table>
             </div>
           </div>
 
-          <!-- Rekap Per Jenis Paket (Tabel) -->
+          <!-- Rekap Per Jenis Paket (Tabel dengan Kolom No & Baris Jumlah) -->
           <div class="lg:col-span-5 bg-slate-50 border border-slate-400 rounded-2xl p-4 sm:p-5 space-y-4">
             <div>
               <h3 class="text-sm font-extrabold text-slate-900">Rekap Per Jenis Paket</h3>
@@ -953,7 +1100,7 @@
               <table class="report-grid-table w-full text-left text-xs bg-white">
                 <thead>
                   <tr class="bg-slate-100 text-slate-800">
-                    <th class="py-2 px-2 font-extrabold text-center w-10">No</th>
+                    <th class="py-2 px-2 font-extrabold text-center w-11">No</th>
                     <th class="py-2 px-2 font-extrabold">Paket</th>
                     <th class="py-2 px-2 font-extrabold text-right">Harga</th>
                     <th class="py-2 px-2 font-extrabold text-center">Org</th>
@@ -962,7 +1109,6 @@
                   </tr>
                 </thead>
                 <tbody id="packageBreakdownList"></tbody>
-                <tfoot id="packageBreakdownTotalFoot"></tfoot>
               </table>
             </div>
           </div>
@@ -977,12 +1123,15 @@
 
       const STORAGE_KEY = 'epakets_lebaran_draft_v1';
       const ACTIVE_TAB_KEY = 'epakets_lebaran_active_tab_v1';
+      const SECURITY_KEY = 'epakets_lebaran_security_v1';
+      const DEFAULT_PASS = 'Lebaran2026';
       const MAX_SLOTS = 48;
       let shoppingScope = 'all';
       let currentTab = 'tab-anggota';
       let isDataAnggotaOpen = true;
       let checkedGoodsSet = new Set();
       let pendingPaySlots = new Set();
+      let idleTimerId = null;
       const INDONESIAN_DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
       const FREQ_CONFIG = {
@@ -1113,6 +1262,215 @@
           badgeText: '#3F6212'
         }
       };
+
+      function loadSecurity() {
+        try {
+          const raw = localStorage.getItem(SECURITY_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              password: typeof parsed.password === 'string' && parsed.password.length >= 1 ? parsed.password : DEFAULT_PASS,
+              autoLockMinutes: Number.isFinite(Number(parsed.autoLockMinutes)) ? Number(parsed.autoLockMinutes) : 15,
+              lastActivityAt: Number(parsed.lastActivityAt || Date.now()),
+              locked: parsed.locked !== undefined ? Boolean(parsed.locked) : true
+            };
+          }
+        } catch (_) {}
+        return {
+          password: DEFAULT_PASS,
+          autoLockMinutes: 15,
+          lastActivityAt: Date.now(),
+          locked: true
+        };
+      }
+
+      let security = loadSecurity();
+
+      function saveSecurity() {
+        try {
+          localStorage.setItem(SECURITY_KEY, JSON.stringify(security));
+        } catch (_) {}
+      }
+
+      function formatLockDurationLabel(mins) {
+        const n = Number(mins || 0);
+        if (n <= 0) return 'nonaktif';
+        if (n === 60) return '1 jam (60 menit)';
+        return `${n} menit`;
+      }
+
+      function lockApp(reasonText = 'Terkunci') {
+        security.locked = true;
+        saveSecurity();
+        if (idleTimerId) {
+          clearTimeout(idleTimerId);
+          idleTimerId = null;
+        }
+        const secModal = document.getElementById('securityModal');
+        if (secModal) secModal.classList.add('hidden');
+
+        const overlay = document.getElementById('lockScreenOverlay');
+        const reasonEl = document.getElementById('lockReasonLabel');
+        const durEl = document.getElementById('lockDurationInfo');
+        const passInput = document.getElementById('unlockPasswordInput');
+        const errEl = document.getElementById('unlockErrorMsg');
+
+        if (reasonEl) reasonEl.textContent = reasonText;
+        if (durEl) durEl.textContent = formatLockDurationLabel(security.autoLockMinutes);
+        if (errEl) errEl.classList.add('hidden');
+        if (passInput) {
+          passInput.value = '';
+          setTimeout(() => passInput.focus(), 80);
+        }
+        if (overlay) overlay.classList.remove('hidden');
+      }
+
+      function unlockApp() {
+        security.locked = false;
+        security.lastActivityAt = Date.now();
+        saveSecurity();
+        const overlay = document.getElementById('lockScreenOverlay');
+        if (overlay) overlay.classList.add('hidden');
+        scheduleAutoLock();
+      }
+
+      function scheduleAutoLock() {
+        if (idleTimerId) {
+          clearTimeout(idleTimerId);
+          idleTimerId = null;
+        }
+        const mins = Number(security.autoLockMinutes || 0);
+        if (mins <= 0 || security.locked) return;
+
+        const ms = mins * 60 * 1000;
+        idleTimerId = setTimeout(() => {
+          lockApp(`Auto-Lock ${mins} Menit`);
+        }, ms);
+      }
+
+      function recordUserActivity() {
+        if (security.locked) return;
+        const now = Date.now();
+        const mins = Number(security.autoLockMinutes || 0);
+        if (mins > 0 && now - Number(security.lastActivityAt || now) >= mins * 60 * 1000) {
+          lockApp(`Auto-Lock ${mins} Menit`);
+          return;
+        }
+        security.lastActivityAt = now;
+        saveSecurity();
+        scheduleAutoLock();
+      }
+
+      function initSecuritySystem() {
+        const durEl = document.getElementById('lockDurationInfo');
+        if (durEl) durEl.textContent = formatLockDurationLabel(security.autoLockMinutes);
+
+        const mins = Number(security.autoLockMinutes || 0);
+        const elapsed = Date.now() - Number(security.lastActivityAt || 0);
+        const shouldLockByElapsed = mins > 0 && elapsed >= mins * 60 * 1000;
+
+        if (security.locked || shouldLockByElapsed) {
+          lockApp(shouldLockByElapsed ? `Auto-Lock ${mins} Menit` : 'Perlu Password');
+        } else {
+          const overlay = document.getElementById('lockScreenOverlay');
+          if (overlay) overlay.classList.add('hidden');
+          scheduleAutoLock();
+        }
+
+        ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((evtName) => {
+          window.addEventListener(evtName, recordUserActivity, { passive: true });
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && !security.locked) {
+            const m = Number(security.autoLockMinutes || 0);
+            if (m > 0 && Date.now() - Number(security.lastActivityAt || 0) >= m * 60 * 1000) {
+              lockApp(`Auto-Lock ${m} Menit`);
+            } else {
+              scheduleAutoLock();
+            }
+          }
+        });
+
+        document.getElementById('unlockForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('unlockPasswordInput');
+          const errEl = document.getElementById('unlockErrorMsg');
+          const entered = String(inp?.value || '');
+          if (entered === security.password) {
+            if (errEl) errEl.classList.add('hidden');
+            unlockApp();
+          } else {
+            if (errEl) errEl.classList.remove('hidden');
+            if (inp) {
+              inp.select();
+              inp.focus();
+            }
+          }
+        });
+
+        document.getElementById('btnResetDefaultPass')?.addEventListener('click', () => {
+          if (!confirm(`Kembalikan password ke default "${DEFAULT_PASS}"?`)) return;
+          security.password = DEFAULT_PASS;
+          saveSecurity();
+          const errEl = document.getElementById('unlockErrorMsg');
+          if (errEl) errEl.classList.add('hidden');
+          alert(`Password direset ke "${DEFAULT_PASS}".`);
+        });
+
+        document.getElementById('btnLockNow')?.addEventListener('click', () => {
+          lockApp('Dikunci Manual');
+        });
+
+        document.getElementById('btnOpenSecurityModal')?.addEventListener('click', () => {
+          const sel = document.getElementById('autoLockMinutesSelect');
+          const passInp = document.getElementById('newAppPasswordInput');
+          if (sel) sel.value = String(security.autoLockMinutes ?? 15);
+          if (passInp) passInp.value = '';
+          document.getElementById('securityModal')?.classList.remove('hidden');
+        });
+
+        document.getElementById('btnCloseSecurityModal')?.addEventListener('click', () => {
+          document.getElementById('securityModal')?.classList.add('hidden');
+        });
+
+        document.getElementById('btnLockFromModal')?.addEventListener('click', () => {
+          document.getElementById('securityModal')?.classList.add('hidden');
+          lockApp('Dikunci Manual');
+        });
+
+        document.getElementById('securitySettingsForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const sel = document.getElementById('autoLockMinutesSelect');
+          const passInp = document.getElementById('newAppPasswordInput');
+          const newMins = Number(sel?.value ?? 15);
+          const newPass = String(passInp?.value || '').trim();
+
+          if (newPass && newPass.length < 4) {
+            alert('Password baru minimal 4 karakter.');
+            passInp?.focus();
+            return;
+          }
+
+          security.autoLockMinutes = Number.isFinite(newMins) ? newMins : 15;
+          if (newPass) {
+            security.password = newPass;
+          }
+          security.lastActivityAt = Date.now();
+          saveSecurity();
+
+          const durInfo = document.getElementById('lockDurationInfo');
+          if (durInfo) durInfo.textContent = formatLockDurationLabel(security.autoLockMinutes);
+
+          scheduleAutoLock();
+          document.getElementById('securityModal')?.classList.add('hidden');
+          alert(
+            `Pengaturan tersimpan. Auto-lock: ${formatLockDurationLabel(security.autoLockMinutes)}${
+              newPass ? ' • Password telah diperbarui.' : ''
+            }`
+          );
+        });
+      }
 
       let state = loadState();
       let selectedMemberId = state.members[0]?.id || null;
@@ -1288,8 +1646,13 @@
         return CARD_THEMES[state.themeKey] || CARD_THEMES.krem_lentera;
       }
 
+      function stripLeadingIndexPrefix(text) {
+        return String(text || '').trim().replace(/^\d+\s*[.)\-:]\s*/, '').trim();
+      }
+
       function parsePackageItemLine(line) {
-        const clean = String(line || '').trim().replace(/^[•\-*]\s*/, '');
+        const rawClean = String(line || '').trim().replace(/^[•\-*]\s*/, '');
+        const clean = stripLeadingIndexPrefix(rawClean);
         if (!clean) return null;
 
         const trailingMatch = clean.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)(?:\s+([a-zA-Z0-9.%]+))?$/);
@@ -1413,15 +1776,14 @@
 
       function renderRecapSection() {
         const freqCardsEl = document.getElementById('frequencyRecapCards');
-        const freqFootEl = document.getElementById('frequencyRecapTotalFoot');
         const freqKeys = ['harian', 'mingguan', 'bulanan'];
 
-        let sumFreqMembers = 0;
-        let sumFreqCollected = 0;
-        let sumFreqTarget = 0;
-        let sumFreqRem = 0;
+        let sumMembers = 0;
+        let sumCollected = 0;
+        let sumTarget = 0;
+        let sumRemaining = 0;
 
-        freqCardsEl.innerHTML = freqKeys
+        const rowsHtml = freqKeys
           .map((fkey, idx) => {
             const cfg = FREQ_CONFIG[fkey];
             const list = state.members.filter((m) => m.frequency === fkey);
@@ -1435,14 +1797,14 @@
             });
 
             const fRem = Math.max(0, fTarget - fCollected);
-            sumFreqMembers += list.length;
-            sumFreqCollected += fCollected;
-            sumFreqTarget += fTarget;
-            sumFreqRem += fRem;
+            sumMembers += list.length;
+            sumCollected += fCollected;
+            sumTarget += fTarget;
+            sumRemaining += fRem;
 
             return `
               <tr>
-                <td class="py-2.5 px-3 text-center font-bold text-slate-700">${idx + 1}</td>
+                <td class="py-2.5 px-2 text-center font-bold text-slate-700">${idx + 1}</td>
                 <td class="py-2.5 px-3 font-extrabold text-slate-900">${cfg.label}</td>
                 <td class="py-2.5 px-3 text-center font-bold text-slate-800">${list.length} org</td>
                 <td class="py-2.5 px-3 text-right font-extrabold text-emerald-700">${formatRupiah(fCollected)}</td>
@@ -1453,17 +1815,17 @@
           })
           .join('');
 
-        if (freqFootEl) {
-          freqFootEl.innerHTML = `
-            <tr class="bg-slate-100/90 font-extrabold text-slate-900">
-              <td colspan="2" class="py-2.5 px-3 text-right">Jumlah</td>
-              <td class="py-2.5 px-3 text-center">${sumFreqMembers} org</td>
-              <td class="py-2.5 px-3 text-right text-emerald-700">${formatRupiah(sumFreqCollected)}</td>
-              <td class="py-2.5 px-3 text-right">${formatRupiah(sumFreqTarget)}</td>
-              <td class="py-2.5 px-3 text-right text-amber-700">${formatRupiah(sumFreqRem)}</td>
-            </tr>
-          `;
-        }
+        const totalRowHtml = `
+          <tr class="report-total-row">
+            <td colspan="2" class="py-2.5 px-3 text-right font-extrabold text-slate-900">Jumlah</td>
+            <td class="py-2.5 px-3 text-center font-extrabold text-slate-900">${sumMembers} org</td>
+            <td class="py-2.5 px-3 text-right font-extrabold text-emerald-800">${formatRupiah(sumCollected)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold text-slate-900">${formatRupiah(sumTarget)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold text-amber-800">${formatRupiah(sumRemaining)}</td>
+          </tr>
+        `;
+
+        freqCardsEl.innerHTML = rowsHtml + totalRowHtml;
 
         const scopedMembers =
           shoppingScope === 'paid_full'
@@ -1472,7 +1834,6 @@
 
         const shoppingItems = computeShoppingItems(scopedMembers);
         const tbody = document.getElementById('shoppingItemsTableBody');
-        const shopFootEl = document.getElementById('shoppingItemsTableFoot');
 
         if (shoppingItems.length === 0) {
           tbody.innerHTML = `
@@ -1482,7 +1843,6 @@
               </td>
             </tr>
           `;
-          if (shopFootEl) shopFootEl.innerHTML = '';
         } else {
           tbody.innerHTML = shoppingItems
             .map((it, idx) => {
@@ -1491,7 +1851,7 @@
                 : `${formatQty(it.totalQty)} ${escapeHtml(it.unit)}`;
               return `
                 <tr>
-                  <td class="py-2.5 px-2.5 text-center font-bold text-slate-700">${idx + 1}</td>
+                  <td class="py-2.5 px-2 text-center font-bold text-slate-700">${idx + 1}</td>
                   <td class="py-2.5 px-2.5 font-bold text-slate-800">${escapeHtml(it.displayName)}</td>
                   <td class="py-2.5 px-2.5 text-right font-extrabold text-emerald-800">${qtyLabel}</td>
                   <td class="py-2.5 px-2.5 text-right text-slate-600 font-semibold">${it.memberCount} orang</td>
@@ -1499,16 +1859,6 @@
               `;
             })
             .join('');
-
-          if (shopFootEl) {
-            shopFootEl.innerHTML = `
-              <tr class="bg-amber-100/80 font-extrabold text-slate-900">
-                <td colspan="2" class="py-2.5 px-2.5 text-right">Jumlah</td>
-                <td class="py-2.5 px-2.5 text-right text-emerald-800">${shoppingItems.length} jenis barang</td>
-                <td class="py-2.5 px-2.5 text-right">${scopedMembers.length} orang</td>
-              </tr>
-            `;
-          }
         }
 
         const pkgMap = new Map();
@@ -1532,22 +1882,20 @@
         });
 
         const pkgBreakdownEl = document.getElementById('packageBreakdownList');
-        const pkgFootEl = document.getElementById('packageBreakdownTotalFoot');
         const pkgRows = Array.from(pkgMap.values()).sort((a, b) => b.members - a.members);
 
         if (pkgRows.length === 0) {
           pkgBreakdownEl.innerHTML = '<tr><td colspan="6" class="text-xs text-slate-400 py-5 text-center">Belum ada data paket.</td></tr>';
-          if (pkgFootEl) pkgFootEl.innerHTML = '';
         } else {
-          let sumPkgMembers = 0;
-          let sumPkgCollected = 0;
-          let sumPkgTarget = 0;
+          let pkgSumMembers = 0;
+          let pkgSumCollected = 0;
+          let pkgSumTarget = 0;
 
-          pkgBreakdownEl.innerHTML = pkgRows
+          const pkgBodyHtml = pkgRows
             .map((r, idx) => {
-              sumPkgMembers += r.members;
-              sumPkgCollected += r.collected;
-              sumPkgTarget += r.target;
+              pkgSumMembers += r.members;
+              pkgSumCollected += r.collected;
+              pkgSumTarget += r.target;
               return `
                 <tr>
                   <td class="py-2.5 px-2 text-center font-bold text-slate-700">${idx + 1}</td>
@@ -1561,16 +1909,16 @@
             })
             .join('');
 
-          if (pkgFootEl) {
-            pkgFootEl.innerHTML = `
-              <tr class="bg-slate-100/90 font-extrabold text-slate-900">
-                <td colspan="3" class="py-2.5 px-2 text-right">Jumlah</td>
-                <td class="py-2.5 px-2 text-center">${sumPkgMembers}</td>
-                <td class="py-2.5 px-2 text-right text-emerald-700">${formatRupiah(sumPkgCollected)}</td>
-                <td class="py-2.5 px-2 text-right">${formatRupiah(sumPkgTarget)}</td>
-              </tr>
-            `;
-          }
+          const pkgTotalHtml = `
+            <tr class="report-total-row">
+              <td colspan="3" class="py-2.5 px-2 text-right font-extrabold text-slate-900">Jumlah</td>
+              <td class="py-2.5 px-2 text-center font-extrabold text-slate-900">${pkgSumMembers}</td>
+              <td class="py-2.5 px-2 text-right font-extrabold text-emerald-800">${formatRupiah(pkgSumCollected)}</td>
+              <td class="py-2.5 px-2 text-right font-extrabold text-slate-900">${formatRupiah(pkgSumTarget)}</td>
+            </tr>
+          `;
+
+          pkgBreakdownEl.innerHTML = pkgBodyHtml + pkgTotalHtml;
         }
 
         const recapText = buildShoppingRecapMessage(shoppingItems, scopedMembers);
@@ -1599,11 +1947,11 @@
         if (shoppingItems.length === 0) {
           lines.push('- Belum ada item paket tercatat');
         } else {
-          shoppingItems.forEach((it) => {
+          shoppingItems.forEach((it, idx) => {
             const qtyLabel = it.unit === 'item'
               ? `${formatQty(it.totalQty)} paket/item`
-              : `${formatQty(it.totalQty)} ${it.unit}`;
-            lines.push(`• ${it.displayName}: *${qtyLabel}* (${it.memberCount} org)`);
+              : `${formatQty(it.totalQty)} ${escapeHtml(it.unit)}`;
+            lines.push(`${idx + 1}. ${it.displayName}: *${qtyLabel}* (${it.memberCount} org)`);
           });
         }
 
@@ -1630,6 +1978,7 @@
 
       function exportCsv() {
         const headers = [
+          'No',
           'ID',
           'Nama Anggota',
           'No. WA',
@@ -1646,7 +1995,7 @@
           'Isi Paket'
         ];
 
-        const rows = state.members.map((m) => {
+        const rows = state.members.map((m, idx) => {
           const paidCount = getPaidCount(m);
           const totalSlots = Number(m.totalSlots || 0);
           const amt = Number(m.amount || 0);
@@ -1657,6 +2006,7 @@
           const itemsStr = (m.packageItems || []).join(' | ');
 
           return [
+            idx + 1,
             m.id,
             m.name,
             m.phone || '',
@@ -2695,15 +3045,14 @@
           document.querySelectorAll(sel).forEach((el) => {
             if (el.closest('#cardPreviewWrapper')) return;
             el.style.backgroundColor = panelBg;
-            if (!el.classList.contains('section-card-frame')) {
-              el.style.borderColor = theme.boxBorder;
-            }
+            el.style.borderColor = theme.boxBorder;
             el.style.color = panelText;
           });
         });
 
-        document.querySelectorAll('.sub-panel-frame, #memberProgressBox').forEach((subEl) => {
+        document.querySelectorAll('#frequencyRecapCards > div, #memberProgressBox, #packageBreakdownList > div').forEach((subEl) => {
           subEl.style.backgroundColor = isDarkBg ? '#FFFFFF' : hexToRgba(theme.leftPanelBg, 0.72);
+          subEl.style.borderColor = theme.boxBorder;
           subEl.style.color = panelText;
         });
 
@@ -3196,6 +3545,7 @@
       }
       updatePendingPaySlotsText();
       setActiveTab(savedTab, false);
+      initSecuritySystem();
     })();
   </script>
 </body>
