@@ -385,41 +385,87 @@
 
           <!-- Checklist Setoran 1-48 -->
           <div id="checklistCard" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
-              <div>
-                <h2 class="text-base font-extrabold text-slate-900">
-                  Checklist Setoran <span id="checklistPeriodLabel">Minggu ke 1–48</span>
-                </h2>
-                <p id="checklistSubtitle" class="text-xs text-slate-500">
-                  Pilih atau simpan anggota terlebih dahulu untuk mencentang setoran.
-                </p>
+            <div class="flex flex-col gap-3 border-b border-slate-100 pb-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-extrabold text-slate-900">
+                    Checklist Setoran <span id="checklistPeriodLabel">Minggu ke 1–48</span>
+                  </h2>
+                  <p id="checklistSubtitle" class="text-xs text-slate-500">
+                    Pilih atau simpan anggota terlebih dahulu untuk mencatat setoran.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  id="btnMarkNextSlot"
+                  class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition"
+                >
+                  + Pilih Berikutnya
+                </button>
               </div>
-              <div class="flex flex-wrap items-center gap-2 text-xs">
-                <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1">
-                  <label for="quickPaySlotsInput" class="font-extrabold text-amber-950 whitespace-nowrap">
-                    Bayar Cicilan Ke:
+
+              <!-- Baris Input Bayar Cicilan: Nomor Cicilan + Hari + Tanggal + Tombol Simpan Tersendiri -->
+              <div class="bg-amber-50/90 border border-amber-300 rounded-2xl p-3 flex flex-wrap items-end gap-2.5 text-xs">
+                <div class="flex-1 min-w-[140px]">
+                  <label for="quickPaySlotsInput" class="block text-[11px] font-extrabold text-amber-950 mb-1">
+                    Bayar Cicilan Ke
                   </label>
                   <input
                     type="text"
                     id="quickPaySlotsInput"
                     placeholder="misal: 1,2 atau 1-5"
-                    class="w-28 px-2 py-1 rounded-lg bg-white border border-amber-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-900"
+                    class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-amber-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-900"
                   />
+                </div>
+
+                <div class="w-28">
+                  <label for="payDayInput" class="block text-[11px] font-extrabold text-amber-950 mb-1">
+                    Hari
+                  </label>
+                  <select
+                    id="payDayInput"
+                    class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-amber-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-900"
+                  >
+                    <option value="Senin">Senin</option>
+                    <option value="Selasa">Selasa</option>
+                    <option value="Rabu">Rabu</option>
+                    <option value="Kamis">Kamis</option>
+                    <option value="Jumat">Jumat</option>
+                    <option value="Sabtu">Sabtu</option>
+                    <option value="Minggu">Minggu</option>
+                  </select>
+                </div>
+
+                <div class="w-36">
+                  <label for="payDateInput" class="block text-[11px] font-extrabold text-amber-950 mb-1">
+                    Tanggal
+                  </label>
+                  <input
+                    type="date"
+                    id="payDateInput"
+                    class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-amber-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-900"
+                  />
+                </div>
+
+                <div class="flex items-center gap-1.5">
                   <button
                     type="button"
                     id="btnApplyQuickPay"
-                    class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold transition whitespace-nowrap"
+                    class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-extrabold transition whitespace-nowrap"
                   >
-                    Centang Otomatis
+                    Pilih Kotak
+                  </button>
+                  <button
+                    type="button"
+                    id="btnSaveInstallmentPayment"
+                    class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold shadow-sm transition whitespace-nowrap"
+                  >
+                    Simpan Cicilan
                   </button>
                 </div>
-                <button
-                  type="button"
-                  id="btnMarkNextSlot"
-                  class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold transition"
-                >
-                  + Berikutnya
-                </button>
+              </div>
+              <div id="selectedPaySlotsInfo" class="text-[11px] font-semibold text-slate-600">
+                Cicilan dipilih: <span id="selectedPaySlotsListText" class="font-extrabold text-emerald-800">Belum ada yang dipilih</span>
               </div>
             </div>
 
@@ -2644,15 +2690,229 @@
         if (selectedMemberId) selectMember(selectedMemberId);
       });
 
+      const INDONESIAN_DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      let pendingPaySlots = new Set();
+
+      function getDayNameFromIso(isoStr) {
+        const parts = String(isoStr || '').split('-');
+        if (parts.length !== 3) return INDONESIAN_DAYS[new Date().getDay()];
+        const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (Number.isNaN(dt.getTime())) return INDONESIAN_DAYS[new Date().getDay()];
+        return INDONESIAN_DAYS[dt.getDay()];
+      }
+
+      function initPayDayDateDefaults() {
+        const dateEl = document.getElementById('payDateInput');
+        const dayEl = document.getElementById('payDayInput');
+        if (!dateEl || !dayEl) return;
+        const iso = todayIso();
+        dateEl.value = iso;
+        dayEl.value = getDayNameFromIso(iso);
+      }
+
+      function formatSlotRecord(record) {
+        if (!record) return '';
+        if (typeof record === 'string') {
+          const dayName = getDayNameFromIso(record);
+          return `${dayName}, ${record}`;
+        }
+        if (typeof record === 'object') {
+          const d = record.date || todayIso();
+          const day = record.day || getDayNameFromIso(d);
+          return `${day}, ${d}`;
+        }
+        return '';
+      }
+
+      function updatePendingPaySlotsText() {
+        const el = document.getElementById('selectedPaySlotsListText');
+        if (!el) return;
+        const arr = Array.from(pendingPaySlots).sort((a, b) => a - b);
+        el.textContent = arr.length ? `Cicilan ke-${arr.join(', ')}` : 'Belum ada yang dipilih';
+      }
+
+      // Override toggleSlot agar memilih slot dulu dan menunggu tombol "Simpan Cicilan"
+      toggleSlot = function (memberId, slotNum) {
+        const member = state.members.find((m) => m.id === memberId);
+        if (!member) return;
+        if (!member.paidSlots || typeof member.paidSlots !== 'object') {
+          member.paidSlots = {};
+        }
+
+        const dateEl = document.getElementById('payDateInput');
+        const dayEl = document.getElementById('payDayInput');
+
+        if (member.paidSlots[slotNum]) {
+          const infoText = formatSlotRecord(member.paidSlots[slotNum]);
+          if (!confirm(`Batalkan status lunas cicilan ke-${slotNum} (${infoText})?`)) return;
+          delete member.paidSlots[slotNum];
+          pendingPaySlots.delete(slotNum);
+          saveState();
+          renderAll();
+          updatePendingPaySlotsText();
+          return;
+        }
+
+        if (pendingPaySlots.has(slotNum)) {
+          pendingPaySlots.delete(slotNum);
+        } else {
+          pendingPaySlots.add(slotNum);
+          if (dateEl && !dateEl.value) {
+            const iso = todayIso();
+            dateEl.value = iso;
+            if (dayEl) dayEl.value = getDayNameFromIso(iso);
+          }
+        }
+
+        renderChecklist();
+        updatePendingPaySlotsText();
+      };
+
+      markNextSlot = function () {
+        const member = state.members.find((m) => m.id === selectedMemberId);
+        if (!member) {
+          alert('Pilih anggota terlebih dahulu.');
+          return;
+        }
+        const totalSlots = Math.max(1, Math.min(MAX_SLOTS, Number(member.totalSlots || MAX_SLOTS)));
+        const paid = member.paidSlots || {};
+        for (let i = 1; i <= totalSlots; i++) {
+          if (!paid[i] && !pendingPaySlots.has(i)) {
+            pendingPaySlots.add(i);
+            renderChecklist();
+            updatePendingPaySlotsText();
+            return;
+          }
+        }
+        alert('Semua kotak setoran yang belum lunas sudah terpilih atau lunas.');
+      };
+
+      applyQuickPaySlots = function () {
+        const member = state.members.find((m) => m.id === selectedMemberId);
+        if (!member) {
+          alert('Pilih atau simpan anggota terlebih dahulu.');
+          return;
+        }
+        const inputEl = document.getElementById('quickPaySlotsInput');
+        const totalSlots = Math.max(1, Math.min(MAX_SLOTS, Number(member.totalSlots || MAX_SLOTS)));
+        const slots = parseSlotSequence(inputEl.value, totalSlots);
+        if (slots.length === 0) {
+          alert('Masukkan nomor cicilan, misalnya: 1,2 atau 1-4 atau 3');
+          inputEl.focus();
+          return;
+        }
+        slots.forEach((num) => {
+          if (!(member.paidSlots && member.paidSlots[num])) {
+            pendingPaySlots.add(num);
+          }
+        });
+        renderChecklist();
+        updatePendingPaySlotsText();
+      };
+
+      function saveInstallmentPayment() {
+        const member = state.members.find((m) => m.id === selectedMemberId);
+        if (!member) {
+          alert('Pilih anggota terlebih dahulu.');
+          return;
+        }
+
+        const inputEl = document.getElementById('quickPaySlotsInput');
+        const totalSlots = Math.max(1, Math.min(MAX_SLOTS, Number(member.totalSlots || MAX_SLOTS)));
+        const fromBox = parseSlotSequence(inputEl ? inputEl.value : '', totalSlots);
+        fromBox.forEach((n) => pendingPaySlots.add(n));
+
+        const targets = Array.from(pendingPaySlots)
+          .filter((n) => n >= 1 && n <= totalSlots)
+          .sort((a, b) => a - b);
+
+        if (targets.length === 0) {
+          alert('Pilih kotak cicilan atau isi nomor cicilan terlebih dahulu sebelum klik Simpan Cicilan.');
+          return;
+        }
+
+        const dateEl = document.getElementById('payDateInput');
+        const dayEl = document.getElementById('payDayInput');
+        const chosenDate = (dateEl && dateEl.value) ? dateEl.value : todayIso();
+        const chosenDay = (dayEl && dayEl.value) ? dayEl.value : getDayNameFromIso(chosenDate);
+
+        if (!member.paidSlots || typeof member.paidSlots !== 'object') {
+          member.paidSlots = {};
+        }
+
+        targets.forEach((slotNum) => {
+          member.paidSlots[slotNum] = {
+            day: chosenDay,
+            date: chosenDate
+          };
+        });
+
+        pendingPaySlots.clear();
+        if (inputEl) inputEl.value = '';
+        saveState();
+        renderAll();
+        updatePendingPaySlotsText();
+        alert(`Cicilan ke-${targets.join(', ')} (${chosenDay}, ${chosenDate}) berhasil disimpan.`);
+      }
+
+      const prevRenderChecklist = renderChecklist;
+      renderChecklist = function () {
+        prevRenderChecklist();
+        const member = state.members.find((m) => m.id === selectedMemberId);
+        if (!member) return;
+        const paidSlots = member.paidSlots || {};
+        document.querySelectorAll('#slotsGrid .slot-btn').forEach((btn) => {
+          const slotNum = Number(btn.getAttribute('data-slot'));
+          const rec = paidSlots[slotNum];
+          if (rec) {
+            const labelInfo = formatSlotRecord(rec);
+            btn.title = `Lunas (${labelInfo}) — klik untuk batal`;
+            const subSpan = btn.querySelector('span:nth-child(2)');
+            if (subSpan) subSpan.textContent = typeof rec === 'object' && rec.day ? rec.day.slice(0, 3) : 'Lunas';
+          } else if (pendingPaySlots.has(slotNum)) {
+            btn.className =
+              'slot-btn p-2 rounded-xl border text-center transition flex flex-col items-center justify-center bg-amber-400 border-amber-600 text-slate-950 shadow-sm font-extrabold';
+            btn.title = 'Dipilih untuk disimpan — klik Simpan Cicilan';
+            const subSpan = btn.querySelector('span:nth-child(2)');
+            if (subSpan) subSpan.textContent = 'Dipilih';
+          }
+        });
+      };
+
+      const prevSelectMember = selectMember;
+      selectMember = function (id) {
+        pendingPaySlots.clear();
+        prevSelectMember(id);
+        updatePendingPaySlotsText();
+      };
+
+      document.getElementById('payDateInput')?.addEventListener('change', (e) => {
+        const dayEl = document.getElementById('payDayInput');
+        if (dayEl && e.target.value) {
+          dayEl.value = getDayNameFromIso(e.target.value);
+        }
+      });
+
+      document.getElementById('btnSaveInstallmentPayment')?.addEventListener('click', saveInstallmentPayment);
+
+      const applyBtnEl = document.getElementById('btnApplyQuickPay');
+      if (applyBtnEl) {
+        const clonedApplyBtn = applyBtnEl.cloneNode(true);
+        applyBtnEl.parentNode.replaceChild(clonedApplyBtn, applyBtnEl);
+        clonedApplyBtn.addEventListener('click', applyQuickPaySlots);
+      }
+
       let savedTab = 'tab-anggota';
       try {
         savedTab = localStorage.getItem(ACTIVE_TAB_KEY) || 'tab-anggota';
       } catch (_) {}
 
+      initPayDayDateDefaults();
       renderAll();
       if (selectedMemberId) {
         selectMember(selectedMemberId);
       }
+      updatePendingPaySlotsText();
       setActiveTab(savedTab, false);
     })();
   </script>
