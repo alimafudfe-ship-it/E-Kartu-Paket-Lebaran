@@ -73,6 +73,8 @@
   </style>
 </head>
 <body class="bg-amber-50/60 text-slate-800 min-h-screen">
+  <!-- Toast Notifikasi Ringan (Ramah HP) -->
+  <div id="toastHost" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 max-w-[90vw] sm:max-w-xs pointer-events-none" aria-live="polite"></div>
   <!-- ===================================================================== -->
   <!-- LAYAR KUNCI PASSWORD (SETUP USER-PASSWORD, LOGIN & LUPA PASSWORD)      -->
   <!-- ===================================================================== -->
@@ -683,7 +685,7 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+  <main class="max-w-7xl mx-auto px-4 py-6 pb-24 sm:pb-8 space-y-6">
     <!-- ===================================================================== -->
     <!-- 1. INPUT ANGGOTA (Daftar Anggota + Form Ringkas Satu Layar + 1–48)    -->
     <!-- ===================================================================== -->
@@ -1550,6 +1552,26 @@
       </div>
     </section>
   </main>
+
+  
+  <!-- Navigasi Bawah Khusus HP (1 Jempol) -->
+  <nav id="mobileBottomNav" aria-label="Navigasi Bawah HP" class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-emerald-950/95 backdrop-blur text-white border-t border-emerald-800 px-1.5 py-1.5 grid grid-cols-5 gap-1 shadow-[0_-4px_20px_rgba(0,0,0,0.2)]">
+    <button type="button" data-mobile-tab="tab-anggota" class="mobile-tab-btn min-h-[44px] py-1.5 px-1 rounded-xl text-[10px] font-extrabold flex flex-col items-center justify-center gap-0.5 transition">
+      <span class="text-sm leading-none">👥</span><span>Anggota</span>
+    </button>
+    <button type="button" data-mobile-tab="tab-ketua" class="mobile-tab-btn min-h-[44px] py-1.5 px-1 rounded-xl text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+      <span class="text-sm leading-none">👑</span><span>Ketua</span>
+    </button>
+    <button type="button" data-mobile-tab="tab-paket" class="mobile-tab-btn min-h-[44px] py-1.5 px-1 rounded-xl text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+      <span class="text-sm leading-none">🎁</span><span>Paket</span>
+    </button>
+    <button type="button" data-mobile-tab="tab-kartu" class="mobile-tab-btn min-h-[44px] py-1.5 px-1 rounded-xl text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+      <span class="text-sm leading-none">🪪</span><span>Kartu</span>
+    </button>
+    <button type="button" data-mobile-tab="tab-rekap" class="mobile-tab-btn min-h-[44px] py-1.5 px-1 rounded-xl text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+      <span class="text-sm leading-none">📊</span><span>Rekap</span>
+    </button>
+  </nav>
 
   <script>
     (function () {
@@ -2942,7 +2964,7 @@
           shoppingItems.forEach((it, idx) => {
             const qtyLabel = it.unit === 'item'
               ? `${formatQty(it.totalQty)} paket/item`
-              : `${formatQty(it.totalQty)} ${escapeHtml(it.unit)}`;
+              : `${formatQty(it.totalQty)} ${it.unit}`;
             lines.push(`${idx + 1}. ${it.displayName}: *${qtyLabel}* (${it.memberCount} org)`);
           });
         }
@@ -4800,6 +4822,53 @@
       initSecuritySystem();
       initLicenseSystem();
     })();
+  
+    // === Helper Ramah HP: Toast & Sinkronisasi Bottom Nav ===
+    function showToast(msg, type = 'info') {
+      const host = document.getElementById('toastHost');
+      if (!host) return;
+      const el = document.createElement('div');
+      const tone = type === 'error'
+        ? 'bg-rose-600 text-white border border-rose-400/50'
+        : (type === 'success'
+          ? 'bg-emerald-900 text-emerald-50 border border-emerald-400/50'
+          : 'bg-slate-900 text-amber-200 border border-amber-400/40');
+      el.className = `${tone} px-3.5 py-2.5 rounded-2xl text-xs font-extrabold shadow-xl transition-all`;
+      el.textContent = msg;
+      host.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2600);
+    }
+
+    function syncMobileBottomNav(tabId) {
+      document.querySelectorAll('.mobile-tab-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-mobile-tab') === tabId;
+        btn.className = active
+          ? 'mobile-tab-btn min-h-[44px] py-1.5 px-1 rounded-xl text-[10px] font-extrabold flex flex-col items-center justify-center gap-0.5 transition bg-amber-400 text-slate-950 shadow-inner'
+          : 'mobile-tab-btn min-h-[44px] py-1.5 px-1 rounded-xl text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition text-emerald-100 hover:bg-emerald-900';
+      });
+    }
+
+    document.querySelectorAll('.mobile-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-mobile-tab') || 'tab-anggota';
+        if (typeof setActiveTab === 'function') {
+          setActiveTab(tab, true);
+        }
+        syncMobileBottomNav(tab);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // Sync mobile nav whenever desktop tab changes
+    if (typeof setActiveTab === 'function') {
+      const _origSetActiveTab = setActiveTab;
+      setActiveTab = function(tabId, save) {
+        _origSetActiveTab(tabId, save);
+        syncMobileBottomNav(tabId);
+      };
+    }
+    syncMobileBottomNav(localStorage.getItem('epakets_lebaran_active_tab_v1') || 'tab-anggota');
+
   </script>
 </body>
 </html>
