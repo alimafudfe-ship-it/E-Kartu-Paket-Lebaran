@@ -1150,8 +1150,7 @@
 </div>
 
 <div id="slotsGrid" class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-1.5 max-h-[420px] overflow-y-auto pr-1"></div>
-<div id="slotsCalendarGrid" class="hidden overflow-x-auto max-h-[460px] overflow-y-auto border border-slate-300 rounded-xl bg-white"></div>            
-            <div id="slotsGrid" class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-1.5 max-h-[420px] overflow-y-auto pr-1"></div>
+<div id="slotsCalendarGrid" class="hidden overflow-x-auto max-h-[460px] overflow-y-auto border border-slate-300 rounded-xl bg-white"></div>
           </div>
         </div>
       </div>
@@ -3516,16 +3515,17 @@ const LEBARAN_MONTHS = [
             toggleSlot(member.id, Number(btn.getAttribute('data-slot')));
           });
         });
+      
+        const calEl = document.getElementById('slotsCalendarGrid');
+        if (checklistViewMode === 'calendar') {
+          grid.classList.add('hidden');
+          calEl?.classList.remove('hidden');
+          renderCalendarChecklist(member, totalSlots);
+        } else {
+          grid.classList.remove('hidden');
+          calEl?.classList.add('hidden');
+        }
       }
-      const calEl = document.getElementById('slotsCalendarGrid');
-if (checklistViewMode === 'calendar') {
-  grid.classList.add('hidden');
-  calEl?.classList.remove('hidden');
-  renderCalendarChecklist(member, totalSlots);
-} else {
-  grid.classList.remove('hidden');
-  calEl?.classList.add('hidden');
-}
 
 function renderCalendarChecklist(member, totalSlots) {
   const calEl = document.getElementById('slotsCalendarGrid');
