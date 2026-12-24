@@ -70,6 +70,19 @@
         border-top: 2px solid #0F172A !important;
       }
     }
+
+    /* Mobile-First Emak-Emak Friendly Touch Targets & Layout */
+    @media (max-width: 640px) {
+      button, select, input[type="text"], input[type="number"], input[type="date"], input[type="tel"] {
+        min-height: 44px;
+      }
+      .slot-btn {
+        min-height: 46px !important;
+      }
+    }
+    .bottom-nav-shadow {
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+    }
   </style>
 </head>
 <body class="bg-amber-50/60 text-slate-800 min-h-screen">
@@ -613,37 +626,51 @@
           </span>
           <button
             type="button"
-            id="btnOpenLicenseModal"
-            class="bg-amber-300/20 hover:bg-amber-300/30 border border-amber-300/40 text-amber-100 font-extrabold px-3 py-1.5 rounded-xl transition"
-          >
-            Trial (0/10)
-          </button>
-          <button
-            type="button"
-            id="btnOpenSecurityModal"
-            class="bg-white/15 hover:bg-white/25 border border-white/20 text-white font-bold px-3 py-1.5 rounded-xl transition"
-          >
-            Password &amp; Timer
-          </button>
-          <button
-            type="button"
             id="btnLockNow"
             class="bg-rose-500 hover:bg-rose-400 text-white font-extrabold px-3 py-1.5 rounded-xl transition"
           >
             Kunci
           </button>
-          <button
-            type="button"
-            id="btnResetSample"
-            class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl transition"
-          >
-            Kosongkan Data
-          </button>
+          <details class="relative group">
+            <summary class="list-none cursor-pointer bg-white/15 hover:bg-white/25 border border-white/20 text-white font-bold px-3 py-1.5 rounded-xl transition select-none">
+              Menu Admin &#9662;
+            </summary>
+            <div class="absolute right-0 mt-2 w-52 bg-white text-slate-900 rounded-2xl shadow-xl border border-slate-200 p-2 z-50 flex flex-col gap-1.5">
+              <button
+                type="button"
+                id="btnOpenLicenseModal"
+                class="w-full text-left bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold px-3 py-2 rounded-xl transition text-xs"
+              >
+                Trial (0/10)
+              </button>
+              <button
+                type="button"
+                id="btnOpenSecurityModal"
+                class="w-full text-left bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-3 py-2 rounded-xl transition text-xs"
+              >
+                Password &amp; Kunci Otomatis
+              </button>
+              <button
+                type="button"
+                data-tab="tab-ketua"
+                class="main-tab-btn-proxy w-full text-left bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold px-3 py-2 rounded-xl transition text-xs"
+              >
+                Profil &amp; TTD Ketua
+              </button>
+              <button
+                type="button"
+                id="btnResetSample"
+                class="w-full text-left bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold px-3 py-2 rounded-xl transition text-xs"
+              >
+                Kosongkan Semua Data
+              </button>
+            </div>
+          </details>
         </div>
       </div>
 
       <!-- Bar Navigasi 5 Tab -->
-      <nav aria-label="Menu Utama e-Kartu Paket Lebaran" class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 bg-black/20 p-1.5 rounded-2xl">
+      <nav aria-label="Menu Utama e-Kartu Paket Lebaran" class="hidden sm:grid sm:grid-cols-5 gap-1.5 bg-black/20 p-1.5 rounded-2xl">
         <button
           type="button"
           data-tab="tab-anggota"
@@ -683,7 +710,7 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+  <main class="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6 pb-24 sm:pb-6 space-y-5 sm:space-y-6">
     <!-- ===================================================================== -->
     <!-- 1. INPUT ANGGOTA (Daftar Anggota + Form Ringkas Satu Layar + 1–365)    -->
     <!-- ===================================================================== -->
@@ -729,6 +756,46 @@
 
         <!-- Kolom Kanan: Form Anggota Bersih & Checklist 1-48 -->
         <div class="lg:col-span-8 space-y-5">
+          <!-- Mode Cepat: Bayar Hari Ini (Khusus HP & Emak-Emak) -->
+          <div id="quickTodayCard" class="bg-gradient-to-br from-emerald-900 to-teal-800 text-white rounded-2xl p-4 sm:p-5 shadow-md space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                  Mode Cepat • Bayar Hari Ini
+                </div>
+                <h2 id="quickTodayName" class="text-lg sm:text-xl font-black mt-0.5 leading-tight">
+                  Pilih Anggota Dulu
+                </h2>
+                <p id="quickTodaySub" class="text-xs text-emerald-100/90 mt-0.5">
+                  Pilih nama dari daftar atau simpan anggota baru.
+                </p>
+              </div>
+              <span id="quickTodayStatusBadge" class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-extrabold shrink-0">
+                0 / 0
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-black/20 rounded-xl p-2.5 text-xs">
+              <div>
+                <div class="text-emerald-200/80 text-[10px] font-semibold">Sudah Masuk</div>
+                <div id="quickTodayCollected" class="text-sm font-extrabold text-white">Rp 0</div>
+              </div>
+              <div class="border-l border-white/15 pl-2.5">
+                <div class="text-emerald-200/80 text-[10px] font-semibold">Sisa Kekurangan</div>
+                <div id="quickTodayRemaining" class="text-sm font-extrabold text-amber-300">Rp 0</div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="btnQuickPayTodayOne"
+              class="w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-slate-950 font-black text-sm shadow-sm transition flex items-center justify-center gap-2"
+            >
+              <span>&#9989;</span>
+              <span id="btnQuickPayTodayLabel">Catat Bayar Hari Ini (1x)</span>
+            </button>
+          </div>
+
           <form id="memberForm" class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div class="flex items-center gap-2">
@@ -1144,7 +1211,7 @@
       id="btnViewGridCalendar"
       class="px-3 py-1 rounded-lg text-[11px] font-bold text-slate-700 hover:text-slate-900 transition"
     >
-      Bulan vs Tanggal (Apr–Mar)
+      Kalender 1 Bulan (Geser)
     </button>
   </div>
 </div>
@@ -1316,13 +1383,23 @@
                 class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs"
               ></textarea>
             </div>
-            <button
-              type="button"
-              id="btnAddCatalogPackage"
-              class="w-full px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
-            >
-              + Simpan ke Pilihan Paket Ketua
-            </button>
+            <input type="hidden" id="editingCatalogPkgId" value="" />
+            <div class="flex flex-col sm:flex-row gap-2">
+              <button
+                type="button"
+                id="btnAddCatalogPackage"
+                class="flex-1 px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+              >
+                + Simpan ke Pilihan Paket Ketua
+              </button>
+              <button
+                type="button"
+                id="btnCancelEditCatalogPkg"
+                class="hidden px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold transition"
+              >
+                Batal Edit
+              </button>
+            </div>
           </div>
 
           <div class="md:col-span-7">
@@ -1606,6 +1683,27 @@
     </section>
   </main>
 
+  <!-- Navigasi Bawah Khusus HP (Mobile-First) -->
+  <nav id="mobileBottomNav" class="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 bottom-nav-shadow px-2 py-1.5 grid grid-cols-4 gap-1">
+    <button type="button" data-tab="tab-anggota" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-extrabold text-emerald-900 bg-emerald-50">
+      <span class="text-base leading-none mb-0.5">&#128176;</span>
+      <span>Setoran</span>
+    </button>
+    <button type="button" data-tab="tab-kartu" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-slate-500">
+      <span class="text-base leading-none mb-0.5">&#128179;</span>
+      <span>Kartu WA</span>
+    </button>
+    <button type="button" data-tab="tab-rekap" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-slate-500">
+      <span class="text-base leading-none mb-0.5">&#128202;</span>
+      <span>Rekap</span>
+    </button>
+    <button type="button" data-tab="tab-paket" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-slate-500">
+      <span class="text-base leading-none mb-0.5">&#128230;</span>
+      <span>Paket</span>
+    </button>
+  </nav>
+
+
   <script>
     (function () {
       'use strict';
@@ -1630,7 +1728,8 @@
       let isDataAnggotaOpen = true;
       let checkedGoodsSet = new Set();
       let pendingPaySlots = new Set();
-      let checklistViewMode = 'number'; // 'number' | 'calendar'
+      let checklistViewMode = (window.innerWidth < 640) ? 'calendar' : 'number'; // 'number' | 'calendar'
+      let activeCalendarMonthIdx = 0; // 0 = April ... 11 = Maret
 const LEBARAN_MONTHS = [
   { name: 'April', days: 30 },
   { name: 'Mei', days: 31 },
@@ -2641,6 +2740,13 @@ const LEBARAN_MONTHS = [
             : `main-tab-btn px-3 py-2 rounded-xl text-xs font-bold text-center transition flex items-center justify-center gap-1.5 text-emerald-100 hover:bg-white/10 hover:text-white${isRekap ? ' col-span-2 sm:col-span-1' : ''}`;
         });
 
+        document.querySelectorAll('.mobile-nav-btn').forEach((mbtn) => {
+          const isCur = mbtn.getAttribute('data-tab') === currentTab;
+          mbtn.className = isCur
+            ? 'mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-extrabold text-emerald-900 bg-emerald-50'
+            : 'mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-slate-500';
+        });
+
         syncLeaderProfileForm();
         if (currentTab === 'tab-kartu') {
           renderCardSection();
@@ -3339,14 +3445,24 @@ const LEBARAN_MONTHS = [
                 <div>
                   <div class="flex items-start justify-between gap-1.5">
                     <div class="text-xs font-extrabold text-slate-900">${escapeHtml(p.name)}</div>
-                    <button
-                      type="button"
-                      data-del-pkg="${p.id}"
-                      title="Hapus paket dari daftar ketua"
-                      class="del-pkg-btn text-[10px] font-bold text-rose-600 hover:text-rose-800 px-1.5 py-0.5 rounded"
-                    >
-                      Hapus
-                    </button>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        data-edit-pkg="${p.id}"
+                        title="Edit paket ini"
+                        class="edit-pkg-btn text-[10px] font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-lg transition"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        data-del-pkg="${p.id}"
+                        title="Hapus paket dari daftar ketua"
+                        class="del-pkg-btn text-[10px] font-bold text-rose-600 hover:text-rose-800 px-1.5 py-0.5 rounded"
+                      >
+                        Hapus
+                      </button>
+                    </div>
                   </div>
                   ${
                     p.packagePrice
@@ -3381,10 +3497,35 @@ const LEBARAN_MONTHS = [
           });
         });
 
+        listEl.querySelectorAll('.edit-pkg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const pkgId = btn.getAttribute('data-edit-pkg');
+            const pkg = (state.packages || []).find((p) => p.id === pkgId);
+            if (!pkg) return;
+            document.getElementById('editingCatalogPkgId').value = pkg.id;
+            document.getElementById('catalogPkgNameInput').value = pkg.name || '';
+            const priceEl = document.getElementById('catalogPkgPriceInput');
+            if (priceEl) priceEl.value = pkg.packagePrice && Number(pkg.packagePrice) > 0 ? Number(pkg.packagePrice) : '';
+            document.getElementById('catalogPkgAmountInput').value = pkg.defaultAmount && Number(pkg.defaultAmount) > 0 ? Number(pkg.defaultAmount) : '';
+            document.getElementById('catalogPkgItemsInput').value = (pkg.items || []).join('\n');
+
+            const saveBtn = document.getElementById('btnAddCatalogPackage');
+            if (saveBtn) saveBtn.textContent = 'Simpan Perubahan Paket';
+            document.getElementById('btnCancelEditCatalogPkg')?.classList.remove('hidden');
+            document.getElementById('catalogPkgNameInput')?.focus();
+            document.getElementById('catalogCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+
         listEl.querySelectorAll('.del-pkg-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const pkgId = btn.getAttribute('data-del-pkg');
+            const pkg = (state.packages || []).find((p) => p.id === pkgId);
+            if (pkg && !confirm(`Hapus paket "${pkg.name}" dari daftar?`)) return;
             state.packages = (state.packages || []).filter((p) => p.id !== pkgId);
+            if (document.getElementById('editingCatalogPkgId')?.value === pkgId) {
+              resetCatalogFormMode();
+            }
             saveState();
             renderCatalogPackages(document.getElementById('packageLabelInput').value);
           });
@@ -3617,54 +3758,117 @@ function renderCalendarChecklist(member, totalSlots) {
     return;
   }
 
+  // Clamp month index
+  if (activeCalendarMonthIdx < 0) activeCalendarMonthIdx = 0;
+  if (activeCalendarMonthIdx >= LEBARAN_MONTHS.length) activeCalendarMonthIdx = LEBARAN_MONTHS.length - 1;
+
+  // Hitung nomor slot awal untuk setiap bulan (Apr=1..30, Mei=31..61, dst)
+  let runningStart = 1;
+  const monthRanges = LEBARAN_MONTHS.map((m) => {
+    const start = runningStart;
+    const end = runningStart + m.days - 1;
+    runningStart += m.days;
+    return { ...m, start, end };
+  });
+
+  const activeM = monthRanges[activeCalendarMonthIdx];
   const paidSlots = member.paidSlots || {};
-  let headerCells = '<th class="sticky left-0 z-10 bg-slate-100 border border-slate-300 px-2 py-1.5 text-[10px] font-extrabold text-left min-w-[82px]">BULAN</th>';
-  for (let d = 1; d <= 31; d++) {
-    headerCells += `<th class="bg-slate-100 border border-slate-300 px-1 py-1 text-[10px] font-bold text-center min-w-[26px]">${d}</th>`;
+
+  // Hitung jumlah lunas di bulan ini
+  let monthPaid = 0;
+  let monthTotal = 0;
+  for (let d = 1; d <= activeM.days; d++) {
+    const slotNum = activeM.start + d - 1;
+    if (slotNum > totalSlots) break;
+    monthTotal++;
+    if (paidSlots[slotNum]) monthPaid++;
   }
 
-  let slotCounter = 1;
-  let bodyRows = '';
-  for (const m of LEBARAN_MONTHS) {
-    let rowCells = `<td class="sticky left-0 z-10 bg-slate-50 border border-slate-300 px-2 py-1 text-[10px] font-extrabold text-slate-800">${m.name}</td>`;
-    for (let d = 1; d <= 31; d++) {
-      if (d > m.days || slotCounter > totalSlots) {
-        rowCells += '<td class="bg-slate-200/70 border border-slate-300"></td>';
-        continue;
-      }
-      const currentSlot = slotCounter++;
-      const rec = paidSlots[currentSlot];
-      const isPaid = Boolean(rec);
-      const isPending = !isPaid && pendingPaySlots.has(currentSlot);
-      const bgCls = isPaid
-        ? 'bg-emerald-600 text-white font-extrabold'
-        : isPending
-        ? 'bg-amber-400 text-slate-950 font-extrabold'
-        : 'bg-white hover:bg-amber-50 text-slate-600';
-      const title = isPaid
-        ? `Hari ke-${currentSlot} (${m.name} ${d}) — Lunas`
-        : `Hari ke-${currentSlot} (${m.name} ${d})`;
-
-      rowCells += `
-        <td class="border border-slate-300 p-0 text-center">
-          <button
-            type="button"
-            data-slot="${currentSlot}"
-            title="${title}"
-            class="slot-btn w-full h-7 text-[9px] leading-none flex items-center justify-center transition ${bgCls}"
-          >${isPaid ? '✓' : currentSlot}</button>
-        </td>
-      `;
+  let dayButtons = '';
+  for (let d = 1; d <= activeM.days; d++) {
+    const slotNum = activeM.start + d - 1;
+    if (slotNum > totalSlots) {
+      dayButtons += `
+        <div class="h-12 rounded-xl bg-slate-100 border border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-300 text-xs font-bold">
+          <span>${d}</span>
+        </div>`;
+      continue;
     }
-    bodyRows += `<tr>${rowCells}</tr>`;
+    const rec = paidSlots[slotNum];
+    const isPaid = Boolean(rec);
+    const isPending = !isPaid && pendingPaySlots.has(slotNum);
+    const cls = isPaid
+      ? 'bg-emerald-600 border-emerald-700 text-white shadow-sm'
+      : isPending
+      ? 'bg-amber-400 border-amber-600 text-slate-950 shadow-sm'
+      : 'bg-white hover:bg-amber-50 border-slate-200 text-slate-800';
+    dayButtons += `
+      <button
+        type="button"
+        data-slot="${slotNum}"
+        title="${activeM.name} tgl ${d} (Hari ke-${slotNum})"
+        class="slot-btn h-12 rounded-xl border flex flex-col items-center justify-center transition ${cls}"
+      >
+        <span class="text-sm font-black leading-none">${d}</span>
+        <span class="text-[9px] font-bold opacity-85 mt-0.5">${isPaid ? '✓ Lunas' : '#' + slotNum}</span>
+      </button>
+    `;
   }
 
   calEl.innerHTML = `
-    <table class="border-collapse w-full text-center">
-      <thead><tr>${headerCells}</tr></thead>
-      <tbody>${bodyRows}</tbody>
-    </table>
+    <div class="p-3 space-y-3">
+      <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
+        <button
+          type="button"
+          id="btnCalPrevMonth"
+          ${activeCalendarMonthIdx === 0 ? 'disabled' : ''}
+          class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-extrabold text-slate-800 disabled:opacity-40 active:scale-95 transition"
+        >&larr; Prev</button>
+        <div class="text-center">
+          <div class="text-sm font-black text-emerald-950">${activeM.name} (${activeCalendarMonthIdx + 1}/12)</div>
+          <div class="text-[11px] font-bold text-slate-500">${monthPaid} / ${monthTotal} terbayar</div>
+        </div>
+        <button
+          type="button"
+          id="btnCalNextMonth"
+          ${activeCalendarMonthIdx === LEBARAN_MONTHS.length - 1 ? 'disabled' : ''}
+          class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-extrabold text-slate-800 disabled:opacity-40 active:scale-95 transition"
+        >Next &rarr;</button>
+      </div>
+      <div class="grid grid-cols-5 sm:grid-cols-7 gap-2">
+        ${dayButtons}
+      </div>
+    </div>
   `;
+
+  calEl.querySelector('#btnCalPrevMonth')?.addEventListener('click', () => {
+    if (activeCalendarMonthIdx > 0) {
+      activeCalendarMonthIdx--;
+      renderCalendarChecklist(member, totalSlots);
+    }
+  });
+  calEl.querySelector('#btnCalNextMonth')?.addEventListener('click', () => {
+    if (activeCalendarMonthIdx < LEBARAN_MONTHS.length - 1) {
+      activeCalendarMonthIdx++;
+      renderCalendarChecklist(member, totalSlots);
+    }
+  });
+
+  // Swipe gesture kiri/kanan untuk ganti bulan di HP
+  let touchStartX = 0;
+  calEl.ontouchstart = (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+  };
+  calEl.ontouchend = (e) => {
+    const diff = e.changedTouches[0].screenX - touchStartX;
+    if (diff < -50 && activeCalendarMonthIdx < LEBARAN_MONTHS.length - 1) {
+      activeCalendarMonthIdx++;
+      renderCalendarChecklist(member, totalSlots);
+    } else if (diff > 50 && activeCalendarMonthIdx > 0) {
+      activeCalendarMonthIdx--;
+      renderCalendarChecklist(member, totalSlots);
+    }
+  };
 
   calEl.querySelectorAll('.slot-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -4589,7 +4793,64 @@ function renderCalendarChecklist(member, totalSlots) {
         });
       }
 
+
+      function updateQuickTodayCard() {
+        const nameEl = document.getElementById('quickTodayName');
+        const subEl = document.getElementById('quickTodaySub');
+        const badgeEl = document.getElementById('quickTodayStatusBadge');
+        const colEl = document.getElementById('quickTodayCollected');
+        const remEl = document.getElementById('quickTodayRemaining');
+        const btn = document.getElementById('btnQuickPayTodayOne');
+        const btnLabel = document.getElementById('btnQuickPayTodayLabel');
+        if (!nameEl) return;
+
+        const member = state.members.find((m) => m.id === selectedMemberId);
+        if (!member) {
+          nameEl.textContent = 'Pilih Anggota Dulu';
+          subEl.textContent = 'Pilih nama dari daftar atau tambah anggota baru.';
+          badgeEl.textContent = '0 / 0';
+          colEl.textContent = 'Rp 0';
+          remEl.textContent = 'Rp 0';
+          btnLabel.textContent = 'Catat Bayar Hari Ini (1x)';
+          btn.disabled = true;
+          btn.classList.add('opacity-50');
+          return;
+        }
+
+        const cfg = FREQ_CONFIG[member.frequency] || FREQ_CONFIG.mingguan;
+        const totalSlots = Math.max(1, Math.min(MAX_SLOTS, Number(member.totalSlots || MAX_SLOTS)));
+        const paidCount = getPaidCount(member);
+        const amt = Number(member.amount || 0);
+        const collected = paidCount * amt;
+        const target = getMemberPackagePrice(member);
+        const remaining = Math.max(0, target - collected);
+
+        nameEl.textContent = member.name;
+        subEl.textContent = `${member.packageLabel || 'Paket Lebaran'} • ${formatRupiah(amt)}/${cfg.shortUnit}`;
+        badgeEl.textContent = `${paidCount} / ${totalSlots}`;
+        colEl.textContent = formatRupiah(collected);
+        remEl.textContent = formatRupiah(remaining);
+
+        if (paidCount >= totalSlots) {
+          btnLabel.textContent = 'LUNAS! Semua Setoran Tercatat';
+          btn.disabled = true;
+          btn.classList.add('opacity-70');
+        } else {
+          // Cari slot kosong berikutnya
+          const paid = member.paidSlots || {};
+          let nextSlot = 1;
+          for (let i = 1; i <= totalSlots; i++) {
+            if (!paid[i]) { nextSlot = i; break; }
+          }
+          btnLabel.textContent = `Bayar Hari Ini (#${nextSlot} • ${formatRupiah(amt)})`;
+          btn.disabled = false;
+          btn.classList.remove('opacity-50', 'opacity-70');
+        }
+      }
+
       function renderAll() {
+        updateQuickTodayCard();
+        updateQuickTodayCard();
         renderCatalogPackages(document.getElementById('packageLabelInput')?.value || '');
         renderMasterGoodsPicker();
         renderSummary();
@@ -4973,7 +5234,29 @@ document.getElementById('btnViewGridCalendar')?.addEventListener('click', () => 
         applyCatalogPackageToForm(val);
       });
 
+      function resetCatalogFormMode() {
+        const editIdEl = document.getElementById('editingCatalogPkgId');
+        const nameEl = document.getElementById('catalogPkgNameInput');
+        const priceEl = document.getElementById('catalogPkgPriceInput');
+        const amtEl = document.getElementById('catalogPkgAmountInput');
+        const itemsEl = document.getElementById('catalogPkgItemsInput');
+        const saveBtn = document.getElementById('btnAddCatalogPackage');
+        const cancelBtn = document.getElementById('btnCancelEditCatalogPkg');
+        if (editIdEl) editIdEl.value = '';
+        if (nameEl) nameEl.value = '';
+        if (priceEl) priceEl.value = '';
+        if (amtEl) amtEl.value = '';
+        if (itemsEl) itemsEl.value = '';
+        if (saveBtn) saveBtn.textContent = '+ Simpan ke Pilihan Paket Ketua';
+        if (cancelBtn) cancelBtn.classList.add('hidden');
+      }
+
+      document.getElementById('btnCancelEditCatalogPkg')?.addEventListener('click', () => {
+        resetCatalogFormMode();
+      });
+
       document.getElementById('btnAddCatalogPackage').addEventListener('click', () => {
+        const editId = (document.getElementById('editingCatalogPkgId')?.value || '').trim();
         const nameEl = document.getElementById('catalogPkgNameInput');
         const priceEl = document.getElementById('catalogPkgPriceInput');
         const amtEl = document.getElementById('catalogPkgAmountInput');
@@ -4993,6 +5276,48 @@ document.getElementById('btnViewGridCalendar')?.addEventListener('click', () => 
           return;
         }
 
+        if (editId) {
+          const oldPkg = (state.packages || []).find((p) => p.id === editId);
+          const oldName = oldPkg ? String(oldPkg.name || '').trim() : '';
+          const updatedPkg = {
+            id: editId,
+            name,
+            packagePrice: packagePrice >= 500 ? packagePrice : 0,
+            defaultAmount: defaultAmount >= 500 ? defaultAmount : 0,
+            items
+          };
+          state.packages = (state.packages || []).map((p) => (p.id === editId ? updatedPkg : p));
+
+          // Tanyakan apakah anggota yang memakai paket lama ikut disinkronkan
+          const matchingMembers = (state.members || []).filter(
+            (m) => oldName && String(m.packageLabel || '').trim().toLowerCase() === oldName.toLowerCase()
+          );
+          if (
+            matchingMembers.length > 0 &&
+            confirm(
+              `Paket "${name}" berhasil diperbarui.\n\nTerapkan perubahan nama, harga, dan isi barang ke ${matchingMembers.length} anggota yang memakai paket "${oldName}"?`
+            )
+          ) {
+            state.members = state.members.map((m) => {
+              if (String(m.packageLabel || '').trim().toLowerCase() === oldName.toLowerCase()) {
+                return {
+                  ...m,
+                  packageLabel: updatedPkg.name,
+                  packagePrice: updatedPkg.packagePrice > 0 ? updatedPkg.packagePrice : m.packagePrice,
+                  packageItems: [...updatedPkg.items]
+                };
+              }
+              return m;
+            });
+          }
+
+          saveState();
+          resetCatalogFormMode();
+          renderAll();
+          renderCatalogPackages(updatedPkg.name);
+          return;
+        }
+
         const newPkg = {
           id: 'pkg-' + Date.now(),
           name,
@@ -5003,10 +5328,7 @@ document.getElementById('btnViewGridCalendar')?.addEventListener('click', () => 
 
         state.packages = [newPkg, ...(state.packages || [])];
         saveState();
-        nameEl.value = '';
-        if (priceEl) priceEl.value = '';
-        amtEl.value = '';
-        itemsEl.value = '';
+        resetCatalogFormMode();
         renderCatalogPackages(newPkg.name);
         applyCatalogPackageToForm(newPkg.id);
       });
@@ -5029,6 +5351,51 @@ document.getElementById('btnViewGridCalendar')?.addEventListener('click', () => 
         startNewMemberForm(false);
         updatePendingPaySlotsText();
       });
+
+
+      // Event listener: Mobile bottom navigation
+      document.querySelectorAll('.mobile-nav-btn, .main-tab-btn-proxy').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab') || 'tab-anggota';
+          setActiveTab(target, true);
+          const details = btn.closest('details');
+          if (details) details.open = false;
+        });
+      });
+
+      // Event listener: Tombol Cepat Bayar Hari Ini (1 klik langsung lunas 1 cicilan berikutnya)
+      document.getElementById('btnQuickPayTodayOne')?.addEventListener('click', () => {
+        const member = state.members.find((m) => m.id === selectedMemberId);
+        if (!member) return;
+        const totalSlots = Math.max(1, Math.min(MAX_SLOTS, Number(member.totalSlots || MAX_SLOTS)));
+        if (!member.paidSlots || typeof member.paidSlots !== 'object') member.paidSlots = {};
+        let nextSlot = -1;
+        for (let i = 1; i <= totalSlots; i++) {
+          if (!member.paidSlots[i]) { nextSlot = i; break; }
+        }
+        if (nextSlot === -1) {
+          alert('Semua setoran anggota ini sudah LUNAS!');
+          return;
+        }
+        const iso = todayIso();
+        const day = getDayNameFromIso(iso);
+        member.paidSlots[nextSlot] = { day, date: iso };
+        pendingPaySlots.delete(nextSlot);
+        saveState();
+        renderAll();
+        updatePendingPaySlotsText();
+        alert(`Alhamdulillah, setoran ke-${nextSlot} atas nama "${member.name}" (${day}, ${iso}) sudah dicatat!`);
+      });
+
+      // Sinkronkan tombol view grid awal jika di HP otomatis calendar
+      if (checklistViewMode === 'calendar') {
+        const bn = document.getElementById('btnViewGridNumber');
+        const bc = document.getElementById('btnViewGridCalendar');
+        if (bn && bc) {
+          bc.className = 'px-3 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-800 text-white transition';
+          bn.className = 'px-3 py-1 rounded-lg text-[11px] font-bold text-slate-700 hover:text-slate-900 transition';
+        }
+      }
 
       // Inisialisasi awal
       let savedTab = 'tab-anggota';
