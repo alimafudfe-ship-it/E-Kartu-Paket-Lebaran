@@ -605,6 +605,78 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- MODAL BUKTI BAYAR SIAP KIRIM (OTOMATIS MUNCUL SETELAH BAYAR CICILAN)  -->
+  <!-- ===================================================================== -->
+  <div
+    id="receiptModal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
+  >
+    <div class="w-full max-w-lg bg-white rounded-3xl border border-slate-200 shadow-2xl p-4 sm:p-5 space-y-3.5 text-slate-900 my-auto max-h-[94vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">
+            &#9989; Setoran Berhasil Dicatat
+          </span>
+          <h2 id="receiptModalTitle" class="text-base sm:text-lg font-black text-slate-900 mt-1">
+            Bukti Bayar Siap Kirim
+          </h2>
+          <p id="receiptModalSub" class="text-xs text-slate-500 mt-0.5">
+            Langsung unduh JPEG atau kirim pesan WhatsApp ke anggota.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="btnCloseReceiptModal"
+          aria-label="Tutup bukti bayar"
+          class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center shrink-0 transition"
+        >
+          &times;
+        </button>
+      </div>
+
+      <!-- Mini Theme Swatches inside Modal -->
+      <div class="space-y-1">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="font-bold text-slate-600">Pilih Tema Kartu:</span>
+          <span id="receiptModalThemeName" class="font-extrabold text-emerald-800">Krem Lentera</span>
+        </div>
+        <div id="receiptModalThemeSwatches" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+      </div>
+
+      <!-- Preview Canvas JPEG directly inside Modal -->
+      <div class="rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
+        <canvas
+          id="receiptModalCanvas"
+          width="1200"
+          height="760"
+          class="w-full h-auto block"
+        ></canvas>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+        <button
+          type="button"
+          id="btnReceiptModalDownloadJpeg"
+          class="w-full py-2.5 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5"
+        >
+          <span>&#11015;&#65039;</span>
+          <span>Unduh Kartu JPEG</span>
+        </button>
+        <a
+          id="btnReceiptModalSendWa"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition flex items-center justify-center gap-1.5"
+        >
+          <span>&#128242;</span>
+          <span>Kirim Teks WA</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
   <!-- Header & Navigasi 5 Tab -->
   <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3.5 space-y-3">
@@ -794,6 +866,25 @@
               <span>&#9989;</span>
               <span id="btnQuickPayTodayLabel">Catat Bayar Hari Ini (1x)</span>
             </button>
+
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <button
+                type="button"
+                id="btnQuickReceiptWa"
+                class="py-2.5 px-3 rounded-xl bg-emerald-950/60 hover:bg-emerald-950/80 border border-emerald-400/30 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition"
+              >
+                <span>&#128242;</span>
+                <span>Kirim Bukti WA</span>
+              </button>
+              <button
+                type="button"
+                id="btnQuickReceiptJpeg"
+                class="py-2.5 px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition"
+              >
+                <span>&#128444;&#65039;</span>
+                <span>Unduh Kartu JPEG</span>
+              </button>
+            </div>
           </div>
 
           <form id="memberForm" class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
@@ -4019,7 +4110,7 @@ function renderCalendarChecklist(member, totalSlots) {
         saveState();
         renderAll();
         updatePendingPaySlotsText();
-        alert(`Cicilan ke-${targets.join(', ')} (${chosenDay}, ${chosenDate}) berhasil disimpan.`);
+        openReceiptModal(member, `Cicilan ke-${targets.join(', ')} (${chosenDay}, ${chosenDate}) berhasil disimpan.`);
       }
 
       function syncDateToSelectedDay(chosenDay) {
@@ -5384,7 +5475,88 @@ document.getElementById('btnViewGridCalendar')?.addEventListener('click', () => 
         saveState();
         renderAll();
         updatePendingPaySlotsText();
-        alert(`Alhamdulillah, setoran ke-${nextSlot} atas nama "${member.name}" (${day}, ${iso}) sudah dicatat!`);
+        openReceiptModal(member, `Setoran ke-${nextSlot} (${day}, ${iso}) berhasil dicatat!`);
+      });
+
+
+      function drawCardCanvasToElement(canvasEl, member, theme) {
+        if (!canvasEl || !canvasEl.getContext) return;
+        const srcCanvas = document.getElementById('cardExportCanvas');
+        drawCardCanvas(member, theme);
+        if (srcCanvas && srcCanvas !== canvasEl) {
+          const ctx = canvasEl.getContext('2d');
+          ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+          ctx.drawImage(srcCanvas, 0, 0, canvasEl.width, canvasEl.height);
+        }
+      }
+
+      function renderReceiptModalThemeSwatches(member) {
+        const box = document.getElementById('receiptModalThemeSwatches');
+        const nameEl = document.getElementById('receiptModalThemeName');
+        const theme = getActiveTheme();
+        if (nameEl) nameEl.textContent = theme.name;
+        if (!box) return;
+        box.innerHTML = Object.entries(CARD_THEMES)
+          .map(([key, t]) => {
+            const active = key === state.themeKey;
+            return `<button type="button" data-rm-theme="${key}" title="${escapeHtml(t.name)}" class="shrink-0 w-8 h-8 rounded-full border-2 transition ${active ? 'border-emerald-700 scale-110 ring-2 ring-emerald-400/50' : 'border-white shadow-sm opacity-85 hover:opacity-100'}" style="background: linear-gradient(135deg, ${t.bgGradient[0]}, ${t.bgGradient[1]});"></button>`;
+          })
+          .join('');
+        box.querySelectorAll('[data-rm-theme]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-rm-theme');
+            if (CARD_THEMES[key]) {
+              state.themeKey = key;
+              saveState();
+              renderAll();
+              renderReceiptModalThemeSwatches(member);
+              drawCardCanvasToElement(document.getElementById('receiptModalCanvas'), member, getActiveTheme());
+            }
+          });
+        });
+      }
+
+      function openReceiptModal(member, noteText = '') {
+        if (!member) {
+          alert('Pilih anggota terlebih dahulu.');
+          return;
+        }
+        const titleEl = document.getElementById('receiptModalTitle');
+        const subEl = document.getElementById('receiptModalSub');
+        const waEl = document.getElementById('btnReceiptModalSendWa');
+        if (titleEl) titleEl.textContent = `Bukti Bayar — ${member.name}`;
+        if (subEl) subEl.textContent = noteText || 'Siap diunduh sebagai JPEG atau dikirim ke WhatsApp anggota.';
+        const phoneClean = normalizePhone(member.phone);
+        const msg = buildWaMessage(member);
+        if (waEl) {
+          waEl.href = phoneClean
+            ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(msg)}`
+            : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        }
+        renderReceiptModalThemeSwatches(member);
+        drawCardCanvasToElement(document.getElementById('receiptModalCanvas'), member, getActiveTheme());
+        document.getElementById('receiptModal')?.classList.remove('hidden');
+      }
+
+      document.getElementById('btnCloseReceiptModal')?.addEventListener('click', () => {
+        document.getElementById('receiptModal')?.classList.add('hidden');
+      });
+
+      document.getElementById('btnReceiptModalDownloadJpeg')?.addEventListener('click', () => {
+        downloadCardJpeg();
+      });
+
+      document.getElementById('btnQuickReceiptWa')?.addEventListener('click', () => {
+        const member = state.members.find((m) => m.id === selectedMemberId);
+        if (!member) {
+          alert('Pilih anggota terlebih dahulu.');
+          return;
+        }
+        openReceiptModal(member, 'Pratinjau kartu siap kirim via WhatsApp.');
+      });
+
+      document.getElementById('btnQuickReceiptJpeg')?.addEventListener('click', () => {
+        downloadCardJpeg();
       });
 
       // Sinkronkan tombol view grid awal jika di HP otomatis calendar
