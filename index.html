@@ -673,6 +673,74 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- MODAL KONFIRMASI BESAR: MODE CEPAT BAYAR HARI INI                     -->
+  <!-- ===================================================================== -->
+  <div
+    id="quickPayConfirmModal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="qpcTitle"
+  >
+    <div class="w-full max-w-md bg-white rounded-3xl border-2 border-amber-300 shadow-2xl p-6 space-y-4 text-slate-900">
+      <div class="text-center space-y-1">
+        <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-900 px-3 py-1 rounded-full">
+          Konfirmasi Setoran
+        </span>
+        <h3 id="qpcTitle" class="text-lg font-black text-emerald-950">
+          Catat Pembayaran Hari Ini?
+        </h3>
+        <p class="text-xs text-slate-500">
+          Pastikan nama anggota dan nomor cicilan sudah benar sebelum menyimpan.
+        </p>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-sm">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-500 font-semibold text-xs">Anggota</span>
+          <span id="qpcMemberName" class="font-black text-slate-900 text-right">-</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-500 font-semibold text-xs">Cicilan</span>
+          <span id="qpcSlotText" class="font-extrabold text-emerald-800">-</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-500 font-semibold text-xs">Tanggal</span>
+          <span id="qpcDateText" class="font-bold text-slate-800">-</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200">
+          <span class="text-slate-500 font-semibold text-xs">Nominal</span>
+          <span id="qpcAmountText" class="font-black text-base text-emerald-900">Rp 0</span>
+        </div>
+      </div>
+
+      <div
+        id="qpcWarningBox"
+        class="hidden bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-amber-900"
+      >
+        Perhatian: anggota ini sudah memiliki setoran tercatat pada tanggal hari ini.
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button
+          type="button"
+          id="btnQpcCancel"
+          class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-extrabold transition"
+        >
+          Batal (Esc)
+        </button>
+        <button
+          type="button"
+          id="btnQpcConfirm"
+          class="py-3 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm transition"
+        >
+          Ya, Simpan (Enter)
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Header & Navigasi 5 Tab -->
   <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3.5 space-y-3">
@@ -5833,12 +5901,73 @@ const menuAdminDetails = document.querySelector('header details');
         });
       });
 
-// Event listener: Tombol Cepat Bayar Hari Ini (dengan popup konfirmasi & cegah klik ganda)
+// Event listener: Tombol Cepat Bayar Hari Ini (Modal Konfirmasi Besar + Esc/Enter + anti klik ganda)
       let isRecordingQuickPay = false;
-      document.getElementById('btnQuickPayTodayOne')?.addEventListener('click', (e) => {
+      let pendingQuickPayContext = null;
+
+      function closeQuickPayConfirmModal() {
+        pendingQuickPayContext = null;
+        document.getElementById('quickPayConfirmModal')?.classList.add('hidden');
+      }
+
+      function executeQuickPaySave() {
+        if (isRecordingQuickPay || !pendingQuickPayContext) return;
+        const { memberId, nextSlot, day, iso } = pendingQuickPayContext;
+        const member = state.members.find((m) => m.id === memberId);
+        if (!member) {
+          closeQuickPayConfirmModal();
+          return;
+        }
+
+        isRecordingQuickPay = true;
+        const confirmBtn = document.getElementById('btnQpcConfirm');
+        const mainBtn = document.getElementById('btnQuickPayTodayOne');
+        if (confirmBtn) confirmBtn.disabled = true;
+        if (mainBtn) mainBtn.disabled = true;
+
+        try {
+          if (!member.paidSlots || typeof member.paidSlots !== 'object') member.paidSlots = {};
+          member.paidSlots[nextSlot] = { day, date: iso };
+          pendingPaySlots.delete(nextSlot);
+          saveState();
+          syncAutoFillNextSlot(member, true);
+          renderAll();
+          updatePendingPaySlotsText();
+          closeQuickPayConfirmModal();
+          openReceiptModal(member, `Setoran ke-${nextSlot} (${day}, ${iso}) berhasil dicatat!`);
+        } finally {
+          setTimeout(() => {
+            isRecordingQuickPay = false;
+            const latestConfirm = document.getElementById('btnQpcConfirm');
+            const latestMain = document.getElementById('btnQuickPayTodayOne');
+            if (latestConfirm) latestConfirm.disabled = false;
+            if (latestMain) latestMain.disabled = false;
+          }, 500);
+        }
+      }
+
+      document.getElementById('btnQpcCancel')?.addEventListener('click', closeQuickPayConfirmModal);
+      document.getElementById('btnQpcConfirm')?.addEventListener('click', executeQuickPaySave);
+
+      document.getElementById('quickPayConfirmModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'quickPayConfirmModal') closeQuickPayConfirmModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const modal = document.getElementById('quickPayConfirmModal');
+        if (!modal || modal.classList.contains('hidden')) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeQuickPayConfirmModal();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          executeQuickPaySave();
+        }
+      });
+
+      document.getElementById('btnQuickPayTodayOne')?.addEventListener('click', () => {
         if (isRecordingQuickPay) return;
 
-        const btn = e.currentTarget;
         const member = state.members.find((m) => m.id === selectedMemberId);
         if (!member) return;
 
@@ -5859,46 +5988,17 @@ const menuAdminDetails = document.querySelector('header details');
         const alreadyPaidToday = Object.values(member.paidSlots).some(
           (entry) => entry && entry.date === iso
         );
+        const nominal = Number(member.amount || 0);
 
-        const pkg = Array.isArray(state.packages)
-          ? state.packages.find((p) => p.id === member.packageId)
-          : null;
-        const nominal = Number(
-          member.installmentAmount || member.defaultAmount || pkg?.defaultAmount || 0
-        );
-        const nominalLine = nominal > 0 ? `\nNominal : Rp ${nominal.toLocaleString('id-ID')}` : '';
-        const warningLine = alreadyPaidToday
-          ? '\n\n⚠️ Perhatian: anggota ini sudah memiliki setoran tercatat pada tanggal hari ini.'
-          : '';
+        pendingQuickPayContext = { memberId: member.id, nextSlot, day, iso };
 
-        const confirmed = confirm(
-          `Konfirmasi catat setoran hari ini?\n\n` +
-          `Anggota : ${member.name || '-'}\n` +
-          `Cicilan : ke-${nextSlot} / ${totalSlots}\n` +
-          `Tanggal : ${day}, ${iso}` +
-          nominalLine +
-          warningLine
-        );
-        if (!confirmed) return;
-
-        isRecordingQuickPay = true;
-        if (btn) btn.disabled = true;
-
-        try {
-          member.paidSlots[nextSlot] = { day, date: iso };
-          pendingPaySlots.delete(nextSlot);
-          saveState();
-          syncAutoFillNextSlot(member, true);
-          renderAll();
-          updatePendingPaySlotsText();
-          openReceiptModal(member, `Setoran ke-${nextSlot} (${day}, ${iso}) berhasil dicatat!`);
-        } finally {
-          setTimeout(() => {
-            isRecordingQuickPay = false;
-            const latestBtn = document.getElementById('btnQuickPayTodayOne');
-            if (latestBtn) latestBtn.disabled = false;
-          }, 500);
-        }
+        document.getElementById('qpcMemberName').textContent = member.name || '-';
+        document.getElementById('qpcSlotText').textContent = `ke-${nextSlot} / ${totalSlots}`;
+        document.getElementById('qpcDateText').textContent = `${day}, ${iso}`;
+        document.getElementById('qpcAmountText').textContent = formatRupiah(nominal);
+        document.getElementById('qpcWarningBox')?.classList.toggle('hidden', !alreadyPaidToday);
+        document.getElementById('quickPayConfirmModal')?.classList.remove('hidden');
+        setTimeout(() => document.getElementById('btnQpcConfirm')?.focus(), 50);
       });
 
       function drawCardCanvasToElement(canvasEl, member, theme) {
