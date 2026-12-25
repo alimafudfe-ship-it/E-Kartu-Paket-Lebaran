@@ -2086,16 +2086,20 @@ const LEBARAN_MONTHS = [
         return getMemberCount() >= TRIAL_MEMBER_LIMIT;
       }
 
-      function updateOrderWaLink() {
+function updateOrderWaLink() {
         const waEl = document.getElementById('btnOrderLicenseWa');
         if (!waEl) return;
         const plan = LICENSE_PLANS[selectedLicensePlan] || LICENSE_PLANS.yearly;
+        const leader = (state.leaderName || 'Penanggung Jawab').trim();
         const text = [
           "Assalamu'alaikum Admin E-KARTU PAKET LEBARAN",
           'Saya ingin aktivasi lisensi aplikasi:',
           `• ID Perangkat: *${DEVICE_ID}*`,
           `• Paket Pilihan: *${plan.label}* (${plan.priceText})`,
-          `• Jumlah Input Anggota Saat Ini: ${getMemberCount()}/${TRIAL_MEMBER_LIMIT}`
+          `• Jumlah Input Anggota Saat Ini: ${getMemberCount()}/${TRIAL_MEMBER_LIMIT}`,
+          '',
+          'Hormat kami,',
+          `TTD Penanggung Jawab: ${leader}`
         ].join('\n');
         waEl.href = `https://wa.me/${ADMIN_WA_PHONE}?text=${encodeURIComponent(text)}`;
       }
