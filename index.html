@@ -2959,8 +2959,11 @@ function updateOrderWaLink() {
         if (!prevEl) return;
 
         const manualPrice = Number(priceInp?.value || 0);
+        const cntVal = Math.max(1, Number(cntInp?.value || 1));
+        const amtVal = Math.max(0, Number(amtInp?.value || 0));
         if (manualPrice >= 500) {
-          prevEl.textContent = `${formatRupiah(manualPrice)} (Harga paket ditetapkan)`;
+          const exactPerSlot = Math.round(manualPrice / cntVal);
+          prevEl.textContent = `${formatRupiah(manualPrice)} ÷ ${cntVal}x = ${formatRupiah(exactPerSlot)} (dibulatkan ${formatRupiah(amtVal)}/setoran)`;
           prevEl.className = 'text-emerald-800';
         } else {
           prevEl.textContent = 'Belum ditentukan — wajib diisi di Daftar Paket atau kolom di samping';
@@ -3625,7 +3628,7 @@ function updateOrderWaLink() {
           syncInstallmentPresetSelect(Number(pkg.defaultAmount));
         }
         if (hasPrice) {
-          autoCalcInstallmentCountFromPrice();
+          autoCalcInstallmentAmountFromPrice();
         }
         syncPackagePricePreview();
         renderMasterGoodsPicker();
@@ -5033,6 +5036,7 @@ if (btnLabel) {
     const freq = btn.getAttribute('data-preset-freq') || 'mingguan';
     document.getElementById('installmentCountInput').value = count;
     document.getElementById('frequencyInput').value = freq;
+    autoCalcInstallmentAmountFromPrice();
     syncPackagePricePreview();
   });
 });
@@ -5337,24 +5341,28 @@ document.getElementById('btnViewGridCalendar')?.addEventListener('click', () => 
         syncPackagePricePreview();
       });
 
-      function autoCalcInstallmentCountFromPrice() {
+      function autoCalcInstallmentAmountFromPrice() {
         const priceVal = Number(document.getElementById('packagePriceInput')?.value || 0);
-        const amtVal = Number(document.getElementById('installmentAmountInput')?.value || 0);
-        const cntEl = document.getElementById('installmentCountInput');
-        if (cntEl && priceVal >= 500 && amtVal >= 500) {
-          const calc = Math.ceil(priceVal / amtVal);
-          cntEl.value = Math.max(1, Math.min(MAX_SLOTS, calc));
+        const cntVal = Math.max(1, Number(document.getElementById('installmentCountInput')?.value || 0));
+        const amtEl = document.getElementById('installmentAmountInput');
+        if (amtEl && priceVal >= 500 && cntVal >= 1) {
+          const raw = priceVal / cntVal;
+          const roundedUp500 = Math.max(500, Math.ceil(raw / 500) * 500);
+          amtEl.value = roundedUp500;
+          syncInstallmentPresetSelect(roundedUp500);
         }
       }
 
       document.getElementById('installmentAmountInput').addEventListener('input', (e) => {
         syncInstallmentPresetSelect(e.target.value);
-        autoCalcInstallmentCountFromPrice();
         syncPackagePricePreview();
       });
-      document.getElementById('installmentCountInput').addEventListener('input', syncPackagePricePreview);
+      document.getElementById('installmentCountInput').addEventListener('input', () => {
+        autoCalcInstallmentAmountFromPrice();
+        syncPackagePricePreview();
+      });
       document.getElementById('packagePriceInput')?.addEventListener('input', () => {
-        autoCalcInstallmentCountFromPrice();
+        autoCalcInstallmentAmountFromPrice();
         syncPackagePricePreview();
       });
 
