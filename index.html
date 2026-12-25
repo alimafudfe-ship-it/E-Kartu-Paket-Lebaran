@@ -723,15 +723,29 @@
                 data-tab="tab-ketua"
                 class="main-tab-btn-proxy w-full text-left bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold px-3 py-2 rounded-xl transition text-xs"
               >
-                Profil &amp; TTD Ketua
+              Profil &amp; TTD Ketua
               </button>
+              <button
+                type="button"
+                id="btnBackupJson"
+                class="w-full text-left bg-sky-50 hover:bg-sky-100 text-sky-900 font-bold px-3 py-2 rounded-xl transition text-xs"
+              >
+                Backup Data (JSON)
+              </button>
+              <label
+                for="inputRestoreJson"
+                class="w-full text-left bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-bold px-3 py-2 rounded-xl transition text-xs cursor-pointer block"
+              >
+                Restore Data (JSON)
+              </label>
+              <input type="file" id="inputRestoreJson" accept=".json" class="hidden" />
               <button
                 type="button"
                 id="btnResetSample"
                 class="w-full text-left bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold px-3 py-2 rounded-xl transition text-xs"
               >
                 Kosongkan Semua Data
-              </button>
+                </button>
             </div>
           </details>
         </div>
@@ -5405,7 +5419,40 @@ document.getElementById('btnViewGridCalendar')?.addEventListener('click', () => 
         renderCatalogPackages(newPkg.name);
         applyCatalogPackageToForm(newPkg.id);
       });
+const menuAdminDetails = document.querySelector('header details');
 
+      document.getElementById('btnBackupJson')?.addEventListener('click', () => {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const payload = {
+          app: 'e-Paket Lebaran',
+          exportedAt: new Date().toISOString(),
+          storageKey: STORAGE_KEY,
+          data: raw ? JSON.parse(raw) : state
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `backup-epaket-lebaran-${todayIso()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        if (menuAdminDetails) menuAdminDetails.removeAttribute('open');
+      });
+
+      document.getElementById('inputRestoreJson')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        handleImportJson(file);
+        e.target.value = '';
+        if (menuAdminDetails) menuAdminDetails.removeAttribute('open');
+      });
+
+      // tepat di bawahnya baru blok btnResetSample Anda
       document.getElementById('btnResetSample').addEventListener('click', () => {
         if (!confirm('Kosongkan semua data anggota, paket, dan barang di browser?')) return;
         state = {
