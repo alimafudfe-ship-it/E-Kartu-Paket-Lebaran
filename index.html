@@ -1036,14 +1036,14 @@
                 </div>
 
                 <div>
-<label for="installmentCountInput" class="block text-[11px] font-semibold text-slate-600 mb-1">
-                    Jumlah Cicilan (1–365)
+                  <label id="installmentCountLabel" for="installmentCountInput" class="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Jumlah Cicilan (Minggu, 1–52)
                   </label>
                   <input
                     type="number"
                     id="installmentCountInput"
                     min="1"
-                    max="365"
+                    max="52"
                     required
                     value="48"
                     class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-700 focus:outline-none text-xs font-bold text-slate-900"
@@ -1069,7 +1069,7 @@
                       type="button"
                       data-preset-count="315"
                       data-preset-freq="harian"
-                      class="preset-count-btn px-2 py-0.5 rounded-lg bg-white hover:bg-amber-100 border border-slate-300 text-[10px] font-bold text-slate-700 transition"
+                      class="preset-count-btn hidden px-2 py-0.5 rounded-lg bg-white hover:bg-amber-100 border border-slate-300 text-[10px] font-bold text-slate-700 transition"
                     >
                       315 Hari
                     </button>
@@ -1077,9 +1077,33 @@
                       type="button"
                       data-preset-count="365"
                       data-preset-freq="harian"
-                      class="preset-count-btn px-2 py-0.5 rounded-lg bg-white hover:bg-amber-100 border border-slate-300 text-[10px] font-bold text-slate-700 transition"
+                      class="preset-count-btn hidden px-2 py-0.5 rounded-lg bg-white hover:bg-amber-100 border border-slate-300 text-[10px] font-bold text-slate-700 transition"
                     >
                       365 Hari
+                    </button>
+                    <button
+                      type="button"
+                      data-preset-count="10"
+                      data-preset-freq="bulanan"
+                      class="preset-count-btn hidden px-2 py-0.5 rounded-lg bg-white hover:bg-amber-100 border border-slate-300 text-[10px] font-bold text-slate-700 transition"
+                    >
+                      10 Bln
+                    </button>
+                    <button
+                      type="button"
+                      data-preset-count="11"
+                      data-preset-freq="bulanan"
+                      class="preset-count-btn hidden px-2 py-0.5 rounded-lg bg-white hover:bg-amber-100 border border-slate-300 text-[10px] font-bold text-slate-700 transition"
+                    >
+                      11 Bln
+                    </button>
+                    <button
+                      type="button"
+                      data-preset-count="12"
+                      data-preset-freq="bulanan"
+                      class="preset-count-btn hidden px-2 py-0.5 rounded-lg bg-white hover:bg-amber-100 border border-slate-300 text-[10px] font-bold text-slate-700 transition"
+                    >
+                      12 Bln
                     </button>
                   </div>
                 </div>
@@ -3653,6 +3677,7 @@ function updateOrderWaLink() {
         document.getElementById('packageLabelInput').value = member.packageLabel || '';
         document.getElementById('leaderNameInput').value = member.leaderName || state.leaderName || '';
         document.getElementById('frequencyInput').value = member.frequency || 'mingguan';
+        syncFrequencyCountControls(false);
 
         const amtVal = Number(member.amount || 10000);
         document.getElementById('installmentAmountInput').value = amtVal;
@@ -3698,6 +3723,7 @@ function updateOrderWaLink() {
         document.getElementById('memberPhoneInput').value = '';
         document.getElementById('leaderNameInput').value = state.leaderName || '';
         document.getElementById('frequencyInput').value = 'mingguan';
+        syncFrequencyCountControls(false);
         document.getElementById('installmentAmountInput').value = 10000;
         syncInstallmentPresetSelect(10000);
         document.getElementById('installmentCountInput').value = 48;
@@ -5030,16 +5056,53 @@ if (btnLabel) {
         renderMasterGoodsPicker();
       });
 
+      function syncFrequencyCountControls(applyDefaultIfMismatch = false) {
+        const freqEl = document.getElementById('frequencyInput');
+        const cntEl = document.getElementById('installmentCountInput');
+        const lblEl = document.getElementById('installmentCountLabel');
+        if (!freqEl || !cntEl) return;
+
+        const freq = freqEl.value || 'mingguan';
+        const rules = {
+          harian: { max: 365, def: 315, label: 'Jumlah Cicilan (Hari, 1–365)' },
+          mingguan: { max: 52, def: 48, label: 'Jumlah Cicilan (Minggu, 1–52)' },
+          bulanan: { max: 12, def: 12, label: 'Jumlah Cicilan (Bulan, 1–12)' }
+        };
+        const r = rules[freq] || rules.mingguan;
+
+        cntEl.max = String(r.max);
+        if (lblEl) lblEl.textContent = r.label;
+
+        document.querySelectorAll('.preset-count-btn').forEach((btn) => {
+          const btnFreq = btn.getAttribute('data-preset-freq');
+          btn.classList.toggle('hidden', btnFreq !== freq);
+        });
+
+        const curVal = Number(cntEl.value || 0);
+        if (applyDefaultIfMismatch) {
+          cntEl.value = r.def;
+        } else if (curVal > r.max || curVal < 1) {
+          cntEl.value = Math.max(1, Math.min(r.max, curVal || r.def));
+        }
+      }
+
+      document.getElementById('frequencyInput')?.addEventListener('change', () => {
+        syncFrequencyCountControls(true);
+        autoCalcInstallmentAmountFromPrice();
+        syncPackagePricePreview();
+      });
+
       document.querySelectorAll('.preset-count-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const count = Number(btn.getAttribute('data-preset-count') || 48);
-    const freq = btn.getAttribute('data-preset-freq') || 'mingguan';
-    document.getElementById('installmentCountInput').value = count;
-    document.getElementById('frequencyInput').value = freq;
-    autoCalcInstallmentAmountFromPrice();
-    syncPackagePricePreview();
-  });
-});
+        btn.addEventListener('click', () => {
+          const count = Number(btn.getAttribute('data-preset-count') || 48);
+          const freq = btn.getAttribute('data-preset-freq') || 'mingguan';
+          document.getElementById('frequencyInput').value = freq;
+          syncFrequencyCountControls(false);
+          document.getElementById('installmentCountInput').value = count;
+          autoCalcInstallmentAmountFromPrice();
+          syncPackagePricePreview();
+        });
+      });
 
 document.getElementById('btnViewGridNumber')?.addEventListener('click', () => {
   checklistViewMode = 'number';
@@ -5706,6 +5769,7 @@ const menuAdminDetails = document.querySelector('header details');
       } catch (_) {}
 
       initPayDayDateDefaults();
+      syncFrequencyCountControls(false);
       refreshCachedSignatureImg();
       renderAll();
       if (selectedMemberId) {
