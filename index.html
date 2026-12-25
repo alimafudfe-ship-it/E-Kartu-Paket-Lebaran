@@ -5677,6 +5677,47 @@ const menuAdminDetails = document.querySelector('header details');
       initLicenseSystem();
     }
     })();
+    // Fallback aman untuk Lupa Password & Buat User / Password
+        (() => {
+          const syncAuthPanels = (mode) => {
+            const loginForm = document.getElementById('unlockForm');
+            const setupForm = document.getElementById('setupUserPasswordForm');
+            const forgotForm = document.getElementById('forgotPasswordForm');
+
+            if (typeof setLockViewMode === 'function') {
+              setLockViewMode(mode);
+            }
+
+            if (loginForm) loginForm.classList.toggle('hidden', mode !== 'login');
+            if (setupForm) setupForm.classList.toggle('hidden', mode !== 'setup');
+            if (forgotForm) forgotForm.classList.toggle('hidden', mode !== 'forgot');
+
+            document.getElementById('unlockErrorMsg')?.classList.add('hidden');
+            document.getElementById('setupErrorMsg')?.classList.add('hidden');
+            document.getElementById('forgotErrorMsg')?.classList.add('hidden');
+          };
+
+          const btnForgot = document.getElementById('btnToggleForgotPassword');
+          if (btnForgot && !btnForgot.dataset.authFallback) {
+            btnForgot.dataset.authFallback = '1';
+            btnForgot.addEventListener('click', (e) => {
+              e.preventDefault();
+              const nextMode = (lockViewMode === 'forgot' || lockViewMode === 'setup')
+                ? ((security.hasConfiguredUserPass && security.password) ? 'login' : 'setup')
+                : 'forgot';
+              syncAuthPanels(nextMode);
+            });
+          }
+
+          const btnSetup = document.getElementById('btnSwitchToSetupPass');
+          if (btnSetup && !btnSetup.dataset.authFallback) {
+            btnSetup.dataset.authFallback = '1';
+            btnSetup.addEventListener('click', (e) => {
+              e.preventDefault();
+              syncAuthPanels('setup');
+            });
+          }
+        })();
   </script>
 </body>
 </html>
