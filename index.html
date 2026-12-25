@@ -1638,11 +1638,11 @@
           </div>
         </div>
 
-        <!-- Bar Export CSV / JSON / Import JSON / Cetak -->
+<!-- Bar Export CSV & Cetak Data -->
         <div class="bg-slate-50/90 border border-slate-300 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
           <div class="text-xs">
-            <span class="font-extrabold text-slate-900">Export, Import &amp; Cetak Data:</span>
-            <span class="text-slate-600 ml-1">Unduh CSV (Excel), backup/muat JSON, atau cetak rekap.</span>
+            <span class="font-extrabold text-slate-900">Export &amp; Cetak Data:</span>
+            <span class="text-slate-600 ml-1">Unduh CSV (Excel) atau cetak rekap.</span>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <button
@@ -1652,20 +1652,6 @@
             >
               Unduh CSV
             </button>
-            <button
-              type="button"
-              id="btnExportJson"
-              class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold transition"
-            >
-              Unduh JSON
-            </button>
-            <label
-              for="importJsonInput"
-              class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold transition cursor-pointer"
-            >
-              Import JSON
-            </label>
-            <input type="file" id="importJsonInput" accept="application/json,.json" class="hidden" />
             <button
               type="button"
               id="btnPrintRecap"
