@@ -4121,7 +4121,7 @@ function renderCalendarChecklist(member, totalSlots) {
         dateEl.value = `${y}-${m}-${d}`;
       }
 
-      function buildWaMessage(member) {
+function buildWaMessage(member) {
         const cfg = FREQ_CONFIG[member.frequency] || FREQ_CONFIG.mingguan;
         const totalSlots = Number(member.totalSlots || MAX_SLOTS);
         const paidCount = getPaidCount(member);
@@ -4132,15 +4132,24 @@ function renderCalendarChecklist(member, totalSlots) {
         const itemsText = (member.packageItems && member.packageItems.length)
           ? member.packageItems.map((it) => `- ${it}`).join('\n')
           : '- Sesuai kesepakatan paket';
+        const leaderName = (
+          member.leaderName ||
+          state.leaderName ||
+          document.getElementById('leaderNameInput')?.value ||
+          'Penanggung Jawab'
+        ).trim();
 
         return [
           `Assalamu'alaikum *${member.name}*`,
-          `Info Setoran *${member.packageLabel}* (${member.leaderName || state.leaderName}):`,
-          `• Pola Cicilan: ${cfg.label} (${formatRupiah(amount)}/${cfg.shortUnit})`,
-          `• Progres: ${paidCount}/${totalSlots} setoran`,
-          `• Terkumpul: *${formatRupiah(collected)}* dari ${formatRupiah(target)}`,
-          `• Sisa Kekurangan: *${formatRupiah(remaining)}*`,
-          `Isi Paket:\n${itemsText}`
+          `Info Setoran *${member.packageLabel}* (${leaderName}):`,
+          `- Pola Cicilan: ${cfg.label} (${formatRupiah(amount)}/${cfg.shortUnit})`,
+          `- Progres: ${paidCount}/${totalSlots} setoran`,
+          `- Terkumpul: *${formatRupiah(collected)}* dari *${formatRupiah(target)}*`,
+          `- Sisa Kekurangan: *${formatRupiah(remaining)}*`,
+          `Isi Paket:\n${itemsText}`,
+          '',
+          'Hormat kami,',
+          `TTD Penanggung Jawab: ${leaderName}`
         ].join('\n');
       }
 
