@@ -718,6 +718,7 @@
               >
                 Password &amp; Kunci Otomatis
               </button>
+
               <button
                 type="button"
                 id="btnBackupJson"
@@ -5462,12 +5463,18 @@ const menuAdminDetails = document.querySelector('header details');
         });
       });
 
-      // Event listener: Tombol Cepat Bayar Hari Ini (1 klik langsung lunas 1 cicilan berikutnya)
-      document.getElementById('btnQuickPayTodayOne')?.addEventListener('click', () => {
+// Event listener: Tombol Cepat Bayar Hari Ini (dengan popup konfirmasi & cegah klik ganda)
+      let isRecordingQuickPay = false;
+      document.getElementById('btnQuickPayTodayOne')?.addEventListener('click', (e) => {
+        if (isRecordingQuickPay) return;
+
+        const btn = e.currentTarget;
         const member = state.members.find((m) => m.id === selectedMemberId);
         if (!member) return;
+
         const totalSlots = Math.max(1, Math.min(MAX_SLOTS, Number(member.totalSlots || MAX_SLOTS)));
         if (!member.paidSlots || typeof member.paidSlots !== 'object') member.paidSlots = {};
+
         let nextSlot = -1;
         for (let i = 1; i <= totalSlots; i++) {
           if (!member.paidSlots[i]) { nextSlot = i; break; }
@@ -5476,16 +5483,52 @@ const menuAdminDetails = document.querySelector('header details');
           alert('Semua setoran anggota ini sudah LUNAS!');
           return;
         }
+
         const iso = todayIso();
         const day = getDayNameFromIso(iso);
-        member.paidSlots[nextSlot] = { day, date: iso };
-        pendingPaySlots.delete(nextSlot);
-        saveState();
-        renderAll();
-        updatePendingPaySlotsText();
-        openReceiptModal(member, `Setoran ke-${nextSlot} (${day}, ${iso}) berhasil dicatat!`);
-      });
+        const alreadyPaidToday = Object.values(member.paidSlots).some(
+          (entry) => entry && entry.date === iso
+        );
 
+        const pkg = Array.isArray(state.packages)
+          ? state.packages.find((p) => p.id === member.packageId)
+          : null;
+        const nominal = Number(
+          member.installmentAmount || member.defaultAmount || pkg?.defaultAmount || 0
+        );
+        const nominalLine = nominal > 0 ? `\nNominal : Rp ${nominal.toLocaleString('id-ID')}` : '';
+        const warningLine = alreadyPaidToday
+          ? '\n\n⚠️ Perhatian: anggota ini sudah memiliki setoran tercatat pada tanggal hari ini.'
+          : '';
+
+        const confirmed = confirm(
+          `Konfirmasi catat setoran hari ini?\n\n` +
+          `Anggota : ${member.name || '-'}\n` +
+          `Cicilan : ke-${nextSlot} / ${totalSlots}\n` +
+          `Tanggal : ${day}, ${iso}` +
+          nominalLine +
+          warningLine
+        );
+        if (!confirmed) return;
+
+        isRecordingQuickPay = true;
+        if (btn) btn.disabled = true;
+
+        try {
+          member.paidSlots[nextSlot] = { day, date: iso };
+          pendingPaySlots.delete(nextSlot);
+          saveState();
+          renderAll();
+          updatePendingPaySlotsText();
+          openReceiptModal(member, `Setoran ke-${nextSlot} (${day}, ${iso}) berhasil dicatat!`);
+        } finally {
+          setTimeout(() => {
+            isRecordingQuickPay = false;
+            const latestBtn = document.getElementById('btnQuickPayTodayOne');
+            if (latestBtn) latestBtn.disabled = false;
+          }, 500);
+        }
+      });
 
       function drawCardCanvasToElement(canvasEl, member, theme) {
         if (!canvasEl || !canvasEl.getContext) return;
