@@ -2972,6 +2972,40 @@ function updateOrderWaLink() {
         return '';
       }
 
+      function getNextUnpaidSlot(member) {
+        if (!member) return -1;
+        const totalSlots = Math.max(1, Math.min(MAX_SLOTS, Number(member.totalSlots || MAX_SLOTS)));
+        const paid = member.paidSlots || {};
+        for (let i = 1; i <= totalSlots; i++) {
+          if (!paid[i]) return i;
+        }
+        return -1;
+      }
+
+      function syncAutoFillNextSlot(member, force = false) {
+        const inputEl = document.getElementById('quickPaySlotsInput');
+        if (!member) {
+          if (force && inputEl) inputEl.value = '';
+          return;
+        }
+        const nextSlot = getNextUnpaidSlot(member);
+        if (nextSlot === -1) {
+          if (force) {
+            pendingPaySlots.clear();
+            if (inputEl) inputEl.value = '';
+          }
+          return;
+        }
+        if (force) {
+          pendingPaySlots.clear();
+          pendingPaySlots.add(nextSlot);
+          if (inputEl) inputEl.value = String(nextSlot);
+        } else if (pendingPaySlots.size === 0 && inputEl && !String(inputEl.value || '').trim()) {
+          pendingPaySlots.add(nextSlot);
+          inputEl.value = String(nextSlot);
+        }
+      }
+
       function updatePendingPaySlotsText() {
         const el = document.getElementById('selectedPaySlotsListText');
         if (!el) return;
@@ -3736,6 +3770,7 @@ function updateOrderWaLink() {
         document.getElementById('installmentCountInput').value = member.totalSlots || MAX_SLOTS;
         document.getElementById('packageItemsInput').value = (member.packageItems || []).join('\n');
 
+        syncAutoFillNextSlot(member, true);
         renderMemberList();
         renderChecklist();
         renderCardSection();
@@ -3747,6 +3782,8 @@ function updateOrderWaLink() {
 
       function startNewMemberForm(focusName = true) {
         pendingPaySlots.clear();
+        const qpClear = document.getElementById('quickPaySlotsInput');
+        if (qpClear) qpClear.value = '';
         selectedMemberId = null;
         document.getElementById('formTitle').textContent = 'Tambah Anggota Baru';
         document.getElementById('activeMemberBadge').classList.add('hidden');
@@ -4166,6 +4203,7 @@ function renderCalendarChecklist(member, totalSlots) {
         pendingPaySlots.clear();
         if (inputEl) inputEl.value = '';
         saveState();
+        syncAutoFillNextSlot(member, true);
         renderAll();
         updatePendingPaySlotsText();
         openReceiptModal(member, `Cicilan ke-${targets.join(', ')} (${chosenDay}, ${chosenDate}) berhasil disimpan.`);
@@ -5850,6 +5888,7 @@ const menuAdminDetails = document.querySelector('header details');
           member.paidSlots[nextSlot] = { day, date: iso };
           pendingPaySlots.delete(nextSlot);
           saveState();
+          syncAutoFillNextSlot(member, true);
           renderAll();
           updatePendingPaySlotsText();
           openReceiptModal(member, `Setoran ke-${nextSlot} (${day}, ${iso}) berhasil dicatat!`);
