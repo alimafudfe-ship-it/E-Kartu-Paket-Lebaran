@@ -897,20 +897,43 @@
                   Mode Edit
                 </span>
               </div>
-              <button
-                type="button"
-                id="btnFormQuickAdd"
-                class="px-3 py-1.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-bold transition"
-              >
-                + Tambah Anggota
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  id="btnToggleEditAkad"
+                  class="hidden px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold transition"
+                >
+                  Edit Paket &amp; Cicilan
+                </button>
+                <button
+                  type="button"
+                  id="btnFormQuickAdd"
+                  class="px-3 py-1.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-bold transition"
+                >
+                  + Tambah Anggota
+                </button>
+              </div>
             </div>
 
             <input type="hidden" id="memberIdInput" />
 
-            <!-- 1. Nama & 2. No. Telp / WA -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
+            <!-- 0. No. Anggota, 1. Nama & 2. No. Telp / WA -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+              <div class="sm:col-span-3">
+                <label for="memberNumberInput" class="block text-xs font-bold text-slate-700 mb-1">
+                  No. Anggota
+                </label>
+                <input
+                  type="text"
+                  id="memberNumberInput"
+                  readonly
+                  placeholder="AGT-001"
+                  title="Nomor anggota otomatis & unik untuk membedakan nama yang sama"
+                  class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-sm font-extrabold text-emerald-900 cursor-not-allowed"
+                />
+              </div>
+
+              <div class="sm:col-span-5">
                 <label for="memberNameInput" class="block text-xs font-bold text-slate-700 mb-1">
                   1. Nama Anggota *
                 </label>
@@ -923,7 +946,7 @@
                 />
               </div>
 
-              <div>
+              <div class="sm:col-span-4">
                 <label for="memberPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">
                   2. No. Telp / WhatsApp
                 </label>
@@ -3332,6 +3355,7 @@ function updateOrderWaLink() {
       function exportCsv() {
         const headers = [
           'No',
+          'No. Anggota',
           'ID',
           'Nama Anggota',
           'No. WA',
@@ -3360,6 +3384,7 @@ function updateOrderWaLink() {
 
           return [
             idx + 1,
+            m.memberNumber || '',
             m.id,
             m.name,
             m.phone || '',
@@ -3446,6 +3471,7 @@ function updateOrderWaLink() {
         const filtered = state.members.filter((m) => {
           const matchText =
             !q ||
+            String(m.memberNumber || '').toLowerCase().includes(q) ||
             String(m.name || '').toLowerCase().includes(q) ||
             String(m.phone || '').toLowerCase().includes(q) ||
             String(m.packageLabel || '').toLowerCase().includes(q);
@@ -3480,7 +3506,10 @@ function updateOrderWaLink() {
               >
                 <div class="flex items-center justify-between gap-2">
                   <div class="min-w-0">
-                    <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(m.name)}</div>
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-900 text-amber-200 shrink-0">${escapeHtml(m.memberNumber || '-')}</span>
+                      <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(m.name)}</div>
+                    </div>
                     <div class="text-[11px] text-slate-500 truncate">${escapeHtml(m.packageLabel || '-')} • ${formatRupiah(m.amount)}/${cfg.shortUnit}</div>
                   </div>
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 shrink-0">
@@ -3671,7 +3700,11 @@ function updateOrderWaLink() {
         document.getElementById('activeMemberBadge').classList.remove('hidden');
         document.getElementById('btnDeleteMember').classList.remove('hidden');
 
+        ensureMemberNumbers();
+        isAkadUnlockedForEdit = false;
         document.getElementById('memberIdInput').value = member.id;
+        const numInp = document.getElementById('memberNumberInput');
+        if (numInp) numInp.value = member.memberNumber || '';
         document.getElementById('memberNameInput').value = member.name || '';
         document.getElementById('memberPhoneInput').value = member.phone || '';
         document.getElementById('packageLabelInput').value = member.packageLabel || '';
@@ -3709,6 +3742,7 @@ function updateOrderWaLink() {
         renderMasterGoodsPicker();
         updatePendingPaySlotsText();
         updateQuickTodayCard();
+        applyAkadLockState();
       }
 
       function startNewMemberForm(focusName = true) {
@@ -3718,7 +3752,10 @@ function updateOrderWaLink() {
         document.getElementById('activeMemberBadge').classList.add('hidden');
         document.getElementById('btnDeleteMember').classList.add('hidden');
 
+        isAkadUnlockedForEdit = false;
         document.getElementById('memberIdInput').value = '';
+        const numInp = document.getElementById('memberNumberInput');
+        if (numInp) numInp.value = getNextMemberNumber();
         document.getElementById('memberNameInput').value = '';
         document.getElementById('memberPhoneInput').value = '';
         document.getElementById('leaderNameInput').value = state.leaderName || '';
@@ -3745,6 +3782,7 @@ function updateOrderWaLink() {
         renderCardSection();
         renderMasterGoodsPicker();
         updatePendingPaySlotsText();
+        applyAkadLockState();
 
         if (focusName) {
           const formEl = document.getElementById('memberForm');
@@ -4989,6 +5027,91 @@ if (btnLabel) {
         }
       }
 
+      let isAkadUnlockedForEdit = false;
+
+      function ensureMemberNumbers() {
+        if (!Array.isArray(state.members)) return;
+        const used = new Set();
+        let maxSeq = 0;
+
+        state.members.forEach((m) => {
+          const raw = String(m.memberNumber || '').trim().toUpperCase();
+          const match = raw.match(/^AGT-(\d+)$/);
+          if (match) {
+            const n = Number(match[1]);
+            if (n > maxSeq) maxSeq = n;
+          }
+        });
+
+        state.members.forEach((m) => {
+          let code = String(m.memberNumber || '').trim().toUpperCase();
+          if (!code || used.has(code)) {
+            maxSeq += 1;
+            code = `AGT-${String(maxSeq).padStart(3, '0')}`;
+          }
+          used.add(code);
+          m.memberNumber = code;
+        });
+      }
+
+      function getNextMemberNumber() {
+        ensureMemberNumbers();
+        let maxSeq = 0;
+        (state.members || []).forEach((m) => {
+          const match = String(m.memberNumber || '').trim().toUpperCase().match(/^AGT-(\d+)$/);
+          if (match) {
+            const n = Number(match[1]);
+            if (n > maxSeq) maxSeq = n;
+          }
+        });
+        return `AGT-${String(maxSeq + 1).padStart(3, '0')}`;
+      }
+
+      function applyAkadLockState() {
+        const isExisting = Boolean((document.getElementById('memberIdInput')?.value || '').trim());
+        const shouldLock = isExisting && !isAkadUnlockedForEdit;
+
+        const akadFieldIds = [
+          'packageChoiceSelect',
+          'packageLabelInput',
+          'packagePriceInput',
+          'frequencyInput',
+          'installmentPresetSelect',
+          'installmentAmountInput',
+          'installmentCountInput',
+          'packageItemsInput'
+        ];
+
+        akadFieldIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (el.tagName === 'SELECT') {
+            el.disabled = shouldLock;
+          } else {
+            el.readOnly = shouldLock;
+          }
+          el.classList.toggle('bg-slate-100', shouldLock);
+          el.classList.toggle('text-slate-600', shouldLock);
+          el.classList.toggle('cursor-not-allowed', shouldLock);
+        });
+
+        document.querySelectorAll('.preset-count-btn').forEach((btn) => {
+          btn.disabled = shouldLock;
+          btn.classList.toggle('opacity-50', shouldLock);
+          btn.classList.toggle('pointer-events-none', shouldLock);
+        });
+
+        const editBtn = document.getElementById('btnToggleEditAkad');
+        if (editBtn) {
+          editBtn.classList.toggle('hidden', !isExisting);
+          editBtn.textContent = isAkadUnlockedForEdit ? 'Kunci Paket & Cicilan' : 'Edit Paket & Cicilan';
+          editBtn.className = isAkadUnlockedForEdit
+            ? 'px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border border-emerald-300 text-xs font-extrabold transition'
+            : 'px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold transition';
+        }
+      }
+
+      ensureMemberNumbers();
       function renderAll() {
         updateQuickTodayCard();
         renderCatalogPackages(document.getElementById('packageLabelInput')?.value || '');
@@ -5322,8 +5445,10 @@ document.getElementById('btnViewGridCalendar')?.addEventListener('click', () => 
           selectedMemberId = existingId;
         } else {
           const newId = 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+          const memberNumber = (document.getElementById('memberNumberInput')?.value || '').trim() || getNextMemberNumber();
           state.members.push({
             id: newId,
+            memberNumber,
             name,
             phone,
             packageLabel,
@@ -5344,6 +5469,7 @@ document.getElementById('btnViewGridCalendar')?.addEventListener('click', () => 
         if (searchEl) searchEl.value = '';
         if (freqEl) freqEl.value = 'all';
 
+        isAkadUnlockedForEdit = false;
         saveState();
         renderAll();
         selectMember(selectedMemberId);
@@ -5364,6 +5490,19 @@ document.getElementById('btnViewGridCalendar')?.addEventListener('click', () => 
         renderAll();
         if (selectedMemberId) selectMember(selectedMemberId);
         else startNewMemberForm(false);
+      });
+
+      document.getElementById('btnToggleEditAkad')?.addEventListener('click', () => {
+        if (!isAkadUnlockedForEdit) {
+          const ok = confirm(
+            'Buka kunci Paket & Cicilan untuk anggota ini?\n\nPerubahan pola cicilan, jumlah cicilan, atau harga paket dapat memengaruhi rekap & sisa setoran.'
+          );
+          if (!ok) return;
+          isAkadUnlockedForEdit = true;
+        } else {
+          isAkadUnlockedForEdit = false;
+        }
+        applyAkadLockState();
       });
 
       document.getElementById('btnFormQuickAdd').addEventListener('click', () => {
