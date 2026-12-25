@@ -5676,7 +5676,6 @@ const menuAdminDetails = document.querySelector('header details');
       initSecuritySystem();
       initLicenseSystem();
     }
-    })();
     // Fallback aman untuk Lupa Password & Buat User / Password
         (() => {
           const syncAuthPanels = (mode) => {
@@ -5688,9 +5687,16 @@ const menuAdminDetails = document.querySelector('header details');
               setLockViewMode(mode);
             }
 
-            if (loginForm) loginForm.classList.toggle('hidden', mode !== 'login');
-            if (setupForm) setupForm.classList.toggle('hidden', mode !== 'setup');
-            if (forgotForm) forgotForm.classList.toggle('hidden', mode !== 'forgot');
+            [
+              [loginForm, 'login'],
+              [setupForm, 'setup'],
+              [forgotForm, 'forgot'],
+            ].forEach(([el, key]) => {
+              if (!el) return;
+              el.classList.toggle('hidden', mode !== key);
+              const wrap = el.closest('[data-lock-view], .lock-view-panel');
+              if (wrap) wrap.classList.toggle('hidden', mode !== key);
+            });
 
             document.getElementById('unlockErrorMsg')?.classList.add('hidden');
             document.getElementById('setupErrorMsg')?.classList.add('hidden');
@@ -5702,9 +5708,15 @@ const menuAdminDetails = document.querySelector('header details');
             btnForgot.dataset.authFallback = '1';
             btnForgot.addEventListener('click', (e) => {
               e.preventDefault();
-              const nextMode = (lockViewMode === 'forgot' || lockViewMode === 'setup')
-                ? ((security.hasConfiguredUserPass && security.password) ? 'login' : 'setup')
-                : 'forgot';
+              const currentMode = typeof lockViewMode !== 'undefined' ? lockViewMode : 'login';
+              const hasPass =
+                typeof security !== 'undefined' &&
+                Boolean(security.hasConfiguredUserPass && security.password);
+
+              const nextMode =
+                currentMode === 'forgot' || currentMode === 'setup'
+                  ? (hasPass ? 'login' : 'setup')
+                  : 'forgot';
               syncAuthPanels(nextMode);
             });
           }
@@ -5718,6 +5730,7 @@ const menuAdminDetails = document.querySelector('header details');
             });
           }
         })();
+    })();
   </script>
 </body>
 </html>
