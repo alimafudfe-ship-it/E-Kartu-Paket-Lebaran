@@ -5676,58 +5676,96 @@ const menuAdminDetails = document.querySelector('header details');
       initSecuritySystem();
       initLicenseSystem();
     }
-    // Fallback aman untuk Lupa Password & Buat User / Password
+// Unified auth guard (panels + unlock fallback)
         (() => {
-          const syncAuthPanels = (mode) => {
-            const loginForm = document.getElementById('unlockForm');
-            const setupForm = document.getElementById('setupUserPasswordForm');
-            const forgotForm = document.getElementById('forgotPasswordForm');
+          const getEl = (id) => document.getElementById(id);
+
+          const setAuthPanel = (mode) => {
+            const loginForm = getEl('unlockForm');
+            const setupForm = getEl('setupUserPasswordForm');
+            const forgotForm = getEl('forgotPasswordForm');
 
             if (typeof setLockViewMode === 'function') {
-              setLockViewMode(mode);
+              try { setLockViewMode(mode); } catch (_) {}
             }
 
-            [
+            const map = [
               [loginForm, 'login'],
               [setupForm, 'setup'],
               [forgotForm, 'forgot'],
-            ].forEach(([el, key]) => {
-              if (!el) return;
+            ];
+            for (const [el, key] of map) {
+              if (!el) continue;
               el.classList.toggle('hidden', mode !== key);
-              const wrap = el.closest('[data-lock-view], .lock-view-panel');
-              if (wrap) wrap.classList.toggle('hidden', mode !== key);
-            });
+              const parent = el.closest('[data-lock-view], .lock-view-panel');
+              if (parent) parent.classList.toggle('hidden', mode !== key);
+            }
 
-            document.getElementById('unlockErrorMsg')?.classList.add('hidden');
-            document.getElementById('setupErrorMsg')?.classList.add('hidden');
-            document.getElementById('forgotErrorMsg')?.classList.add('hidden');
+            getEl('unlockErrorMsg')?.classList.add('hidden');
+            getEl('setupErrorMsg')?.classList.add('hidden');
+            getEl('forgotErrorMsg')?.classList.add('hidden');
           };
 
-          const btnForgot = document.getElementById('btnToggleForgotPassword');
-          if (btnForgot && !btnForgot.dataset.authFallback) {
-            btnForgot.dataset.authFallback = '1';
+          const btnForgot = getEl('btnToggleForgotPassword');
+          if (btnForgot && !btnForgot.dataset.authUnified) {
+            btnForgot.dataset.authUnified = '1';
             btnForgot.addEventListener('click', (e) => {
               e.preventDefault();
-              const currentMode = typeof lockViewMode !== 'undefined' ? lockViewMode : 'login';
-              const hasPass =
-                typeof security !== 'undefined' &&
-                Boolean(security.hasConfiguredUserPass && security.password);
-
-              const nextMode =
-                currentMode === 'forgot' || currentMode === 'setup'
-                  ? (hasPass ? 'login' : 'setup')
-                  : 'forgot';
-              syncAuthPanels(nextMode);
+              const forgotForm = getEl('forgotPasswordForm');
+              const isForgotOpen = forgotForm && !forgotForm.classList.contains('hidden');
+              if (isForgotOpen) {
+                const hasPass =
+                  typeof security !== 'undefined' &&
+                  Boolean(security.hasConfiguredUserPass && security.password);
+                setAuthPanel(hasPass ? 'login' : 'setup');
+              } else {
+                setAuthPanel('forgot');
+              }
             });
           }
 
-          const btnSetup = document.getElementById('btnSwitchToSetupPass');
-          if (btnSetup && !btnSetup.dataset.authFallback) {
-            btnSetup.dataset.authFallback = '1';
+          const btnSetup = getEl('btnSwitchToSetupPass');
+          if (btnSetup && !btnSetup.dataset.authUnified) {
+            btnSetup.dataset.authUnified = '1';
             btnSetup.addEventListener('click', (e) => {
               e.preventDefault();
-              syncAuthPanels('setup');
+              setAuthPanel('setup');
             });
+          }
+
+          const unlockForm = getEl('unlockForm');
+          if (unlockForm && !unlockForm.dataset.authUnified) {
+            unlockForm.dataset.authUnified = '1';
+            unlockForm.addEventListener('submit', (e) => {
+              const uInp = getEl('unlockUsernameInput');
+              const pInp = getEl('unlockPasswordInput');
+              const errEl = getEl('unlockErrorMsg');
+
+              const enteredUser = String(uInp?.value || '').trim().toLowerCase();
+              const enteredPass = String(pInp?.value || '');
+
+              const savedUser = String(security?.username || '').trim().toLowerCase();
+              const savedPass = String(security?.password || '');
+
+              const userOk = !savedUser || enteredUser === savedUser;
+              const passOk = Boolean(savedPass) && enteredPass === savedPass;
+
+              if (userOk && passOk) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                security.locked = false;
+                security.lastActivityAt = Date.now();
+                if (typeof saveSecurity === 'function') saveSecurity();
+                if (errEl) errEl.classList.add('hidden');
+                if (typeof unlockApp === 'function') {
+                  try { unlockApp(); } catch (_) {}
+                }
+                getEl('lockScreenOverlay')?.classList.add('hidden');
+                if (typeof scheduleAutoLock === 'function') {
+                  try { scheduleAutoLock(); } catch (_) {}
+                }
+              }
+            }, true); // capture agar menang jika ada handler lama yang menolak
           }
         })();
     })();
