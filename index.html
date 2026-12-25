@@ -3666,6 +3666,7 @@ const LEBARAN_MONTHS = [
         renderCardSection();
         renderMasterGoodsPicker();
         updatePendingPaySlotsText();
+        updateQuickTodayCard();
       }
 
       function startNewMemberForm(focusName = true) {
@@ -4871,7 +4872,14 @@ function updateQuickTodayCard() {
         const btnLabel = document.getElementById('btnQuickPayTodayLabel');
         if (!nameEl) return;
 
-        const member = state.members.find((m) => m.id === selectedMemberId);
+        const member =
+          state.members.find((m) => m.id === selectedMemberId) ||
+          state.members[0] ||
+          null;
+        if (member && selectedMemberId !== member.id) {
+          selectedMemberId = member.id;
+        }
+
         if (!member) {
           nameEl.textContent = 'Pilih Anggota Dulu';
           subEl.textContent = 'Pilih nama dari daftar atau tambah anggota baru.';
@@ -4886,7 +4894,6 @@ function updateQuickTodayCard() {
           }
           return;
         }
-
         const cfg = FREQ_CONFIG[member.frequency] || FREQ_CONFIG.mingguan;
         const totalSlots = Math.max(1, Math.min(MAX_SLOTS, Number(member.totalSlots || MAX_SLOTS)));
         const paidCount = getPaidCount(member);
