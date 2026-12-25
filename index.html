@@ -4152,6 +4152,7 @@ function buildWaMessage(member) {
           `${leaderName}`,
           'Penanggung Jawab'
         ].join('\n');
+      }
 
       function normalizePhone(phone) {
         let clean = String(phone || '').replace(/[^\d]/g, '');
@@ -5675,7 +5676,8 @@ const menuAdminDetails = document.querySelector('header details');
       setActiveTab(savedTab, false);
       initSecuritySystem();
       initLicenseSystem();
-    }
+    })();
+
 // Unified auth guard (panels + unlock fallback)
         (() => {
           const getEl = (id) => document.getElementById(id);
@@ -5768,7 +5770,6 @@ const menuAdminDetails = document.querySelector('header details');
             }, true); // capture agar menang jika ada handler lama yang menolak
           }
         })();
-    })();
   </script>
 </body>
 </html>
