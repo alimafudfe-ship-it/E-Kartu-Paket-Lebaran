@@ -4861,7 +4861,7 @@ function renderCalendarChecklist(member, totalSlots) {
       }
 
 
-      function updateQuickTodayCard() {
+function updateQuickTodayCard() {
         const nameEl = document.getElementById('quickTodayName');
         const subEl = document.getElementById('quickTodaySub');
         const badgeEl = document.getElementById('quickTodayStatusBadge');
@@ -4878,9 +4878,12 @@ function renderCalendarChecklist(member, totalSlots) {
           badgeEl.textContent = '0 / 0';
           colEl.textContent = 'Rp 0';
           remEl.textContent = 'Rp 0';
-          btnLabel.textContent = 'Catat Bayar Hari Ini (1x)';
-          btn.disabled = true;
-          btn.classList.add('opacity-50');
+          if (btnLabel) btnLabel.textContent = 'Catat Bayar Hari Ini (1x)';
+          if (btn) {
+            btn.disabled = true;
+            btn.classList.add('opacity-50');
+            btn.classList.remove('opacity-70');
+          }
           return;
         }
 
@@ -4899,24 +4902,34 @@ function renderCalendarChecklist(member, totalSlots) {
         remEl.textContent = formatRupiah(remaining);
 
         if (paidCount >= totalSlots) {
-          btnLabel.textContent = 'LUNAS! Semua Setoran Tercatat';
-          btn.disabled = true;
-          btn.classList.add('opacity-70');
+          if (btnLabel) btnLabel.textContent = 'LUNAS! Semua Setoran Tercatat';
+          if (btn) {
+            btn.disabled = true;
+            btn.classList.add('opacity-70');
+          }
         } else {
-          // Cari slot kosong berikutnya
           const paid = member.paidSlots || {};
           let nextSlot = 1;
           for (let i = 1; i <= totalSlots; i++) {
             if (!paid[i]) { nextSlot = i; break; }
           }
-          btnLabel.textContent = `Bayar Hari Ini (#${nextSlot} • ${formatRupiah(amt)})`;
-          btn.disabled = false;
-          btn.classList.remove('opacity-50', 'opacity-70');
+
+          const iso = todayIso();
+          const day = getDayNameFromIso(iso);
+          const parts = String(iso || '').split('-');
+          const dmy = parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : iso;
+
+if (btnLabel) {
+            btnLabel.textContent = `bayar cicilan ke: "${nextSlot}" (${formatRupiah(amt)}) ${day}, ${dmy}`;
+          }
+          if (btn) {
+            btn.disabled = false;
+            btn.classList.remove('opacity-50', 'opacity-70');
+          }
         }
       }
 
       function renderAll() {
-        updateQuickTodayCard();
         updateQuickTodayCard();
         renderCatalogPackages(document.getElementById('packageLabelInput')?.value || '');
         renderMasterGoodsPicker();
@@ -4928,7 +4941,6 @@ function renderCalendarChecklist(member, totalSlots) {
         applyPageTheme(getActiveTheme());
         updateLicenseHeaderBadge();
       }
-
       // Event Listeners
       document.querySelectorAll('.main-tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => setActiveTab(btn.getAttribute('data-tab') || 'tab-anggota', true));
