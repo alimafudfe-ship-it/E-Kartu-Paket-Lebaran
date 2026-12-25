@@ -4149,9 +4149,9 @@ function buildWaMessage(member) {
           `Isi Paket:\n${itemsText}`,
           '',
           'Hormat kami,',
-          `TTD Penanggung Jawab: ${leaderName}`
+          `${leaderName}`,
+          'Penanggung Jawab'
         ].join('\n');
-      }
 
       function normalizePhone(phone) {
         let clean = String(phone || '').replace(/[^\d]/g, '');
