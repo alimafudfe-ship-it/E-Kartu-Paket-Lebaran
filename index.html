@@ -6040,7 +6040,7 @@ document.getElementById('btnBackupJson')?.addEventListener('click', () => {
           ''
         ).trim();
         if (qpcCodeEl) {
-          qpcCodeEl.textContent = memberCode;
+          qpcCodeEl.textContent = memberCode ? `No. Anggota: ${memberCode}` : '';
           qpcCodeEl.classList.toggle('hidden', !memberCode);
         }
         document.getElementById('qpcSlotText').textContent = `ke-${nextSlot} / ${totalSlots}`;
