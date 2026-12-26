@@ -6030,13 +6030,19 @@ document.getElementById('btnBackupJson')?.addEventListener('click', () => {
 
         document.getElementById('qpcMemberName').textContent = member.name || '-';
         const qpcCodeEl = document.getElementById('qpcMemberCode');
-          const memberCode = String(
-            member.code || member.memberCode || member.memberNo || member.no || ''
-          ).trim();
-          if (qpcCodeEl) {
-            qpcCodeEl.textContent = memberCode;
-            qpcCodeEl.classList.toggle('hidden', !memberCode);
-          }
+        const memberCode = String(
+          member.memberNumber ||
+          member.code ||
+          member.kode ||
+          member.memberCode ||
+          member.memberNo ||
+          member.no ||
+          ''
+        ).trim();
+        if (qpcCodeEl) {
+          qpcCodeEl.textContent = memberCode;
+          qpcCodeEl.classList.toggle('hidden', !memberCode);
+        }
         document.getElementById('qpcSlotText').textContent = `ke-${nextSlot} / ${totalSlots}`;
         document.getElementById('qpcDateText').textContent = `${day}, ${iso}`;
         document.getElementById('qpcAmountText').textContent = formatRupiah(nominal);
