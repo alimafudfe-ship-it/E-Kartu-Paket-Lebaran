@@ -1762,13 +1762,13 @@
             <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-teal-100 text-teal-900 px-2.5 py-0.5 rounded-full mb-1">
               Fitur Koordinator &bull; Promosi &amp; Prospek
             </span>
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Tawarkan Paket ke Calon Anggota</h2>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Tawarkan Paket ke Calon Anggota &amp; Grup WA</h2>
             <p class="text-xs text-slate-500">
-              Kirim penawaran paket lewat WhatsApp &amp; tautan interaktif. Jika deal, cukup <strong>1-klik Jadikan Anggota</strong> (nomor otomatis!).
+              Kirim penawaran personal lewat WhatsApp atau salin format <strong>Broadcast Grup WA</strong>. Jika deal, cukup <strong>1-klik Jadikan Anggota</strong> (nomor otomatis!).
             </p>
           </div>
           <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900" id="prospectCountBadge">
-            0 Prospek
+            0 Prospek (0 Grup)
           </span>
         </div>
 
@@ -1777,7 +1777,26 @@
           <form id="offerForm" class="lg:col-span-5 bg-teal-50/50 border border-teal-200/80 rounded-2xl p-4 space-y-3">
             <div class="text-xs font-extrabold text-teal-950">Buat Penawaran Baru</div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Switch Mode: Personal vs Broadcast Grup WA -->
+            <div class="grid grid-cols-2 gap-1 bg-slate-200/80 p-1 rounded-xl">
+              <button
+                type="button"
+                id="offerModeBtnPersonal"
+                class="py-2 px-2 rounded-lg text-[11px] font-extrabold bg-emerald-800 text-white shadow-sm transition"
+              >
+                Personal (1 Orang)
+              </button>
+              <button
+                type="button"
+                id="offerModeBtnGrup"
+                class="py-2 px-2 rounded-lg text-[11px] font-bold text-slate-700 hover:text-slate-900 transition"
+              >
+                Broadcast Grup WA
+              </button>
+            </div>
+
+            <!-- Field Personal -->
+            <div id="offerFieldsPersonal" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label for="offerProspectNameInput" class="block text-[11px] font-bold text-slate-700 mb-1">
                   Nama Calon Anggota *
@@ -1785,7 +1804,6 @@
                 <input
                   type="text"
                   id="offerProspectNameInput"
-                  required
                   placeholder="Contoh: Ibu Rina"
                   class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
                 />
@@ -1800,6 +1818,37 @@
                   placeholder="0812xxxxxxxx"
                   class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
                 />
+              </div>
+            </div>
+
+            <!-- Field Broadcast Grup WA -->
+            <div id="offerFieldsGrup" class="hidden space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="offerGroupNameInput" class="block text-[11px] font-bold text-slate-700 mb-1">
+                    Nama Grup WA Target *
+                  </label>
+                  <input
+                    type="text"
+                    id="offerGroupNameInput"
+                    placeholder="Contoh: Grup RT 04"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
+                  />
+                </div>
+                <div>
+                  <label for="offerGroupQuotaInput" class="block text-[11px] font-bold text-slate-700 mb-1">
+                    Batas Kuota / Slot (Opsional)
+                  </label>
+                  <input
+                    type="text"
+                    id="offerGroupQuotaInput"
+                    placeholder="Contoh: 15 slot"
+                    class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
+                  />
+                </div>
+              </div>
+              <div class="text-[10px] text-emerald-950 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-2 leading-relaxed">
+                <strong>Tips Grup WA:</strong> Cukup klik <strong>Salin Teks Grup</strong> lalu tempel ke grup tujuan. Saat ada anggota yang berminat, catat sebagai prospek personal atau langsung jadikan anggota.
               </div>
             </div>
 
@@ -1867,7 +1916,23 @@
               />
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <!-- Live Preview Pesan WA -->
+            <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span id="offerPreviewTitle" class="text-[11px] font-extrabold text-emerald-950">Pratinjau Pesan Personal</span>
+                <button
+                  type="button"
+                  id="btnOfferCopyText"
+                  class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-[10px] font-extrabold transition"
+                >
+                  Salin Teks
+                </button>
+              </div>
+              <pre id="offerMessagePreview" class="whitespace-pre-wrap font-sans text-[11px] text-slate-800 bg-white border border-emerald-200/80 rounded-lg p-2.5 max-h-40 overflow-y-auto leading-relaxed"></pre>
+            </div>
+
+            <!-- Tombol Aksi Personal -->
+            <div id="offerActionsPersonal" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
               <button
                 type="submit"
                 class="w-full py-2.5 px-3 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
@@ -1882,31 +1947,50 @@
                 &#128242; Simpan &amp; Kirim WA
               </button>
             </div>
-            <div class="grid grid-cols-2 gap-2">
+
+            <!-- Tombol Aksi Broadcast Grup WA -->
+            <div id="offerActionsGrup" class="hidden grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
               <button
                 type="button"
-                id="btnOfferCopyText"
-                class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold transition"
+                id="btnOfferSaveGroupOnly"
+                class="w-full py-2.5 px-3 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
               >
-                Salin Teks WA
+                + Simpan Riwayat Grup
               </button>
               <button
                 type="button"
-                id="btnOfferCopyLink"
-                class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-teal-900 text-[11px] font-bold transition"
+                id="btnOfferSaveAndCopyGroup"
+                class="w-full py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition"
               >
-                Salin Link Penawaran
+                &#128203; Simpan &amp; Salin Teks Grup
               </button>
             </div>
+
+            <button
+              type="button"
+              id="btnOfferCopyLink"
+              class="w-full py-2 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-teal-900 text-[11px] font-bold transition"
+            >
+              &#128279; Salin Link Penawaran Interaktif (#offer=...)
+            </button>
           </form>
 
-          <!-- Daftar Prospek -->
+          <!-- Daftar Prospek & Riwayat Broadcast Grup -->
           <div class="lg:col-span-7 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="text-xs font-extrabold text-slate-800">Daftar Prospek &amp; Riwayat Penawaran</div>
               <span class="text-[10px] text-slate-500">Ikut tersimpan di Backup JSON</span>
             </div>
-            <div id="prospectListContainer" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
+
+            <!-- Filter Chips -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-offer-filter="all" class="offer-filter-chip px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-800 text-white border border-emerald-800 transition">Semua</button>
+              <button type="button" data-offer-filter="personal" class="offer-filter-chip px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition">Personal</button>
+              <button type="button" data-offer-filter="grup" class="offer-filter-chip px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition">Broadcast Grup</button>
+              <button type="button" data-offer-filter="deal" class="offer-filter-chip px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition">Sudah Deal</button>
+            </div>
+
+            <div id="prospectListContainer" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
@@ -6571,6 +6655,9 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
         rejected: { label: 'Batal', cls: 'bg-rose-100 text-rose-700' }
       };
 
+      let currentOfferMode = 'personal'; // 'personal' | 'grup'
+      let currentOfferListFilter = 'all'; // 'all' | 'personal' | 'grup' | 'deal'
+
       function encodeOfferPayload(obj) {
         try {
           const json = JSON.stringify(obj);
@@ -6607,7 +6694,7 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
           amt: Number(offer.amount || 0),
           items: Array.isArray(offer.items) ? offer.items : [],
           leader: state.leaderName || 'Koordinator Paket',
-          prospect: offer.prospectName || '',
+          prospect: offer.type === 'grup' ? '' : (offer.prospectName || ''),
           note: offer.note || '',
           date: todayIso()
         };
@@ -6622,34 +6709,71 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
         const itemsText = (offer.items && offer.items.length)
           ? offer.items.map((it) => `- ${it}`).join('\n')
           : '- Sesuai rincian paket';
+        const isGrup = offer.type === 'grup';
+
+        if (isGrup) {
+          const sapaanGrup = offer.prospectName
+            ? `Assalamu'alaikum Bapak/Ibu anggota *${offer.prospectName}*`
+            : `Assalamu'alaikum Bapak/Ibu semua`;
+          const lines = [
+            sapaanGrup,
+            `Izin share info *Paket Lebaran* terbaru dari *${leader}*:`,
+            '',
+            `*${offer.packageName}*`,
+            `• Total Harga: *${formatRupiah(offer.packagePrice)}*`,
+            `• Skema Cicilan: *${cfg.label}* (${offer.totalSlots}x × ${formatRupiah(offer.amount)}/${cfg.shortUnit})`,
+            ...(offer.kuota ? [`• Kuota terbatas: *${offer.kuota}*`] : []),
+            '',
+            '*Isi Paket:*',
+            itemsText
+          ];
+          if (offer.note) lines.push('', `Catatan: ${offer.note}`);
+          lines.push(
+            '',
+            `Lihat detail penawaran lengkap:`,
+            url,
+            '',
+            'Bagi yang berminat atau mau tanya-tanya, silakan *balas pesan ini* atau *japri* ya!',
+            '',
+            `Salam hangat,`,
+            `*${leader}*`
+          );
+          return lines.join('\n');
+        }
+
         const lines = [
           `Assalamu'alaikum *${offer.prospectName || 'Bapak/Ibu'}*`,
           `Kami dari *${leader}* menawarkan program *E-KARTU PAKET LEBARAN*:`,
           '',
-          `📦 *${offer.packageName}*`,
-          `💰 Total Harga: *${formatRupiah(offer.packagePrice)}*`,
-          `📅 Pola Cicilan: *${cfg.label}* (${offer.totalSlots}x)`,
-          `💵 Setoran: *${formatRupiah(offer.amount)} / ${cfg.shortUnit}*`,
+          `*${offer.packageName}*`,
+          `• Total Harga: *${formatRupiah(offer.packagePrice)}*`,
+          `• Pola Cicilan: *${cfg.label}* (${offer.totalSlots}x)`,
+          `• Setoran: *${formatRupiah(offer.amount)} / ${cfg.shortUnit}*`,
           '',
           '*Isi Paket:*',
           itemsText
         ];
         if (offer.note) {
-          lines.push('', `📝 Catatan: ${offer.note}`);
+          lines.push('', `Catatan: ${offer.note}`);
         }
         lines.push(
           '',
-          `🔗 Lihat detail penawaran lengkap:`,
+          `Lihat detail penawaran lengkap:`,
           url,
           '',
-          'Jika berminat, balas *YA* ya. Terima kasih! 🙏'
+          'Jika berminat, balas *YA* ya. Terima kasih!'
         );
         return lines.join('\n');
       }
 
-      function readOfferFormSnapshot(statusOverride = 'draft') {
-        const name = (document.getElementById('offerProspectNameInput')?.value || '').trim();
-        const phone = (document.getElementById('offerProspectPhoneInput')?.value || '').trim();
+      function readOfferFormSnapshot(statusOverride = 'draft', forceType = null) {
+        const mode = forceType || currentOfferMode;
+        const isGrup = mode === 'grup';
+        const name = isGrup
+          ? (document.getElementById('offerGroupNameInput')?.value || '').trim()
+          : (document.getElementById('offerProspectNameInput')?.value || '').trim();
+        const phone = isGrup ? '' : (document.getElementById('offerProspectPhoneInput')?.value || '').trim();
+        const kuota = isGrup ? (document.getElementById('offerGroupQuotaInput')?.value || '').trim() : '';
         const pkgId = document.getElementById('offerPackageSelect')?.value || '';
         const pkg = (state.packages || []).find((p) => p.id === pkgId) || (state.packages || [])[0] || null;
         const frequency = document.getElementById('offerFrequencySelect')?.value || 'mingguan';
@@ -6662,8 +6786,10 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
 
         return {
           id: 'OFR-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-          prospectName: name || 'Calon Anggota',
+          type: isGrup ? 'grup' : 'personal',
+          prospectName: name || (isGrup ? 'Grup WA' : 'Calon Anggota'),
           phone,
+          kuota,
           packageId: pkg ? pkg.id : '',
           packageName: pkg ? pkg.name : 'Paket Lebaran',
           packagePrice,
@@ -6677,6 +6803,43 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
         };
       }
 
+      function updateOfferMessagePreview() {
+        const previewEl = document.getElementById('offerMessagePreview');
+        if (!previewEl) return;
+        const snap = readOfferFormSnapshot('draft', currentOfferMode);
+        previewEl.textContent = buildOfferWaMessage(snap);
+      }
+
+      function setOfferMode(mode) {
+        currentOfferMode = mode === 'grup' ? 'grup' : 'personal';
+        const isGrup = currentOfferMode === 'grup';
+
+        const btnP = document.getElementById('offerModeBtnPersonal');
+        const btnG = document.getElementById('offerModeBtnGrup');
+        if (btnP && btnG) {
+          btnP.className = !isGrup
+            ? 'py-2 px-2 rounded-lg text-[11px] font-extrabold bg-emerald-800 text-white shadow-sm transition'
+            : 'py-2 px-2 rounded-lg text-[11px] font-bold text-slate-700 hover:text-slate-900 transition';
+          btnG.className = isGrup
+            ? 'py-2 px-2 rounded-lg text-[11px] font-extrabold bg-emerald-800 text-white shadow-sm transition'
+            : 'py-2 px-2 rounded-lg text-[11px] font-bold text-slate-700 hover:text-slate-900 transition';
+        }
+
+        document.getElementById('offerFieldsPersonal')?.classList.toggle('hidden', isGrup);
+        document.getElementById('offerFieldsGrup')?.classList.toggle('hidden', !isGrup);
+        document.getElementById('offerActionsPersonal')?.classList.toggle('hidden', isGrup);
+        const actG = document.getElementById('offerActionsGrup');
+        if (actG) {
+          actG.classList.toggle('hidden', !isGrup);
+          actG.classList.toggle('grid', isGrup);
+        }
+        const titleEl = document.getElementById('offerPreviewTitle');
+        if (titleEl) {
+          titleEl.textContent = isGrup ? 'Pratinjau Teks Broadcast Grup WA' : 'Pratinjau Pesan Personal';
+        }
+        updateOfferMessagePreview();
+      }
+
       function renderOfferPackageSelect() {
         const sel = document.getElementById('offerPackageSelect');
         if (!sel) return;
@@ -6684,12 +6847,14 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
         const prev = sel.value;
         if (pkgs.length === 0) {
           sel.innerHTML = '<option value="">-- Belum ada paket di Daftar Paket --</option>';
+          updateOfferMessagePreview();
           return;
         }
         sel.innerHTML = pkgs
           .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}${p.packagePrice >= 500 ? ` (${formatRupiah(p.packagePrice)})` : ''}</option>`)
           .join('');
         if (prev && pkgs.some((p) => p.id === prev)) sel.value = prev;
+        updateOfferMessagePreview();
       }
 
       function syncOfferAutoAmount() {
@@ -6697,28 +6862,40 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
         const pkg = (state.packages || []).find((p) => p.id === pkgId);
         const cnt = Math.max(1, Number(document.getElementById('offerCountInput')?.value || 48));
         const amtEl = document.getElementById('offerAmountInput');
-        if (!amtEl || !pkg) return;
+        if (!amtEl || !pkg) {
+          updateOfferMessagePreview();
+          return;
+        }
         if (Number(pkg.packagePrice) >= 500) {
           amtEl.value = Math.max(500, Math.ceil((Number(pkg.packagePrice) / cnt) / 500) * 500);
         } else if (Number(pkg.defaultAmount) >= 500) {
           amtEl.value = Number(pkg.defaultAmount);
         }
+        updateOfferMessagePreview();
       }
 
       function renderProspectList() {
         const box = document.getElementById('prospectListContainer');
         const badge = document.getElementById('prospectCountBadge');
         if (!Array.isArray(state.prospects)) state.prospects = [];
-        if (badge) badge.textContent = `${state.prospects.length} Prospek`;
+
+        const grupCount = state.prospects.filter((p) => p.type === 'grup').length;
+        if (badge) badge.textContent = `${state.prospects.length} Prospek (${grupCount} Grup)`;
         if (!box) return;
 
-        if (state.prospects.length === 0) {
-          box.innerHTML = '<div class="text-xs text-slate-400 text-center py-8 border border-dashed border-slate-200 rounded-2xl">Belum ada prospek. Isi form di kiri untuk membuat penawaran pertama.</div>';
+        let filtered = state.prospects;
+        if (currentOfferListFilter === 'personal') filtered = filtered.filter((p) => p.type !== 'grup');
+        if (currentOfferListFilter === 'grup') filtered = filtered.filter((p) => p.type === 'grup');
+        if (currentOfferListFilter === 'deal') filtered = filtered.filter((p) => p.status === 'deal');
+
+        if (filtered.length === 0) {
+          box.innerHTML = '<div class="text-xs text-slate-400 text-center py-8 border border-dashed border-slate-200 rounded-2xl">Belum ada prospek atau riwayat broadcast grup pada filter ini.</div>';
           return;
         }
 
-        box.innerHTML = state.prospects
+        box.innerHTML = filtered
           .map((o) => {
+            const isGrup = o.type === 'grup';
             const st = PROSPECT_STATUS_META[o.status] || PROSPECT_STATUS_META.draft;
             const cfg = FREQ_CONFIG[o.frequency] || FREQ_CONFIG.mingguan;
             const phoneClean = normalizePhone(o.phone);
@@ -6726,16 +6903,20 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
             const waHref = phoneClean
               ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(waMsg)}`
               : `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+            const typeBadge = isGrup
+              ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Grup WA</span>'
+              : '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Personal</span>';
             return `
               <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/80 space-y-2.5">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="text-xs font-black text-slate-900">${escapeHtml(o.prospectName)}</span>
+                      ${typeBadge}
                       <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${st.cls}">${st.label}</span>
                     </div>
                     <div class="text-[11px] font-bold text-emerald-900 mt-0.5">${escapeHtml(o.packageName)} &bull; ${formatRupiah(o.packagePrice)}</div>
-                    <div class="text-[11px] text-slate-600">${cfg.label}: ${formatRupiah(o.amount)} x ${o.totalSlots}${o.phone ? ` &bull; WA: ${escapeHtml(o.phone)}` : ''}</div>
+                    <div class="text-[11px] text-slate-600">${cfg.label}: ${formatRupiah(o.amount)} x ${o.totalSlots}${o.kuota ? ` &bull; Kuota: ${escapeHtml(o.kuota)}` : ''}${o.phone ? ` &bull; WA: ${escapeHtml(o.phone)}` : ''}</div>
                     ${o.note ? `<div class="text-[10px] text-amber-900 bg-amber-50 border border-amber-200/80 rounded-lg px-2 py-1 mt-1">Catatan: ${escapeHtml(o.note)}</div>` : ''}
                   </div>
                   <select data-prospect-status="${escapeHtml(o.id)}" class="prospect-status-sel text-[10px] font-bold px-2 py-1 rounded-lg bg-white border border-slate-300">
@@ -6747,15 +6928,16 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
                   </select>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-200/70">
+                  <button type="button" data-prospect-copy="${escapeHtml(o.id)}" class="prospect-copy-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold transition">
+                    Salin Teks
+                  </button>
                   <a href="${waHref}" target="_blank" rel="noopener noreferrer" data-prospect-wa="${escapeHtml(o.id)}" class="prospect-wa-btn px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold transition">
-                    Kirim WA
+                    ${isGrup ? 'Share WA' : 'Kirim WA'}
                   </a>
                   <button type="button" data-prospect-link="${escapeHtml(o.id)}" class="prospect-link-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-teal-900 text-[11px] font-bold transition">
                     Salin Link
                   </button>
-                  <button type="button" data-prospect-convert="${escapeHtml(o.id)}" class="prospect-convert-btn px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold transition">
-                    + Jadikan Anggota
-                  </button>
+                  ${!isGrup ? `<button type="button" data-prospect-convert="${escapeHtml(o.id)}" class="prospect-convert-btn px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold transition">+ Jadikan Anggota</button>` : ''}
                   <button type="button" data-prospect-del="${escapeHtml(o.id)}" class="prospect-del-btn ml-auto px-2 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 text-[11px] font-bold transition">
                     Hapus
                   </button>
@@ -6771,6 +6953,23 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
             state.prospects = (state.prospects || []).map((p) => p.id === id ? { ...p, status: sel.value } : p);
             saveState();
             renderProspectList();
+          });
+        });
+
+        box.querySelectorAll('.prospect-copy-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-prospect-copy');
+            const offer = (state.prospects || []).find((p) => p.id === id);
+            if (!offer) return;
+            const msg = buildOfferWaMessage(offer);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(msg).then(
+                () => alert(offer.type === 'grup' ? 'Teks broadcast grup disalin!' : 'Teks penawaran WA disalin!'),
+                () => prompt('Salin teks penawaran:', msg)
+              );
+            } else {
+              prompt('Salin teks penawaran:', msg);
+            }
           });
         });
 
@@ -6837,7 +7036,7 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
           btn.addEventListener('click', () => {
             const id = btn.getAttribute('data-prospect-del');
             const offer = (state.prospects || []).find((p) => p.id === id);
-            if (offer && !confirm(`Hapus prospek "${offer.prospectName}"?`)) return;
+            if (offer && !confirm(`Hapus riwayat "${offer.prospectName}"?`)) return;
             state.prospects = (state.prospects || []).filter((p) => p.id !== id);
             saveState();
             renderProspectList();
@@ -6895,6 +7094,7 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
       function initOfferSystem() {
         renderOfferPackageSelect();
         renderProspectList();
+        updateOfferMessagePreview();
 
         document.getElementById('btnJumpToOffer')?.addEventListener('click', () => {
           setActiveTab('tab-paket', false);
@@ -6902,6 +7102,26 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
             document.getElementById('offerProspectCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             document.getElementById('offerProspectNameInput')?.focus();
           }, 80);
+        });
+
+        document.getElementById('offerModeBtnPersonal')?.addEventListener('click', () => setOfferMode('personal'));
+        document.getElementById('offerModeBtnGrup')?.addEventListener('click', () => setOfferMode('grup'));
+
+        document.querySelectorAll('.offer-filter-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            currentOfferListFilter = chip.getAttribute('data-offer-filter') || 'all';
+            document.querySelectorAll('.offer-filter-chip').forEach((c) => {
+              const active = c.getAttribute('data-offer-filter') === currentOfferListFilter;
+              c.className = active
+                ? 'offer-filter-chip px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-800 text-white border border-emerald-800 transition'
+                : 'offer-filter-chip px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-300 hover:bg-slate-50 transition';
+            });
+            renderProspectList();
+          });
+        });
+
+        ['offerProspectNameInput', 'offerGroupNameInput', 'offerGroupQuotaInput', 'offerCountInput', 'offerAmountInput', 'offerNoteInput'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('input', updateOfferMessagePreview);
         });
 
         document.getElementById('offerPackageSelect')?.addEventListener('change', syncOfferAutoAmount);
@@ -6916,7 +7136,7 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
 
         document.getElementById('offerForm')?.addEventListener('submit', (e) => {
           e.preventDefault();
-          const offer = readOfferFormSnapshot('draft');
+          const offer = readOfferFormSnapshot('draft', 'personal');
           if (!Array.isArray(state.prospects)) state.prospects = [];
           state.prospects = [offer, ...state.prospects];
           saveState();
@@ -6924,11 +7144,12 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
           document.getElementById('offerProspectNameInput').value = '';
           document.getElementById('offerProspectPhoneInput').value = '';
           document.getElementById('offerNoteInput').value = '';
+          updateOfferMessagePreview();
           alert(`Prospek "${offer.prospectName}" berhasil disimpan!`);
         });
 
         document.getElementById('btnOfferSendWaNow')?.addEventListener('click', () => {
-          const offer = readOfferFormSnapshot('sent');
+          const offer = readOfferFormSnapshot('sent', 'personal');
           if (!Array.isArray(state.prospects)) state.prospects = [];
           state.prospects = [offer, ...state.prospects];
           saveState();
@@ -6941,12 +7162,58 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
           window.open(waUrl, '_blank', 'noopener,noreferrer');
         });
 
+        document.getElementById('btnOfferSaveGroupOnly')?.addEventListener('click', () => {
+          const gName = (document.getElementById('offerGroupNameInput')?.value || '').trim();
+          if (!gName) {
+            alert('Isi Nama Grup WA Target terlebih dahulu.');
+            document.getElementById('offerGroupNameInput')?.focus();
+            return;
+          }
+          const offer = readOfferFormSnapshot('draft', 'grup');
+          if (!Array.isArray(state.prospects)) state.prospects = [];
+          state.prospects = [offer, ...state.prospects];
+          saveState();
+          renderProspectList();
+          document.getElementById('offerGroupNameInput').value = '';
+          document.getElementById('offerGroupQuotaInput').value = '';
+          document.getElementById('offerNoteInput').value = '';
+          updateOfferMessagePreview();
+          alert(`Riwayat broadcast grup "${offer.prospectName}" berhasil disimpan!`);
+        });
+
+        document.getElementById('btnOfferSaveAndCopyGroup')?.addEventListener('click', () => {
+          const gName = (document.getElementById('offerGroupNameInput')?.value || '').trim();
+          if (!gName) {
+            alert('Isi Nama Grup WA Target terlebih dahulu.');
+            document.getElementById('offerGroupNameInput')?.focus();
+            return;
+          }
+          const offer = readOfferFormSnapshot('sent', 'grup');
+          const msg = buildOfferWaMessage(offer);
+          if (!Array.isArray(state.prospects)) state.prospects = [];
+          state.prospects = [offer, ...state.prospects];
+          saveState();
+          renderProspectList();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(msg).then(
+              () => alert(`Disimpan & teks broadcast untuk "${offer.prospectName}" berhasil disalin!`),
+              () => prompt('Salin teks broadcast grup:', msg)
+            );
+          } else {
+            prompt('Salin teks broadcast grup:', msg);
+          }
+          document.getElementById('offerGroupNameInput').value = '';
+          document.getElementById('offerGroupQuotaInput').value = '';
+          document.getElementById('offerNoteInput').value = '';
+          updateOfferMessagePreview();
+        });
+
         document.getElementById('btnOfferCopyText')?.addEventListener('click', () => {
-          const offer = readOfferFormSnapshot('draft');
+          const offer = readOfferFormSnapshot('draft', currentOfferMode);
           const msg = buildOfferWaMessage(offer);
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(msg).then(
-              () => alert('Teks penawaran WA berhasil disalin!'),
+              () => alert(currentOfferMode === 'grup' ? 'Teks broadcast grup WA berhasil disalin!' : 'Teks penawaran WA berhasil disalin!'),
               () => prompt('Salin teks penawaran WA:', msg)
             );
           } else {
@@ -6955,7 +7222,7 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
         });
 
         document.getElementById('btnOfferCopyLink')?.addEventListener('click', () => {
-          const offer = readOfferFormSnapshot('draft');
+          const offer = readOfferFormSnapshot('draft', currentOfferMode);
           const url = buildOfferShareUrl(offer);
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(url).then(
