@@ -792,18 +792,19 @@
           <span id="headerLeaderBadge" class="bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl font-semibold">
             Ketua: Belum Diatur
           </span>
-          <button
-            type="button"
-            id="btnLockNow"
-            class="bg-rose-500 hover:bg-rose-400 text-white font-extrabold px-3 py-1.5 rounded-xl transition"
-          >
-            Kunci
-          </button>
+
           <details class="relative group">
             <summary class="list-none cursor-pointer bg-white/15 hover:bg-white/25 border border-white/20 text-white font-bold px-3 py-1.5 rounded-xl transition select-none">
               Menu Admin &#9662;
             </summary>
             <div class="absolute right-0 mt-2 w-52 bg-white text-slate-900 rounded-2xl shadow-xl border border-slate-200 p-2 z-50 flex flex-col gap-1.5">
+<button
+                type="button"
+                id="btnLockNow"
+                class="w-full text-left bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold px-3 py-2 rounded-xl transition text-xs"
+              >
+                Kunci Sekarang
+              </button>              
               <button
                 type="button"
                 id="btnOpenLicenseModal"
@@ -2703,7 +2704,8 @@ function updateOrderWaLink() {
           setLockViewMode('setup');
         });
 
-        document.getElementById('btnLockNow')?.addEventListener('click', () => {
+document.getElementById('btnLockNow')?.addEventListener('click', () => {
+          document.querySelector('header details')?.removeAttribute('open');
           lockApp('Dikunci Manual', 'login');
         });
 
