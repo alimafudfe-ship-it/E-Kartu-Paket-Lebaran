@@ -1651,7 +1651,7 @@
                     Hapus TTD
                   </button>
                 </div>
-                <span class="text-[11px] text-slate-500">Tanda tangani di kotak atau unggah gambar TTD.</span>
+                <span class="text-[11px] text-slate-500">Tanda tangani di kotak atau unggah gambar TTD (maks. 5 MB, otomatis dikompres &le;100 KB).</span>
               </div>
             </div>
           </div>
@@ -5730,14 +5730,75 @@ document.getElementById('btnViewGridCalendar')?.addEventListener('click', () => 
 
         document.getElementById('uploadSignatureInput')?.addEventListener('change', (e) => {
           const file = e.target.files?.[0];
+          e.target.value = '';
           if (!file) return;
+
+          const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+          if (!allowedTypes.includes(file.type)) {
+            alert('Format gambar tidak didukung. Gunakan file PNG, JPEG, atau WebP.');
+            return;
+          }
+
+          const MAX_RAW_BYTES = 5 * 1024 * 1024; // Batas file mentah 5 MB
+          if (file.size > MAX_RAW_BYTES) {
+            alert('Ukuran file gambar TTD terlalu besar (maksimal 5 MB). Silakan pilih gambar lain atau foto ulang dengan resolusi lebih kecil.');
+            return;
+          }
+
           const reader = new FileReader();
           reader.onload = (ev) => {
-            state.leaderSignature = String(ev.target?.result || '');
-            refreshCachedSignatureImg();
+            const img = new Image();
+            img.onload = () => {
+              const MAX_W = 540;
+              const MAX_H = 180;
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+
+              if (w > MAX_W || h > MAX_H) {
+                const ratio = Math.min(MAX_W / w, MAX_H / h);
+                w = Math.max(1, Math.round(w * ratio));
+                h = Math.max(1, Math.round(h * ratio));
+              }
+
+              const off = document.createElement('canvas');
+              off.width = w;
+              off.height = h;
+              const octx = off.getContext('2d');
+              if (!octx) return;
+
+              // Coba PNG dulu agar transparansi TTD tetap terjaga
+              octx.clearRect(0, 0, w, h);
+              octx.drawImage(img, 0, 0, w, h);
+              let dataUrl = off.toDataURL('image/png');
+
+              // Jika masih > ~100 KB, kompres ulang sebagai JPEG latar putih
+              const MAX_DATA_URL_LEN = 135000; // ~100 KB biner
+              if (dataUrl.length > MAX_DATA_URL_LEN) {
+                octx.fillStyle = '#FFFFFF';
+                octx.fillRect(0, 0, w, h);
+                octx.drawImage(img, 0, 0, w, h);
+                for (const q of [0.8, 0.65, 0.5]) {
+                  dataUrl = off.toDataURL('image/jpeg', q);
+                  if (dataUrl.length <= MAX_DATA_URL_LEN) break;
+                }
+              }
+
+              if (dataUrl.length > MAX_DATA_URL_LEN) {
+                alert('Gambar TTD terlalu kompleks untuk dikompres di bawah ~100 KB. Coba gunakan gambar TTD yang lebih sederhana dengan latar polos.');
+                return;
+              }
+
+              state.leaderSignature = dataUrl;
+              refreshCachedSignatureImg();
+              const approxKb = Math.round((dataUrl.length * 0.75) / 1024);
+              alert(`Gambar TTD berhasil dimuat & dikompres otomatis (~${approxKb} KB). Jangan lupa klik "Simpan Profil Ketua".`);
+            };
+            img.onerror = () => {
+              alert('Gagal membaca gambar TTD. Pastikan file gambar tidak rusak.');
+            };
+            img.src = String(ev.target?.result || '');
           };
           reader.readAsDataURL(file);
-          e.target.value = '';
         });
       })();
 
