@@ -1454,6 +1454,45 @@
           </div>
         </div>
       </div>
+<!-- Pratinjau Kartu & Pemilih Tema (di bawah grid anggota) -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-800">Pratinjau Kartu &amp; Tema</h3>
+              <p class="text-[11px] text-slate-500">
+                Tema aktif: <span id="activeThemeName" class="font-semibold text-emerald-700">-</span>
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                id="btnDownloadJpeg"
+                class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer"
+              >
+                Unduh JPEG
+              </button>
+              <a
+                id="btnShareWaLink"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                class="px-3.5 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold transition"
+              >
+                Kirim ke WA
+              </a>
+            </div>
+          </div>
+
+          <div id="themeSelectorGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+          <div id="cardPreviewWrapper" class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+            <div class="p-8 text-center text-xs text-slate-500">
+              Pilih atau simpan anggota untuk melihat kartu member minimalis dan mengunduh JPEG.
+            </div>
+          </div>
+
+          <p id="jpegStatusHint" class="text-[11px] text-slate-500"></p>
+        </div>      
     </section>
 
     <!-- ===================================================================== -->
@@ -5761,13 +5800,23 @@ document.getElementById('btnViewGridCalendar')?.addEventListener('click', () => 
       });
 const menuAdminDetails = document.querySelector('header details');
 
-      document.getElementById('btnBackupJson')?.addEventListener('click', () => {
+document.getElementById('btnBackupJson')?.addEventListener('click', () => {
         const raw = localStorage.getItem(STORAGE_KEY);
+        let parsedData = state;
+
+        if (raw) {
+          try {
+            parsedData = JSON.parse(raw);
+          } catch (_) {
+            parsedData = state;
+          }
+        }
+
         const payload = {
           app: 'E-KARTU PAKET LEBARAN',
           exportedAt: new Date().toISOString(),
           storageKey: STORAGE_KEY,
-          data: raw ? JSON.parse(raw) : state
+          data: parsedData
         };
 
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -5780,7 +5829,7 @@ const menuAdminDetails = document.querySelector('header details');
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-        if (menuAdminDetails) menuAdminDetails.removeAttribute('open');
+        document.getElementById('menuAdminDetails')?.removeAttribute('open');
       });
 
       document.getElementById('inputRestoreJson')?.addEventListener('change', (e) => {
@@ -5789,7 +5838,6 @@ const menuAdminDetails = document.querySelector('header details');
 
         handleImportJson(file);
         e.target.value = '';
-        if (menuAdminDetails) menuAdminDetails.removeAttribute('open');
       });
 
       function getDefaultMasterGoods() {
