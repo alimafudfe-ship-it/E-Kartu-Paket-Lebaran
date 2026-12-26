@@ -4303,6 +4303,8 @@ function renderCalendarChecklist(member, totalSlots) {
       }
 
 function buildWaMessage(member) {
+        if (!member) return '';
+
         const cfg = FREQ_CONFIG[member.frequency] || FREQ_CONFIG.mingguan;
         const totalSlots = Number(member.totalSlots || MAX_SLOTS);
         const paidCount = getPaidCount(member);
@@ -4310,29 +4312,47 @@ function buildWaMessage(member) {
         const collected = paidCount * amount;
         const target = getMemberPackagePrice(member);
         const remaining = Math.max(0, target - collected);
+
         const itemsText = (member.packageItems && member.packageItems.length)
           ? member.packageItems.map((it) => `- ${it}`).join('\n')
           : '- Sesuai kesepakatan paket';
-        const leaderName = (
+
+        const rawLeader = (
           member.leaderName ||
           state.leaderName ||
           document.getElementById('leaderNameInput')?.value ||
-          'Penanggung Jawab'
+          'Koordinator Paket'
         ).trim();
+        const leaderName = rawLeader || 'Koordinator Paket';
 
-        return [
-          `Assalamu'alaikum *${member.name}*`,
-          `Info Setoran *${member.packageLabel}* (${leaderName}):`,
+        const phoneClean = normalizePhone(member.phone);
+        const printedDate = typeof todayIso === 'function'
+          ? todayIso()
+          : new Date().toISOString().slice(0, 10);
+
+        const lines = [
+          `Assalamu'alaikum *${member.name || 'Peserta'}*`,
+          `Info Setoran *${member.packageLabel || 'Paket Lebaran'}* (PJ: ${leaderName}):`
+        ];
+
+        if (phoneClean) {
+          lines.push(`- No. WA: ${phoneClean}`);
+        }
+
+        lines.push(
           `- Pola Cicilan: ${cfg.label} (${formatRupiah(amount)}/${cfg.shortUnit})`,
           `- Progres: ${paidCount}/${totalSlots} setoran`,
           `- Terkumpul: *${formatRupiah(collected)}* dari *${formatRupiah(target)}*`,
           `- Sisa Kekurangan: *${formatRupiah(remaining)}*`,
-          `Isi Paket:\n${itemsText}`,
+          `- Tanggal Cetak: ${printedDate}`,
+          'Isi Paket:',
+          itemsText,
           '',
           'Hormat kami,',
-          `${leaderName}`,
-          'Penanggung Jawab'
-        ].join('\n');
+          leaderName
+        );
+
+        return lines.join('\n');
       }
 
       function normalizePhone(phone) {
@@ -4341,7 +4361,6 @@ function buildWaMessage(member) {
         if (clean.startsWith('0')) clean = '62' + clean.slice(1);
         return clean;
       }
-
       function renderCardSection() {
         renderThemeSelector();
         const theme = getActiveTheme();
