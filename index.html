@@ -2113,7 +2113,21 @@ const LEBARAN_MONTHS = [
         const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         return alphabet[sum % alphabet.length];
       }
+function getNextMemberNumber(members = []) {
+  const prefix = 'AGT-';
+  let maxNum = 0;
 
+  for (const m of members) {
+    const raw = String(m?.memberNumber || '').trim().toUpperCase();
+    const match = raw.match(/^AGT-?\s*(\d+)$/);
+    if (match) {
+      const num = parseInt(match[1], 10);
+      if (!Number.isNaN(num) && num > maxNum) maxNum = num;
+    }
+  }
+
+  return `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
+}
       function generateExpectedActivationCode(deviceId, planKey, dateStr) {
         const plan = LICENSE_PLANS[planKey] || LICENSE_PLANS.yearly;
         const cleanDev = String(deviceId || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
