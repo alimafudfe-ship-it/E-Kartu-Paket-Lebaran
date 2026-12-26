@@ -87,6 +87,79 @@
 </head>
 <body class="bg-amber-50/60 text-slate-800 min-h-screen">
   <!-- ===================================================================== -->
+  <!-- HALAMAN PENAWARAN PUBLIK (BUKA VIA LINK #offer=... TANPA LOGIN)       -->
+  <!-- ===================================================================== -->
+  <div
+    id="publicOfferOverlay"
+    class="hidden fixed inset-0 z-[60] bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+  >
+    <div class="w-full max-w-lg bg-white rounded-3xl border-2 border-amber-300 shadow-2xl overflow-hidden my-auto text-slate-900">
+      <div class="bg-gradient-to-r from-emerald-900 to-teal-800 px-5 py-5 text-white text-center space-y-1">
+        <div class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest bg-amber-400 text-slate-950 px-3 py-1 rounded-full">
+          Penawaran Resmi Paket Lebaran
+        </div>
+        <h2 id="pubOfferPackageName" class="text-xl font-black pt-1.5">Nama Paket</h2>
+        <p id="pubOfferLeaderText" class="text-xs text-emerald-100 font-semibold">Penanggung Jawab: Koordinator Paket</p>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4">
+        <div id="pubOfferGreetingBox" class="hidden bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2.5 text-xs font-bold text-amber-950 text-center">
+          Assalamu'alaikum <span id="pubOfferProspectName">Calon Anggota</span>, berikut rincian penawaran paket untuk Anda:
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 text-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500 font-semibold text-xs">Total Harga Paket</span>
+            <span id="pubOfferPrice" class="font-black text-base text-emerald-900">Rp 0</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500 font-semibold text-xs">Pola Cicilan</span>
+            <span id="pubOfferFreq" class="font-bold text-slate-800">Mingguan</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500 font-semibold text-xs">Nominal Setoran</span>
+            <span id="pubOfferAmount" class="font-extrabold text-emerald-800">Rp 0 / setoran</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200">
+            <span class="text-slate-500 font-semibold text-xs">Jumlah Cicilan</span>
+            <span id="pubOfferCount" class="font-bold text-slate-800">48x</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">Rincian Isi Paket</div>
+          <ul id="pubOfferItemsList" class="bg-emerald-50/50 border border-emerald-200/80 rounded-2xl p-3.5 space-y-1.5 text-xs font-semibold text-slate-800"></ul>
+        </div>
+
+        <div id="pubOfferNoteBox" class="hidden bg-amber-50/80 border border-amber-200 rounded-2xl p-3 text-xs text-amber-950 font-medium">
+          <span class="font-extrabold">Catatan:</span> <span id="pubOfferNoteText"></span>
+        </div>
+
+        <div class="pt-1 space-y-2">
+          <a
+            id="pubOfferWaBtn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition"
+          >
+            <span>&#128242;</span>
+            <span>Saya Minat, Hubungi Koordinator via WA</span>
+          </a>
+          <button
+            type="button"
+            id="btnClosePublicOffer"
+            class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+          >
+            Tutup &amp; Masuk ke Mode Admin
+          </button>
+        </div>
+        <div id="pubOfferDateText" class="text-[10px] text-center text-slate-400 font-medium"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- LAYAR KUNCI PASSWORD (SETUP USER-PASSWORD, LOGIN & LUPA PASSWORD)      -->
   <!-- ===================================================================== -->
   <div
@@ -1000,6 +1073,13 @@
                 </button>
                 <button
                   type="button"
+                  id="btnJumpToOffer"
+                  class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-300 text-xs font-bold transition"
+                >
+                  &#128228; Tawarkan Paket
+                </button>
+                <button
+                  type="button"
                   id="btnFormQuickAdd"
                   class="px-3 py-1.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-bold transition"
                 >
@@ -1669,6 +1749,164 @@
 
           <div class="md:col-span-7">
             <div id="catalogPackagesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-96 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- PANEL PENAWARAN PAKET (TEMPLATE WA + LINK + PROSPEK 1-KLIK DEAL)  -->
+      <!-- ================================================================= -->
+      <div id="offerProspectCard" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-teal-100 text-teal-900 px-2.5 py-0.5 rounded-full mb-1">
+              Fitur Koordinator &bull; Promosi &amp; Prospek
+            </span>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Tawarkan Paket ke Calon Anggota</h2>
+            <p class="text-xs text-slate-500">
+              Kirim penawaran paket lewat WhatsApp &amp; tautan interaktif. Jika deal, cukup <strong>1-klik Jadikan Anggota</strong> (nomor otomatis!).
+            </p>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900" id="prospectCountBadge">
+            0 Prospek
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Form Buat Penawaran -->
+          <form id="offerForm" class="lg:col-span-5 bg-teal-50/50 border border-teal-200/80 rounded-2xl p-4 space-y-3">
+            <div class="text-xs font-extrabold text-teal-950">Buat Penawaran Baru</div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="offerProspectNameInput" class="block text-[11px] font-bold text-slate-700 mb-1">
+                  Nama Calon Anggota *
+                </label>
+                <input
+                  type="text"
+                  id="offerProspectNameInput"
+                  required
+                  placeholder="Contoh: Ibu Rina"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
+                />
+              </div>
+              <div>
+                <label for="offerProspectPhoneInput" class="block text-[11px] font-bold text-slate-700 mb-1">
+                  No. WhatsApp (Opsional)
+                </label>
+                <input
+                  type="tel"
+                  id="offerProspectPhoneInput"
+                  placeholder="0812xxxxxxxx"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-semibold"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="offerPackageSelect" class="block text-[11px] font-bold text-slate-700 mb-1">
+                Pilih Paket yang Ditawarkan *
+              </label>
+              <select
+                id="offerPackageSelect"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs font-bold text-slate-800"
+              ></select>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="offerFrequencySelect" class="block text-[11px] font-bold text-slate-700 mb-1">
+                  Pola
+                </label>
+                <select
+                  id="offerFrequencySelect"
+                  class="w-full px-2 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold"
+                >
+                  <option value="harian">Harian</option>
+                  <option value="mingguan" selected>Mingguan</option>
+                  <option value="bulanan">Bulanan</option>
+                </select>
+              </div>
+              <div>
+                <label for="offerCountInput" class="block text-[11px] font-bold text-slate-700 mb-1">
+                  Cicilan (x)
+                </label>
+                <input
+                  type="number"
+                  id="offerCountInput"
+                  min="1"
+                  max="365"
+                  value="48"
+                  class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold"
+                />
+              </div>
+              <div>
+                <label for="offerAmountInput" class="block text-[11px] font-bold text-slate-700 mb-1">
+                  Setoran (Rp)
+                </label>
+                <input
+                  type="number"
+                  id="offerAmountInput"
+                  min="500"
+                  step="500"
+                  value="10000"
+                  class="w-full px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="offerNoteInput" class="block text-[11px] font-bold text-slate-700 mb-1">
+                Catatan / Promo (Opsional)
+              </label>
+              <input
+                type="text"
+                id="offerNoteInput"
+                placeholder="Misal: Pendaftaran dibuka s.d. akhir bulan"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-emerald-600 focus:outline-none text-xs"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <button
+                type="submit"
+                class="w-full py-2.5 px-3 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+              >
+                + Simpan ke Daftar Prospek
+              </button>
+              <button
+                type="button"
+                id="btnOfferSendWaNow"
+                class="w-full py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition"
+              >
+                &#128242; Simpan &amp; Kirim WA
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                id="btnOfferCopyText"
+                class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold transition"
+              >
+                Salin Teks WA
+              </button>
+              <button
+                type="button"
+                id="btnOfferCopyLink"
+                class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-teal-900 text-[11px] font-bold transition"
+              >
+                Salin Link Penawaran
+              </button>
+            </div>
+          </form>
+
+          <!-- Daftar Prospek -->
+          <div class="lg:col-span-7 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-extrabold text-slate-800">Daftar Prospek &amp; Riwayat Penawaran</div>
+              <span class="text-[10px] text-slate-500">Ikut tersimpan di Backup JSON</span>
+            </div>
+            <div id="prospectListContainer" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
@@ -2793,6 +3031,7 @@ document.getElementById('btnLockNow')?.addEventListener('click', () => {
           themeKey: CARD_THEMES[parsed.themeKey] ? parsed.themeKey : 'krem_lentera',
           masterGoods: Array.isArray(parsed.masterGoods) ? parsed.masterGoods.map(String) : [],
           packages: Array.isArray(parsed.packages) ? parsed.packages : [],
+          prospects: Array.isArray(parsed.prospects) ? parsed.prospects : [],
           members: parsed.members
         };
       }
@@ -2892,6 +3131,7 @@ document.getElementById('btnLockNow')?.addEventListener('click', () => {
               ]
             }
           ],
+          prospects: [],
           members: []
         };
       }
@@ -5270,6 +5510,8 @@ if (btnLabel) {
         renderRecapSection();
         applyPageTheme(getActiveTheme());
         updateLicenseHeaderBadge();
+        if (typeof renderOfferPackageSelect === 'function') renderOfferPackageSelect();
+        if (typeof renderProspectList === 'function') renderProspectList();
       }
       // Event Listeners
       document.querySelectorAll('.main-tab-btn').forEach((btn) => {
@@ -6223,6 +6465,7 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
       setActiveTab(savedTab, false);
       initSecuritySystem();
       initLicenseSystem();
+      initOfferSystem();
 
       // Unified auth guard (dipindahkan ke scope utama agar akses security/unlockApp langsung)
         (() => {
@@ -6316,6 +6559,428 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
             }, true); // capture agar menang jika ada handler lama yang menolak
           }
         })();
+
+      // =====================================================================
+      // FITUR PENAWARAN PAKET (TEMPLATE WA + LINK #offer=... + PROSPEK 1-KLIK)
+      // =====================================================================
+      const PROSPECT_STATUS_META = {
+        draft: { label: 'Draft', cls: 'bg-slate-100 text-slate-700' },
+        sent: { label: 'Terkirim', cls: 'bg-sky-100 text-sky-800' },
+        interested: { label: 'Minat', cls: 'bg-amber-100 text-amber-900' },
+        deal: { label: 'Deal', cls: 'bg-emerald-100 text-emerald-800' },
+        rejected: { label: 'Batal', cls: 'bg-rose-100 text-rose-700' }
+      };
+
+      function encodeOfferPayload(obj) {
+        try {
+          const json = JSON.stringify(obj);
+          const bytes = new TextEncoder().encode(json);
+          let bin = '';
+          bytes.forEach((b) => { bin += String.fromCharCode(b); });
+          return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function decodeOfferPayload(str) {
+        try {
+          let b64 = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const bin = atob(b64);
+          const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+          const json = new TextDecoder().decode(bytes);
+          return JSON.parse(json);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function buildOfferShareUrl(offer) {
+        const base = window.location.href.split('#')[0];
+        const payload = {
+          v: 1,
+          pkg: offer.packageName || 'Paket Lebaran',
+          price: Number(offer.packagePrice || 0),
+          freq: offer.frequency || 'mingguan',
+          count: Number(offer.totalSlots || 48),
+          amt: Number(offer.amount || 0),
+          items: Array.isArray(offer.items) ? offer.items : [],
+          leader: state.leaderName || 'Koordinator Paket',
+          prospect: offer.prospectName || '',
+          note: offer.note || '',
+          date: todayIso()
+        };
+        const token = encodeOfferPayload(payload);
+        return token ? `${base}#offer=${token}` : base;
+      }
+
+      function buildOfferWaMessage(offer) {
+        const cfg = FREQ_CONFIG[offer.frequency] || FREQ_CONFIG.mingguan;
+        const leader = (state.leaderName || 'Koordinator Paket').trim();
+        const url = buildOfferShareUrl(offer);
+        const itemsText = (offer.items && offer.items.length)
+          ? offer.items.map((it) => `- ${it}`).join('\n')
+          : '- Sesuai rincian paket';
+        const lines = [
+          `Assalamu'alaikum *${offer.prospectName || 'Bapak/Ibu'}*`,
+          `Kami dari *${leader}* menawarkan program *E-KARTU PAKET LEBARAN*:`,
+          '',
+          `📦 *${offer.packageName}*`,
+          `💰 Total Harga: *${formatRupiah(offer.packagePrice)}*`,
+          `📅 Pola Cicilan: *${cfg.label}* (${offer.totalSlots}x)`,
+          `💵 Setoran: *${formatRupiah(offer.amount)} / ${cfg.shortUnit}*`,
+          '',
+          '*Isi Paket:*',
+          itemsText
+        ];
+        if (offer.note) {
+          lines.push('', `📝 Catatan: ${offer.note}`);
+        }
+        lines.push(
+          '',
+          `🔗 Lihat detail penawaran lengkap:`,
+          url,
+          '',
+          'Jika berminat, balas *YA* ya. Terima kasih! 🙏'
+        );
+        return lines.join('\n');
+      }
+
+      function readOfferFormSnapshot(statusOverride = 'draft') {
+        const name = (document.getElementById('offerProspectNameInput')?.value || '').trim();
+        const phone = (document.getElementById('offerProspectPhoneInput')?.value || '').trim();
+        const pkgId = document.getElementById('offerPackageSelect')?.value || '';
+        const pkg = (state.packages || []).find((p) => p.id === pkgId) || (state.packages || [])[0] || null;
+        const frequency = document.getElementById('offerFrequencySelect')?.value || 'mingguan';
+        const totalSlots = Math.max(1, Math.min(MAX_SLOTS, Number(document.getElementById('offerCountInput')?.value || 48)));
+        const amount = Math.max(500, Number(document.getElementById('offerAmountInput')?.value || 10000));
+        const note = (document.getElementById('offerNoteInput')?.value || '').trim();
+        const packagePrice = pkg && Number(pkg.packagePrice) >= 500
+          ? Number(pkg.packagePrice)
+          : amount * totalSlots;
+
+        return {
+          id: 'OFR-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          prospectName: name || 'Calon Anggota',
+          phone,
+          packageId: pkg ? pkg.id : '',
+          packageName: pkg ? pkg.name : 'Paket Lebaran',
+          packagePrice,
+          items: pkg && Array.isArray(pkg.items) ? [...pkg.items] : [],
+          frequency,
+          totalSlots,
+          amount,
+          note,
+          status: statusOverride,
+          createdAt: new Date().toISOString()
+        };
+      }
+
+      function renderOfferPackageSelect() {
+        const sel = document.getElementById('offerPackageSelect');
+        if (!sel) return;
+        const pkgs = Array.isArray(state.packages) ? state.packages : [];
+        const prev = sel.value;
+        if (pkgs.length === 0) {
+          sel.innerHTML = '<option value="">-- Belum ada paket di Daftar Paket --</option>';
+          return;
+        }
+        sel.innerHTML = pkgs
+          .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}${p.packagePrice >= 500 ? ` (${formatRupiah(p.packagePrice)})` : ''}</option>`)
+          .join('');
+        if (prev && pkgs.some((p) => p.id === prev)) sel.value = prev;
+      }
+
+      function syncOfferAutoAmount() {
+        const pkgId = document.getElementById('offerPackageSelect')?.value || '';
+        const pkg = (state.packages || []).find((p) => p.id === pkgId);
+        const cnt = Math.max(1, Number(document.getElementById('offerCountInput')?.value || 48));
+        const amtEl = document.getElementById('offerAmountInput');
+        if (!amtEl || !pkg) return;
+        if (Number(pkg.packagePrice) >= 500) {
+          amtEl.value = Math.max(500, Math.ceil((Number(pkg.packagePrice) / cnt) / 500) * 500);
+        } else if (Number(pkg.defaultAmount) >= 500) {
+          amtEl.value = Number(pkg.defaultAmount);
+        }
+      }
+
+      function renderProspectList() {
+        const box = document.getElementById('prospectListContainer');
+        const badge = document.getElementById('prospectCountBadge');
+        if (!Array.isArray(state.prospects)) state.prospects = [];
+        if (badge) badge.textContent = `${state.prospects.length} Prospek`;
+        if (!box) return;
+
+        if (state.prospects.length === 0) {
+          box.innerHTML = '<div class="text-xs text-slate-400 text-center py-8 border border-dashed border-slate-200 rounded-2xl">Belum ada prospek. Isi form di kiri untuk membuat penawaran pertama.</div>';
+          return;
+        }
+
+        box.innerHTML = state.prospects
+          .map((o) => {
+            const st = PROSPECT_STATUS_META[o.status] || PROSPECT_STATUS_META.draft;
+            const cfg = FREQ_CONFIG[o.frequency] || FREQ_CONFIG.mingguan;
+            const phoneClean = normalizePhone(o.phone);
+            const waMsg = buildOfferWaMessage(o);
+            const waHref = phoneClean
+              ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(waMsg)}`
+              : `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+            return `
+              <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/80 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-xs font-black text-slate-900">${escapeHtml(o.prospectName)}</span>
+                      <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${st.cls}">${st.label}</span>
+                    </div>
+                    <div class="text-[11px] font-bold text-emerald-900 mt-0.5">${escapeHtml(o.packageName)} &bull; ${formatRupiah(o.packagePrice)}</div>
+                    <div class="text-[11px] text-slate-600">${cfg.label}: ${formatRupiah(o.amount)} x ${o.totalSlots}${o.phone ? ` &bull; WA: ${escapeHtml(o.phone)}` : ''}</div>
+                    ${o.note ? `<div class="text-[10px] text-amber-900 bg-amber-50 border border-amber-200/80 rounded-lg px-2 py-1 mt-1">Catatan: ${escapeHtml(o.note)}</div>` : ''}
+                  </div>
+                  <select data-prospect-status="${escapeHtml(o.id)}" class="prospect-status-sel text-[10px] font-bold px-2 py-1 rounded-lg bg-white border border-slate-300">
+                    <option value="draft" ${o.status === 'draft' ? 'selected' : ''}>Draft</option>
+                    <option value="sent" ${o.status === 'sent' ? 'selected' : ''}>Terkirim</option>
+                    <option value="interested" ${o.status === 'interested' ? 'selected' : ''}>Minat</option>
+                    <option value="deal" ${o.status === 'deal' ? 'selected' : ''}>Deal</option>
+                    <option value="rejected" ${o.status === 'rejected' ? 'selected' : ''}>Batal</option>
+                  </select>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-200/70">
+                  <a href="${waHref}" target="_blank" rel="noopener noreferrer" data-prospect-wa="${escapeHtml(o.id)}" class="prospect-wa-btn px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold transition">
+                    Kirim WA
+                  </a>
+                  <button type="button" data-prospect-link="${escapeHtml(o.id)}" class="prospect-link-btn px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-teal-900 text-[11px] font-bold transition">
+                    Salin Link
+                  </button>
+                  <button type="button" data-prospect-convert="${escapeHtml(o.id)}" class="prospect-convert-btn px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold transition">
+                    + Jadikan Anggota
+                  </button>
+                  <button type="button" data-prospect-del="${escapeHtml(o.id)}" class="prospect-del-btn ml-auto px-2 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 text-[11px] font-bold transition">
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        box.querySelectorAll('.prospect-status-sel').forEach((sel) => {
+          sel.addEventListener('change', () => {
+            const id = sel.getAttribute('data-prospect-status');
+            state.prospects = (state.prospects || []).map((p) => p.id === id ? { ...p, status: sel.value } : p);
+            saveState();
+            renderProspectList();
+          });
+        });
+
+        box.querySelectorAll('.prospect-wa-btn').forEach((a) => {
+          a.addEventListener('click', () => {
+            const id = a.getAttribute('data-prospect-wa');
+            state.prospects = (state.prospects || []).map((p) => (p.id === id && p.status === 'draft') ? { ...p, status: 'sent' } : p);
+            saveState();
+            setTimeout(renderProspectList, 200);
+          });
+        });
+
+        box.querySelectorAll('.prospect-link-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-prospect-link');
+            const offer = (state.prospects || []).find((p) => p.id === id);
+            if (!offer) return;
+            const url = buildOfferShareUrl(offer);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(url).then(
+                () => alert('Link penawaran berhasil disalin!'),
+                () => prompt('Salin link penawaran:', url)
+              );
+            } else {
+              prompt('Salin link penawaran:', url);
+            }
+          });
+        });
+
+        box.querySelectorAll('.prospect-convert-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-prospect-convert');
+            const offer = (state.prospects || []).find((p) => p.id === id);
+            if (!offer) return;
+            if (isTrialLimitReached()) {
+              openLicenseModal(true);
+              return;
+            }
+            state.prospects = (state.prospects || []).map((p) => p.id === id ? { ...p, status: 'deal' } : p);
+            saveState();
+            setActiveTab('tab-anggota', true);
+            startNewMemberForm(false);
+            const numInp = document.getElementById('memberNumberInput');
+            if (numInp) numInp.value = getNextMemberNumber();
+            document.getElementById('memberNameInput').value = offer.prospectName || '';
+            document.getElementById('memberPhoneInput').value = offer.phone || '';
+            document.getElementById('packageLabelInput').value = offer.packageName || '';
+            document.getElementById('packagePriceInput').value = Number(offer.packagePrice || 0) || '';
+            document.getElementById('frequencyInput').value = offer.frequency || 'mingguan';
+            syncFrequencyCountControls(false);
+            document.getElementById('installmentCountInput').value = Number(offer.totalSlots || 48);
+            document.getElementById('installmentAmountInput').value = Number(offer.amount || 10000);
+            syncInstallmentPresetSelect(Number(offer.amount || 10000));
+            document.getElementById('packageItemsInput').value = (offer.items || []).join('\n');
+            syncPackagePricePreview();
+            renderMasterGoodsPicker();
+            renderProspectList();
+            document.getElementById('memberNameInput')?.focus();
+            alert(`Data "${offer.prospectName}" siap disimpan sebagai anggota (${numInp?.value || 'AGT-baru'}). Klik "Simpan Anggota" untuk menyelesaikan.`);
+          });
+        });
+
+        box.querySelectorAll('.prospect-del-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-prospect-del');
+            const offer = (state.prospects || []).find((p) => p.id === id);
+            if (offer && !confirm(`Hapus prospek "${offer.prospectName}"?`)) return;
+            state.prospects = (state.prospects || []).filter((p) => p.id !== id);
+            saveState();
+            renderProspectList();
+          });
+        });
+      }
+
+      function checkAndShowPublicOfferFromHash() {
+        const hash = String(window.location.hash || '');
+        if (!hash.startsWith('#offer=')) return false;
+        const token = hash.slice(7);
+        const data = decodeOfferPayload(token);
+        if (!data || !data.pkg) return false;
+
+        const overlay = document.getElementById('publicOfferOverlay');
+        if (!overlay) return false;
+        const cfg = FREQ_CONFIG[data.freq] || FREQ_CONFIG.mingguan;
+
+        document.getElementById('pubOfferPackageName').textContent = data.pkg;
+        document.getElementById('pubOfferLeaderText').textContent = `Penanggung Jawab: ${data.leader || 'Koordinator Paket'}`;
+        document.getElementById('pubOfferPrice').textContent = formatRupiah(data.price || 0);
+        document.getElementById('pubOfferFreq').textContent = cfg.label;
+        document.getElementById('pubOfferAmount').textContent = `${formatRupiah(data.amt || 0)} / ${cfg.shortUnit}`;
+        document.getElementById('pubOfferCount').textContent = `${data.count || 0}x`;
+        document.getElementById('pubOfferDateText').textContent = data.date ? `Tanggal penawaran: ${data.date}` : '';
+
+        const greetBox = document.getElementById('pubOfferGreetingBox');
+        if (data.prospect) {
+          document.getElementById('pubOfferProspectName').textContent = data.prospect;
+          greetBox?.classList.remove('hidden');
+        } else {
+          greetBox?.classList.add('hidden');
+        }
+
+        const itemsList = document.getElementById('pubOfferItemsList');
+        const items = Array.isArray(data.items) && data.items.length ? data.items : ['Sesuai kesepakatan paket'];
+        itemsList.innerHTML = items.map((it) => `<li class="flex items-start gap-2"><span class="text-emerald-700 font-black">•</span><span>${escapeHtml(it)}</span></li>`).join('');
+
+        const noteBox = document.getElementById('pubOfferNoteBox');
+        if (data.note) {
+          document.getElementById('pubOfferNoteText').textContent = data.note;
+          noteBox?.classList.remove('hidden');
+        } else {
+          noteBox?.classList.add('hidden');
+        }
+
+        const replyMsg = `Halo ${data.leader || 'Koordinator'}, saya *${data.prospect || ''}* berminat mendaftar *${data.pkg}* (${cfg.label} ${formatRupiah(data.amt || 0)} x ${data.count || 0}).`;
+        document.getElementById('pubOfferWaBtn').href = `https://wa.me/?text=${encodeURIComponent(replyMsg)}`;
+
+        document.getElementById('lockScreenOverlay')?.classList.add('hidden');
+        overlay.classList.remove('hidden');
+        return true;
+      }
+
+      function initOfferSystem() {
+        renderOfferPackageSelect();
+        renderProspectList();
+
+        document.getElementById('btnJumpToOffer')?.addEventListener('click', () => {
+          setActiveTab('tab-paket', false);
+          setTimeout(() => {
+            document.getElementById('offerProspectCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('offerProspectNameInput')?.focus();
+          }, 80);
+        });
+
+        document.getElementById('offerPackageSelect')?.addEventListener('change', syncOfferAutoAmount);
+        document.getElementById('offerCountInput')?.addEventListener('input', syncOfferAutoAmount);
+        document.getElementById('offerFrequencySelect')?.addEventListener('change', (e) => {
+          const cntEl = document.getElementById('offerCountInput');
+          if (cntEl) {
+            cntEl.value = e.target.value === 'harian' ? 315 : (e.target.value === 'bulanan' ? 12 : 48);
+          }
+          syncOfferAutoAmount();
+        });
+
+        document.getElementById('offerForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const offer = readOfferFormSnapshot('draft');
+          if (!Array.isArray(state.prospects)) state.prospects = [];
+          state.prospects = [offer, ...state.prospects];
+          saveState();
+          renderProspectList();
+          document.getElementById('offerProspectNameInput').value = '';
+          document.getElementById('offerProspectPhoneInput').value = '';
+          document.getElementById('offerNoteInput').value = '';
+          alert(`Prospek "${offer.prospectName}" berhasil disimpan!`);
+        });
+
+        document.getElementById('btnOfferSendWaNow')?.addEventListener('click', () => {
+          const offer = readOfferFormSnapshot('sent');
+          if (!Array.isArray(state.prospects)) state.prospects = [];
+          state.prospects = [offer, ...state.prospects];
+          saveState();
+          renderProspectList();
+          const phoneClean = normalizePhone(offer.phone);
+          const msg = buildOfferWaMessage(offer);
+          const waUrl = phoneClean
+            ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(msg)}`
+            : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+          window.open(waUrl, '_blank', 'noopener,noreferrer');
+        });
+
+        document.getElementById('btnOfferCopyText')?.addEventListener('click', () => {
+          const offer = readOfferFormSnapshot('draft');
+          const msg = buildOfferWaMessage(offer);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(msg).then(
+              () => alert('Teks penawaran WA berhasil disalin!'),
+              () => prompt('Salin teks penawaran WA:', msg)
+            );
+          } else {
+            prompt('Salin teks penawaran WA:', msg);
+          }
+        });
+
+        document.getElementById('btnOfferCopyLink')?.addEventListener('click', () => {
+          const offer = readOfferFormSnapshot('draft');
+          const url = buildOfferShareUrl(offer);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(
+              () => alert('Link penawaran berhasil disalin!'),
+              () => prompt('Salin link penawaran:', url)
+            );
+          } else {
+            prompt('Salin link penawaran:', url);
+          }
+        });
+
+        document.getElementById('btnClosePublicOffer')?.addEventListener('click', () => {
+          document.getElementById('publicOfferOverlay')?.classList.add('hidden');
+          if (window.location.hash.startsWith('#offer=')) {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+          if (security?.locked) {
+            document.getElementById('lockScreenOverlay')?.classList.remove('hidden');
+          }
+        });
+
+        window.addEventListener('hashchange', checkAndShowPublicOfferFromHash);
+        checkAndShowPublicOfferFromHash();
+      }
+
     })();
   </script>
 </body>
