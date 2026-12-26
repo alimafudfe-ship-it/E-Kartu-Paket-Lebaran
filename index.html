@@ -27,7 +27,11 @@
       header,
       #tab-anggota,
       #tab-ketua,
-
+      #tab-paket,
+      #mobileBottomNav,
+      .no-print {
+        display: none !important;
+      }
       body {
         background: #FFFFFF !important;
         color: #0F172A !important;
@@ -650,21 +654,49 @@
         ></canvas>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+      <!-- Pratinjau Teks WA (Siap Salin / Edit Sebelum Kirim) -->
+      <div class="space-y-1">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="font-bold text-slate-600">Pratinjau Teks WhatsApp:</span>
+          <button
+            type="button"
+            id="btnReceiptModalCopyWa"
+            class="text-emerald-800 hover:underline font-extrabold"
+          >
+            Salin Teks
+          </button>
+        </div>
+        <textarea
+          id="receiptModalWaPreview"
+          rows="4"
+          readonly
+          class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-medium text-slate-800 leading-relaxed focus:outline-none"
+        ></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
         <button
           type="button"
           id="btnReceiptModalDownloadJpeg"
-          class="w-full py-2.5 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5"
+          class="w-full py-2.5 px-3 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5"
         >
           <span>&#11015;&#65039;</span>
-          <span>Unduh Kartu JPEG</span>
+          <span>Unduh JPEG</span>
+        </button>
+        <button
+          type="button"
+          id="btnReceiptModalShareJpeg"
+          class="w-full py-2.5 px-3 rounded-xl bg-teal-700 hover:bg-teal-600 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5"
+        >
+          <span>&#128228;</span>
+          <span>Share JPEG</span>
         </button>
         <a
           id="btnReceiptModalSendWa"
           href="#"
           target="_blank"
           rel="noopener noreferrer"
-          class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition flex items-center justify-center gap-1.5"
+          class="w-full py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition flex items-center justify-center gap-1.5"
         >
           <span>&#128242;</span>
           <span>Kirim Teks WA</span>
@@ -1610,78 +1642,8 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- 4. KARTU DIGITAL (BUKTI YANG DIKIRIM KE PESERTA PAKET)                 -->
-    <!-- ===================================================================== -->
-    <section id="tab-kartu" class="tab-panel hidden space-y-6">
-      <div id="cardOutputSection" class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
-          <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">4. Kartu Digital (Bukti Peserta Paket &amp; Unduh JPEG)</h2>
-            <p class="text-xs text-slate-500">
-              Pilih tema warna kartu seperti desain Lebaran, lalu unduh sebagai file JPEG untuk dikirim ke anggota via WA.
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              id="btnDownloadJpeg"
-              class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition"
-            >
-              Unduh Kartu JPEG
-            </button>
-            <a
-              id="btnShareWaLink"
-              href="#"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition"
-            >
-              Kirim Teks WA
-            </a>
-          </div>
-        </div>
-
-        <!-- Pilihan Tema Warna -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-slate-700">Pilihan Tema Background Kartu:</span>
-            <span id="activeThemeName" class="font-extrabold text-emerald-800">Krem Lentera</span>
-          </div>
-          <div id="themeSelectorGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
-        </div>
-
-        <!-- Pratinjau Kartu Interaktif (Terkunci) + Canvas Export JPEG -->
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-          <div class="xl:col-span-7">
-            <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-2">
-              <span>Pratinjau Bukti Cicilan / Kartu Anggota</span>
-              <span class="text-slate-700 bg-slate-100 border border-slate-300 px-2 py-0.5 rounded-full">Terkunci (Tidak Dapat Diedit)</span>
-            </div>
-            <div
-              id="cardPreviewWrapper"
-              class="rounded-2xl overflow-hidden border border-slate-300 shadow-md select-none pointer-events-none"
-              aria-readonly="true"
-            ></div>
-          </div>
-          <div class="xl:col-span-5 space-y-2">
-            <div class="flex items-center justify-between text-[11px] font-bold text-slate-500">
-              <span>Hasil Render JPEG (HD 1200×760)</span>
-              <span class="text-emerald-700">Siap Simpan .JPG</span>
-            </div>
-            <canvas
-              id="cardExportCanvas"
-              width="1200"
-              height="760"
-              class="w-full h-auto rounded-2xl border border-slate-200 shadow-sm bg-slate-100"
-            ></canvas>
-            <p id="jpegStatusHint" class="text-[11px] text-slate-500">
-              Klik <strong>Unduh Kartu JPEG</strong> untuk menyimpan gambar (.jpg), lalu lampirkan gambar tersebut di chat WhatsApp (tautan <code class="font-bold">wa.me</code> hanya mengirim teks otomatis).
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
+    <!-- Canvas tersembunyi untuk render JPEG HD 1200x760 (digunakan oleh Modal Bukti Bayar & Unduh JPEG) -->
+    <canvas id="cardExportCanvas" width="1200" height="760" class="hidden"></canvas>
 
     <!-- ===================================================================== -->
     <!-- 5. REKAP (PEMBUKUAN KAS & BELANJA PARCEL)                            -->
@@ -1876,9 +1838,9 @@
       <span class="text-base leading-none mb-0.5">&#128176;</span>
       <span>Setoran</span>
     </button>
-    <button type="button" data-tab="tab-kartu" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-slate-500">
-      <span class="text-base leading-none mb-0.5">&#128179;</span>
-      <span>Kartu WA</span>
+    <button type="button" data-tab="tab-ketua" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-slate-500">
+      <span class="text-base leading-none mb-0.5">&#128100;</span>
+      <span>Ketua</span>
     </button>
     <button type="button" data-tab="tab-rekap" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-slate-500">
       <span class="text-base leading-none mb-0.5">&#128202;</span>
@@ -3187,7 +3149,9 @@ function updateOrderWaLink() {
       function renderThemeSelector() {
         const grid = document.getElementById('themeSelectorGrid');
         const activeTheme = getActiveTheme();
-        document.getElementById('activeThemeName').textContent = activeTheme.name;
+        const activeThemeNameEl = document.getElementById('activeThemeName');
+        if (activeThemeNameEl) activeThemeNameEl.textContent = activeTheme.name;
+        if (!grid) return;
 
         grid.innerHTML = Object.entries(CARD_THEMES)
           .map(([key, theme]) => {
@@ -4347,8 +4311,8 @@ function buildWaMessage(member) {
         const member = state.members.find((m) => m.id === selectedMemberId);
 
         if (!member) {
-          wrapper.innerHTML = `<div class="p-8 text-center text-xs text-slate-500 bg-slate-50">Pilih atau simpan anggota untuk melihat kartu member minimalis dan mengunduh JPEG.</div>`;
-          waBtn.href = '#';
+          if (wrapper) wrapper.innerHTML = `<div class="p-8 text-center text-xs text-slate-500 bg-slate-50">Pilih atau simpan anggota untuk melihat kartu member minimalis dan mengunduh JPEG.</div>`;
+          if (waBtn) waBtn.href = '#';
           drawCardCanvas(null, theme);
           return;
         }
@@ -4365,9 +4329,15 @@ function buildWaMessage(member) {
 
         const phoneClean = normalizePhone(member.phone);
         const msg = buildWaMessage(member);
-        waBtn.href = phoneClean
-          ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(msg)}`
-          : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        if (waBtn) {
+          waBtn.href = phoneClean
+            ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(msg)}`
+            : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        }
+        if (!wrapper) {
+          drawCardCanvas(member, theme);
+          return;
+        }
 
         wrapper.innerHTML = `
           <div
@@ -4721,8 +4691,11 @@ function buildWaMessage(member) {
         link.click();
         document.body.removeChild(link);
 
-        document.getElementById('jpegStatusHint').textContent =
-          `JPEG untuk "${member.name}" (${theme.name}) telah diunduh. Lampirkan file .jpg tersebut di WhatsApp.`;
+        const jpegHintEl = document.getElementById('jpegStatusHint');
+        if (jpegHintEl) {
+          jpegHintEl.textContent =
+            `JPEG untuk "${member.name}" (${theme.name}) telah diunduh. Lampirkan file .jpg tersebut di WhatsApp.`;
+        }
       }
 
       function downloadRecapJpeg() {
@@ -6055,6 +6028,8 @@ const menuAdminDetails = document.querySelector('header details');
             ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(msg)}`
             : `https://wa.me/?text=${encodeURIComponent(msg)}`;
         }
+        const waPreviewEl = document.getElementById('receiptModalWaPreview');
+        if (waPreviewEl) waPreviewEl.value = msg;
         renderReceiptModalThemeSwatches(member);
         drawCardCanvasToElement(document.getElementById('receiptModalCanvas'), member, getActiveTheme());
         document.getElementById('receiptModal')?.classList.remove('hidden');
@@ -6066,6 +6041,50 @@ const menuAdminDetails = document.querySelector('header details');
 
       document.getElementById('btnReceiptModalDownloadJpeg')?.addEventListener('click', () => {
         downloadCardJpeg();
+      });
+
+      document.getElementById('btnReceiptModalCopyWa')?.addEventListener('click', () => {
+        const waPreviewEl = document.getElementById('receiptModalWaPreview');
+        const text = waPreviewEl ? waPreviewEl.value : '';
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => alert('Teks WhatsApp berhasil disalin.'),
+            () => prompt('Salin teks WhatsApp berikut:', text)
+          );
+        } else {
+          prompt('Salin teks WhatsApp berikut:', text);
+        }
+      });
+
+      document.getElementById('btnReceiptModalShareJpeg')?.addEventListener('click', async () => {
+        const member = state.members.find((m) => m.id === selectedMemberId);
+        if (!member) {
+          alert('Pilih anggota terlebih dahulu.');
+          return;
+        }
+        const canvas = document.getElementById('receiptModalCanvas') || document.getElementById('cardExportCanvas');
+        if (!canvas) return;
+        const safeName = String(member.name || 'anggota').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const fileName = `kartu-paket-lebaran-${safeName || 'peserta'}.jpg`;
+        canvas.toBlob(async (blob) => {
+          if (!blob) return;
+          const file = new File([blob], fileName, { type: 'image/jpeg' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: `Bukti Setoran - ${member.name}`,
+                text: buildWaMessage(member)
+              });
+            } catch (err) {
+              if (err && err.name !== 'AbortError') downloadCardJpeg();
+            }
+          } else {
+            downloadCardJpeg();
+            alert('Browser ini belum mendukung berbagi gambar langsung. Kartu JPEG telah diunduh otomatis—silakan lampirkan di WhatsApp.');
+          }
+        }, 'image/jpeg', 0.92);
       });
 
       document.getElementById('btnQuickReceiptWa')?.addEventListener('click', () => {
@@ -6110,9 +6129,8 @@ const menuAdminDetails = document.querySelector('header details');
       setActiveTab(savedTab, false);
       initSecuritySystem();
       initLicenseSystem();
-    })();
 
-// Unified auth guard (panels + unlock fallback)
+      // Unified auth guard (dipindahkan ke scope utama agar akses security/unlockApp langsung)
         (() => {
           const getEl = (id) => document.getElementById(id);
 
@@ -6204,6 +6222,7 @@ const menuAdminDetails = document.querySelector('header details');
             }, true); // capture agar menang jika ada handler lama yang menolak
           }
         })();
+    })();
   </script>
 </body>
 </html>
