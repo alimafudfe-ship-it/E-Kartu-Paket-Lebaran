@@ -7406,8 +7406,8 @@ function bagikanKatalogPaket() {
   }
 
   const leader = (st?.leaderName || 'Koordinator Paket').trim();
-  const cleanUrl = `${window.location.origin}${window.location.pathname}`;
-  const pesanShare = buatPesanKatalogWA(leader, pkgs, cleanUrl);
+const cleanUrl = `${window.location.origin}${window.location.pathname}?mode=katalog`;
+const pesanShare = buatPesanKatalogWA(leader, pkgs, cleanUrl);
 
   if (navigator.clipboard?.writeText) {
     navigator.clipboard.writeText(pesanShare).catch(() => {});
@@ -7418,28 +7418,50 @@ function bagikanKatalogPaket() {
 window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnShareCatalogWA')?.addEventListener('click', bagikanKatalogPaket);
 
+  const params = new URLSearchParams(window.location.search);
   const hash = window.location.hash || '';
-  if (!hash.startsWith('#katalog=')) return;
+  const isCatalogMode = params.get('mode') === 'katalog' || hash.startsWith('#katalog=');
+  if (!isCatalogMode) return;
 
-  const data = decodeDataDariURL(hash.replace('#katalog=', ''));
-  if (!data || !Array.isArray(data.p)) {
-    alert('Link katalog tidak valid atau terpotong. Minta link terbaru ke koordinator.');
-    return;
-  }
-
-  document.getElementById('lockScreenOverlay')?.classList.add('hidden');
+  // Sembunyikan tampilan utama / admin / lock screen
+  document.getElementById('lockScreenOverlay')?.remove();
   document.querySelector('header')?.classList.add('hidden');
   document.querySelector('main')?.classList.add('hidden');
   document.getElementById('mobileBottomNav')?.classList.add('hidden');
 
   const katalogEl = document.getElementById('mode-katalog');
   katalogEl?.classList.remove('hidden');
+
+  // Sumber data: prioritas dari #katalog= jika ada, fallback ke state lokal
+  let data = null;
+  if (hash.startsWith('#katalog=')) {
+    data = decodeDataDariURL(hash.replace('#katalog=', ''));
+  }
+
+  const st = typeof window.__ekartuGetState === 'function' ? window.__ekartuGetState() : null;
+  const leaderName = data?.k || st?.leaderName || 'Koordinator Paket';
+  const waKetua = (data?.w || st?.leaderWa || st?.wa || '').replace(/\D/g, '');
+  const packages = Array.isArray(data?.p)
+    ? data.p
+    : (st?.packages || []).map((pkg, idx) => ({
+        no: idx + 1,
+        n: pkg.name || pkg.nama || `Paket ${idx + 1}`,
+        h: pkg.packagePrice ?? pkg.harga ?? 0,
+        s: pkg.defaultAmount ?? pkg.saranSetoran ?? 0,
+        i: pkg.items || pkg.isi || '-'
+      }));
+
   const ketuaEl = document.getElementById('katalog-ketua');
-  if (ketuaEl) ketuaEl.textContent = `Koordinator: ${data.k || 'Koordinator Paket'}`;
+  if (ketuaEl) ketuaEl.textContent = `Koordinator: ${leaderName}`;
 
   const listEl = document.getElementById('katalog-list');
   if (listEl) {
-    listEl.innerHTML = data.p.map((pkg) => {
+    if (!packages.length) {
+      listEl.innerHTML = `<div class="bg-white rounded-2xl p-4 text-sm text-gray-600 border">Belum ada paket yang tampil.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = packages.map((pkg) => {
       const hargaFmt = Number(pkg.h || 0).toLocaleString('id-ID');
       const saranFmt = Number(pkg.s || 0).toLocaleString('id-ID');
       const isiText = Array.isArray(pkg.i) ? pkg.i.join(', ') : (pkg.i || '-');
@@ -7452,7 +7474,7 @@ window.addEventListener('DOMContentLoaded', () => {
           <h2 class="font-bold text-gray-900 text-lg mt-2">${pkg.n}</h2>
           ${pkg.s ? `<p class="text-xs text-gray-600 mt-0.5">Saran setoran: Rp ${saranFmt}</p>` : ''}
           <p class="text-sm text-gray-700 mt-2 leading-relaxed">${isiText}</p>
-          <button type="button" onclick='pilihPaketWA(${JSON.stringify(data.w || '')}, ${JSON.stringify(pkg)})'
+          <button type="button" onclick='pilihPaketWA(${JSON.stringify(waKetua)}, ${JSON.stringify(pkg)})'
             class="w-full mt-4 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl transition">
             Pilih Paket No. ${pkg.no} (Kirim WA)
           </button>
