@@ -3136,6 +3136,38 @@ function syncLeaderProfileForm() {
         renderLeaderSignatureCanvas();
       }
 
+function normalizeLeaderWa(val) {
+        let digits = String(val || '').replace(/\D/g, '');
+        if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+        return digits;
+      }
+
+      function persistLeaderWaNow(rawVal) {
+        const cleanWa = normalizeLeaderWa(rawVal);
+        state.leaderWa = cleanWa;
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+          raw.leaderWa = cleanWa;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(raw));
+        } catch (_) {}
+        syncLeaderProfileForm();
+      }
+
+      (function bindLeaderWaSync() {
+        const waInp = document.getElementById('profileLeaderWaInput');
+        const form = waInp ? waInp.closest('form') : null;
+        if (waInp) {
+          waInp.addEventListener('change', () => persistLeaderWaNow(waInp.value));
+          waInp.addEventListener('blur', () => persistLeaderWaNow(waInp.value));
+        }
+        if (form) {
+          form.addEventListener('submit', () => {
+            const cur = document.getElementById('profileLeaderWaInput');
+            persistLeaderWaNow(cur ? cur.value : state.leaderWa);
+          });
+        }
+      })();
+
       function formatRupiah(num) {
         return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
       }
