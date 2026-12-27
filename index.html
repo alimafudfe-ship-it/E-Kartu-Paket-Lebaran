@@ -7541,5 +7541,147 @@ Mohon info pendaftarannya ya. Terima kasih.`;
   };
 });
 </script>
+<script>
+(function () {
+  function unitOf(freq) {
+    if (freq === 'harian') return 'hari';
+    if (freq === 'bulanan') return 'bulan';
+    return 'minggu';
+  }
+  function stepOf(freq) {
+    return freq === 'bulanan' ? 1000 : 500;
+  }
+  function renderCatalogSimulatorHtml(pkgId, price, opts = {}) {
+    const safePrice = Math.max(0, Number(price) || 0);
+    const freq = ['harian', 'mingguan', 'bulanan'].includes(opts.freq) ? opts.freq : 'mingguan';
+    const modeCalc = opts.modeCalc === 'amount' ? 'amount' : 'count';
+    const defCount = freq === 'harian' ? 100 : freq === 'bulanan' ? 12 : 40;
+    const count = Math.max(1, Math.min(365, Number(opts.count) || defCount));
+    const step = stepOf(freq);
+    const estAmount = Math.max(500, Math.ceil(safePrice / count / step) * step);
+    const amount = Math.max(500, Number(opts.amount) || estAmount);
+    const estCount = Math.max(1, Math.ceil(safePrice / amount));
+    const unit = unitOf(freq);
+    const summaryText = modeCalc === 'amount'
+      ? `Estimasi: ±${estCount}x cicilan (${unit}) • Total ±Rp ${(estCount * amount).toLocaleString('id-ID')}`
+      : `Estimasi: ±Rp ${estAmount.toLocaleString('id-ID')}/${unit} (${count}x)`;
+
+    return `
+      <div class="catalog-sim-box bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3 space-y-2.5"
+           data-pkg-id="${pkgId}" data-price="${safePrice}" data-freq="${freq}" data-mode-calc="${modeCalc}">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex gap-1">
+            <button type="button" class="sim-freq-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${freq === 'harian' ? 'bg-emerald-800 text-white' : 'bg-white text-slate-700 border border-slate-200'}" data-freq="harian">Harian</button>
+            <button type="button" class="sim-freq-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${freq === 'mingguan' ? 'bg-emerald-800 text-white' : 'bg-white text-slate-700 border border-slate-200'}" data-freq="mingguan">Mingguan</button>
+            <button type="button" class="sim-freq-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${freq === 'bulanan' ? 'bg-emerald-800 text-white' : 'bg-white text-slate-700 border border-slate-200'}" data-freq="bulanan">Bulanan</button>
+          </div>
+          <div class="inline-flex gap-1">
+            <button type="button" class="sim-mode-btn px-2 py-1 rounded-md text-[10px] font-extrabold ${modeCalc === 'count' ? 'bg-amber-400 text-slate-950' : 'bg-white text-slate-600 border border-slate-200'}" data-mode-calc="count">Isi Cicilan (x)</button>
+            <button type="button" class="sim-mode-btn px-2 py-1 rounded-md text-[10px] font-extrabold ${modeCalc === 'amount' ? 'bg-amber-400 text-slate-950' : 'bg-white text-slate-600 border border-slate-200'}" data-mode-calc="amount">Isi Nominal</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block">
+            <span class="block text-[10px] font-bold text-slate-600 mb-0.5">Jumlah Cicilan (x)</span>
+            <input type="number" min="1" max="365" value="${modeCalc === 'amount' ? estCount : count}" class="sim-count-input w-full px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900" />
+          </label>
+          <label class="block">
+            <span class="block text-[10px] font-bold text-slate-600 mb-0.5">Nominal / <span class="sim-unit-label">${unit}</span> (Rp)</span>
+            <input type="number" min="500" step="500" value="${modeCalc === 'count' ? estAmount : amount}" class="sim-amount-input w-full px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900" />
+          </label>
+        </div>
+        <div class="sim-result text-xs font-extrabold text-emerald-950">${summaryText}</div>
+      </div>
+    `;
+  }
+
+  function refreshBox(box, nextFreq, nextMode) {
+    if (!box) return;
+    const price = Math.max(0, Number(box.dataset.price) || 0);
+    const freq = nextFreq || box.dataset.freq || 'mingguan';
+    const modeCalc = nextMode || box.dataset.modeCalc || 'count';
+    const step = stepOf(freq);
+    const unit = unitOf(freq);
+    const countInp = box.querySelector('.sim-count-input');
+    const amountInp = box.querySelector('.sim-amount-input');
+    const resultEl = box.querySelector('.sim-result');
+    const unitEl = box.querySelector('.sim-unit-label');
+    box.dataset.freq = freq;
+    box.dataset.modeCalc = modeCalc;
+    if (unitEl) unitEl.textContent = unit;
+
+    if (modeCalc === 'amount') {
+      const amount = Math.max(500, Number(amountInp?.value) || 500);
+      const estCount = Math.max(1, Math.ceil(price / amount));
+      if (countInp) countInp.value = estCount;
+      if (resultEl) resultEl.textContent = `Estimasi: ±${estCount}x cicilan (${unit}) • Total ±Rp ${(estCount * amount).toLocaleString('id-ID')}`;
+    } else {
+      const count = Math.max(1, Math.min(365, Number(countInp?.value) || 40));
+      const estAmount = Math.max(500, Math.ceil(price / count / step) * step);
+      if (countInp) countInp.value = count;
+      if (amountInp) amountInp.value = estAmount;
+      if (resultEl) resultEl.textContent = `Estimasi: ±Rp ${estAmount.toLocaleString('id-ID')}/${unit} (${count}x)`;
+    }
+
+    box.querySelectorAll('.sim-freq-btn').forEach((b) => {
+      const on = b.getAttribute('data-freq') === freq;
+      b.className = `sim-freq-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${on ? 'bg-emerald-800 text-white' : 'bg-white text-slate-700 border border-slate-200'}`;
+    });
+    box.querySelectorAll('.sim-mode-btn').forEach((b) => {
+      const on = b.getAttribute('data-mode-calc') === modeCalc;
+      b.className = `sim-mode-btn px-2 py-1 rounded-md text-[10px] font-extrabold ${on ? 'bg-amber-400 text-slate-950' : 'bg-white text-slate-600 border border-slate-200'}`;
+    });
+  }
+
+  function getCatalogSimSummaryForCard(btnOrCard) {
+    const card = btnOrCard?.closest?.('[data-pkg-id], .bg-white.rounded-2xl') || document;
+    const box = card.querySelector?.('.catalog-sim-box');
+    if (!box) return '';
+    const freq = box.dataset.freq || 'mingguan';
+    const unit = unitOf(freq);
+    const count = Number(box.querySelector('.sim-count-input')?.value || 0);
+    const amount = Number(box.querySelector('.sim-amount-input')?.value || 0);
+    return `Simulasi: ${freq} • ${count}x • ±Rp ${amount.toLocaleString('id-ID')}/${unit}`;
+  }
+
+  document.addEventListener('click', (e) => {
+    const f = e.target.closest?.('.sim-freq-btn');
+    if (f) return refreshBox(f.closest('.catalog-sim-box'), f.getAttribute('data-freq'), null);
+    const m = e.target.closest?.('.sim-mode-btn');
+    if (m) return refreshBox(m.closest('.catalog-sim-box'), null, m.getAttribute('data-mode-calc'));
+  });
+
+  document.addEventListener('input', (e) => {
+    const box = e.target.closest?.('.catalog-sim-box');
+    if (!box) return;
+    if (e.target.classList.contains('sim-count-input')) refreshBox(box, null, 'count');
+    if (e.target.classList.contains('sim-amount-input')) refreshBox(box, null, 'amount');
+  });
+
+  window.renderCatalogSimulatorHtml = renderCatalogSimulatorHtml;
+  window.getCatalogSimSummaryForCard = getCatalogSimSummaryForCard;
+
+  function injectAll() {
+    document.querySelectorAll('.btn-pilih-paket-wa').forEach((btn, idx) => {
+      const card = btn.closest('.bg-white.rounded-2xl') || btn.parentElement;
+      if (!card || card.querySelector('.catalog-sim-box')) return;
+      const m = card.textContent.match(/Rp\s*([\d.]+)/i)?.[1] || '0';
+      const price = Number(m.replace(/\./g, '')) || 0;
+      const pkgId = card.getAttribute('data-pkg-id') ?? btn.getAttribute('data-pkg-idx') ?? idx;
+      card.setAttribute('data-pkg-id', pkgId);
+      const wrap = document.createElement('div');
+      wrap.className = 'mt-3';
+      wrap.innerHTML = renderCatalogSimulatorHtml(pkgId, price);
+      btn.parentNode.insertBefore(wrap, btn);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectAll);
+  } else {
+    injectAll();
+  }
+})();
+</script>
 </body>
 </html>
