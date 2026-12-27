@@ -7432,15 +7432,27 @@ window.addEventListener('DOMContentLoaded', () => {
   const katalogEl = document.getElementById('mode-katalog');
   katalogEl?.classList.remove('hidden');
 
-  // Sumber data: prioritas dari #katalog= jika ada, fallback ke state lokal
+// Sumber data: prioritas dari #katalog= jika ada, fallback ke state lokal
   let data = null;
   if (hash.startsWith('#katalog=')) {
     data = decodeDataDariURL(hash.replace('#katalog=', ''));
   }
 
+  const WA_KOORDINATOR_DEFAULT = '6285697834766'; // ganti dengan nomor WA koordinator (format 628...)
+  const paramsWa = (params.get('wa') || '').replace(/\D/g, '');
   const st = typeof window.__ekartuGetState === 'function' ? window.__ekartuGetState() : null;
+
   const leaderName = data?.k || st?.leaderName || 'Koordinator Paket';
-  const waKetua = String(data?.w || st?.leaderWa || st?.wa || '').replace(/\D/g, '');
+  const waKetua = String(
+    data?.w ||
+    paramsWa ||
+    st?.leaderWa ||
+    st?.ketuaWa ||
+    st?.waKetua ||
+    st?.wa ||
+    WA_KOORDINATOR_DEFAULT
+  ).replace(/\D/g, '');
+
   const packages = Array.isArray(data?.p)
     ? data.p
     : (st?.packages || []).map((pkg, idx) => ({
