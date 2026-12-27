@@ -945,7 +945,28 @@
       </nav>
     </div>
   </header>
+<!-- MODE KATALOG CALON ANGGOTA (AKTIF SAAT URL MEMILIKI #katalog=) -->
+<div id="mode-katalog" class="hidden min-h-screen bg-amber-50/60 p-3 sm:p-6">
+  <div class="max-w-3xl mx-auto space-y-4">
+    <div class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white rounded-3xl p-5 shadow">
+      <h1 class="text-lg sm:text-xl font-extrabold">Katalog Paket Lebaran</h1>
+      <p id="katalog-ketua" class="text-xs sm:text-sm text-emerald-100 mt-1"></p>
+    </div>
 
+    <div class="bg-white border border-amber-200 rounded-2xl p-4 shadow-sm">
+      <label for="calon-nama" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+        Nama Lengkap Anda *
+      </label>
+      <input id="calon-nama" type="text" placeholder="Contoh: Ibu Siti Aminah"
+        class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+      <p class="text-[11px] text-slate-500 mt-1">
+        Isi nama dulu, lalu klik <b>Pilih Paket</b> untuk langsung mengirim pesan ke koordinator.
+      </p>
+    </div>
+
+    <div id="katalog-list" class="space-y-3"></div>
+  </div>
+</div>
   <main class="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6 pb-24 sm:pb-6 space-y-5 sm:space-y-6">
     <!-- ===================================================================== -->
     <!-- 1. INPUT ANGGOTA (Daftar Anggota + Form Ringkas Satu Layar + 1–365)    -->
@@ -1672,9 +1693,15 @@
               Buat pilihan paket barang di sini agar saat input/edit anggota, anggota cukup memilih paket sesuai kemampuannya.
             </p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900" id="catalogCountBadge">
-            0 Paket
-          </span>
+<div class="flex items-center gap-2">
+  <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900" id="catalogCountBadge">
+    0 Paket
+  </span>
+  <button type="button" id="btnShareCatalogWA"
+    class="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white transition">
+    📲 Bagikan Katalog WA
+  </button>
+</div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
@@ -7326,6 +7353,132 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
       }
 
     })();
+    // --- 1. KOORDINATOR: Buat link katalog berisi semua paket + profil ketua ---
+function encodeDataUntukURL(obj) {
+  const jsonStr = JSON.stringify(obj);
+  const bytes = new TextEncoder().encode(jsonStr);
+  let binary = '';
+  bytes.forEach(b => binary += String.fromCharCode(b));
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function decodeDataDariURL(encoded) {
+  try {
+    let base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+    while (base64.length % 4) base64 += '=';
+    const binary = atob(base64);
+    const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+    const jsonStr = new TextDecoder().decode(bytes);
+    return JSON.parse(jsonStr);
+  } catch (e) {
+    return null;
+  }
+}
+
+function bagikanKatalogPaket() {
+  // Ganti 'daftarPaket' dan 'profilKetua' sesuai nama variabel/localStorage di aplikasimu
+  const payload = {
+    k: profilKetua?.nama || 'Koordinator Paket',
+    w: (profilKetua?.wa || '').replace(/\D/g, ''), // pastikan format 628xxxx
+    p: daftarPaket.map((item, idx) => ({
+      no: idx + 1,
+      n: item.nama,
+      h: item.harga,
+      s: item.saranSetoran || 0,
+      i: item.isi // string atau array isi barang
+    }))
+  };
+
+  if (!payload.w) {
+    alert('Nomor WA Ketua di menu 2. Profil Ketua belum diisi.');
+    return;
+  }
+  if (!payload.p.length) {
+    alert('Daftar paket masih kosong.');
+    return;
+  }
+
+  const hashData = encodeDataUntukURL(payload);
+  const baseUrl = window.location.origin + window.location.pathname;
+  const linkKatalog = `${baseUrl}#katalog=${hashData}`;
+
+  // Salin otomatis ke clipboard & opsi buka WhatsApp
+  const pesanShare = `Assalamualaikum Ibu-ibu, berikut katalog *Paket Lebaran* dari ${payload.k}.\nSilakan klik link di bawah untuk melihat isi paket & langsung pilih:\n\n${linkKatalog}`;
+
+  if (navigator.share) {
+    navigator.share({ title: 'Katalog Paket Lebaran', text: pesanShare });
+  } else {
+    navigator.clipboard.writeText(linkKatalog).then(() => {
+      alert('Link katalog berhasil disalin! Silakan tempel di Grup/Status WA.');
+      window.open(`https://wa.me/?text=${encodeURIComponent(pesanShare)}`, '_blank');
+    });
+  }
+}
+window.addEventListener('DOMContentLoaded', () => {
+  const hash = window.location.hash;
+  if (!hash.startsWith('#katalog=')) return;
+
+  const data = decodeDataDariURL(hash.replace('#katalog=', ''));
+  if (!data || !Array.isArray(data.p)) {
+    alert('Link katalog tidak valid atau terpotong. Minta link terbaru ke koordinator.');
+    return;
+  }
+
+  // Sembunyikan tampilan utama admin (ganti '#app-admin' dengan ID container utamamu)
+  const appAdmin = document.getElementById('app-admin');
+  if (appAdmin) appAdmin.style.display = 'none';
+
+  const katalogEl = document.getElementById('mode-katalog');
+  katalogEl.classList.remove('hidden');
+  document.getElementById('katalog-ketua').textContent = `Koordinator: ${data.k}`;
+
+  const listEl = document.getElementById('katalog-list');
+  listEl.innerHTML = data.p.map(pkg => {
+    const hargaFmt = Number(pkg.h).toLocaleString('id-ID');
+    const saranFmt = Number(pkg.s || 0).toLocaleString('id-ID');
+    const isiText = Array.isArray(pkg.i) ? pkg.i.join(', ') : (pkg.i || '-');
+
+    return `
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+        <div class="flex items-start justify-between gap-2">
+          <span class="bg-amber-400 text-emerald-950 font-bold text-xs px-2.5 py-1 rounded-full">
+            Paket No. ${pkg.no}
+          </span>
+          <span class="text-emerald-800 font-bold text-base">Rp ${hargaFmt}</span>
+        </div>
+        <h2 class="font-bold text-gray-900 text-lg mt-2">${pkg.n}</h2>
+        ${pkg.s ? `<p class="text-xs text-gray-600 mt-0.5">Saran setoran: Rp ${saranFmt}</p>` : ''}
+        <p class="text-sm text-gray-700 mt-2 leading-relaxed">${isiText}</p>
+        <button onclick='pilihPaketWA(${JSON.stringify(data.w)}, ${JSON.stringify(pkg)})'
+          class="w-full mt-4 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl transition">
+          Pilih Paket No. ${pkg.no} (Kirim WA)
+        </button>
+      </div>
+    `;
+  }).join('');
+});
+
+function pilihPaketWA(noWaKetua, pkg) {
+  const inputNama = document.getElementById('calon-nama');
+  const nama = inputNama.value.trim();
+
+  if (!nama) {
+    alert('Silakan isi Nama Lengkap Anda terlebih dahulu ya.');
+    inputNama.focus();
+    return;
+  }
+
+  let waTujuan = String(noWaKetua).replace(/\D/g, '');
+  if (waTujuan.startsWith('0')) waTujuan = '62' + waTujuan.slice(1);
+
+  const hargaFmt = Number(pkg.h).toLocaleString('id-ID');
+  const pesan =
+`Assalamualaikum, saya *${nama}* berminat dengan *Paket No. ${pkg.no} — ${pkg.n}* (Harga Rp ${hargaFmt}).
+
+Mohon info pendaftarannya ya. Terima kasih.`;
+
+  window.open(`https://wa.me/${waTujuan}?text=${encodeURIComponent(pesan)}`, '_blank');
+}
   </script>
 </body>
 </html>
