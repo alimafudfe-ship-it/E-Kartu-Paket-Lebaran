@@ -7482,7 +7482,7 @@ listEl.innerHTML = packages.map((pkg, idx) => {
       </div>
     `;
   }).join('');
-  
+
 window.pilihPaketWA = function pilihPaketWA(noWaKetua, pkg) {
     const namaInput =
       document.getElementById('calon-nama') ||
@@ -7508,8 +7508,17 @@ window.pilihPaketWA = function pilihPaketWA(noWaKetua, pkg) {
     const saran = Number(pkg?.s ?? pkg?.saranSetoran ?? pkg?.defaultAmount ?? 0);
     const saranText = saran > 0 ? `\nSaran setoran: Rp ${saran.toLocaleString('id-ID')}` : '';
 
+    const cardEl =
+      document.querySelector(`[data-pkg-id="${noPaket}"]`) ||
+      document.activeElement?.closest?.('[data-pkg-id]');
+    const simInfo =
+      typeof window.getCatalogSimSummaryForCard === 'function'
+        ? window.getCatalogSimSummaryForCard(cardEl)
+        : '';
+    const simText = simInfo ? `\n${simInfo}` : '';
+
     const pesan =
-`Assalamu'alaikum, saya *${nama}* berminat mendaftar *Paket No. ${noPaket} — ${judul}* (Harga Rp ${hargaFmt})${saranText}.
+`Assalamu'alaikum, saya *${nama}* berminat mendaftar *Paket No. ${noPaket} — ${judul}* (Harga Rp ${hargaFmt})${saranText}${simText}.
 
 Mohon info pendaftarannya ya. Terima kasih.`;
 
@@ -7519,7 +7528,6 @@ Mohon info pendaftarannya ya. Terima kasih.`;
       'noopener,noreferrer'
     );
   };
-
   listEl.onclick = (e) => {
     const btn = e.target.closest('.btn-pilih-paket-wa');
     if (!btn) return;
