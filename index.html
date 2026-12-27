@@ -2235,6 +2235,16 @@
       };
 
       let shoppingScope = 'all';
+      const PROSPECT_STATUS_META = {
+        draft: { label: 'Draft', cls: 'bg-slate-100 text-slate-700' },
+        sent: { label: 'Terkirim', cls: 'bg-sky-100 text-sky-800' },
+        interested: { label: 'Minat', cls: 'bg-amber-100 text-amber-900' },
+        deal: { label: 'Deal', cls: 'bg-emerald-100 text-emerald-800' },
+        rejected: { label: 'Batal', cls: 'bg-rose-100 text-rose-700' }
+      };
+
+      let currentOfferMode = 'personal'; // 'personal' | 'grup'
+      let currentOfferListFilter = 'all'; // 'all' | 'personal' | 'grup' | 'deal'
       let currentTab = 'tab-anggota';
       let isDataAnggotaOpen = true;
       let checkedGoodsSet = new Set();
@@ -6738,16 +6748,7 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
       // =====================================================================
       // FITUR PENAWARAN PAKET (TEMPLATE WA + LINK #offer=... + PROSPEK 1-KLIK)
       // =====================================================================
-      const PROSPECT_STATUS_META = {
-        draft: { label: 'Draft', cls: 'bg-slate-100 text-slate-700' },
-        sent: { label: 'Terkirim', cls: 'bg-sky-100 text-sky-800' },
-        interested: { label: 'Minat', cls: 'bg-amber-100 text-amber-900' },
-        deal: { label: 'Deal', cls: 'bg-emerald-100 text-emerald-800' },
-        rejected: { label: 'Batal', cls: 'bg-rose-100 text-rose-700' }
-      };
 
-      let currentOfferMode = 'personal'; // 'personal' | 'grup'
-      let currentOfferListFilter = 'all'; // 'all' | 'personal' | 'grup' | 'deal'
 
       function encodeOfferPayload(obj) {
         try {
