@@ -3270,9 +3270,7 @@ document.getElementById('btnLockNow')?.addEventListener('click', () => {
         });
 
         syncLeaderProfileForm();
-        if (currentTab === 'tab-kartu') {
-          renderCardSection();
-        } else if (currentTab === 'tab-rekap') {
+        if (currentTab === 'tab-rekap') {
           renderSummary();
           renderRecapSection();
         }
@@ -3761,7 +3759,7 @@ document.getElementById('btnLockNow')?.addEventListener('click', () => {
           shoppingItems.forEach((it, idx) => {
             const qtyLabel = it.unit === 'item'
               ? `${formatQty(it.totalQty)} paket/item`
-              : `${formatQty(it.totalQty)} ${escapeHtml(it.unit)}`;
+              : `${formatQty(it.totalQty)} ${it.unit}`;
             lines.push(`${idx + 1}. ${it.displayName}: *${qtyLabel}* (${it.memberCount} org)`);
           });
         }
@@ -6279,7 +6277,7 @@ document.getElementById('btnBackupJson')?.addEventListener('click', () => {
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-        document.getElementById('menuAdminDetails')?.removeAttribute('open');
+        document.querySelector('header details')?.removeAttribute('open');
       });
 
       document.getElementById('inputRestoreJson')?.addEventListener('change', (e) => {
@@ -6791,7 +6789,6 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
       function buildOfferWaMessage(offer) {
         const cfg = FREQ_CONFIG[offer.frequency] || FREQ_CONFIG.mingguan;
         const leader = (state.leaderName || 'Koordinator Paket').trim();
-        const url = buildOfferShareUrl(offer);
         const itemsText = (offer.items && offer.items.length)
           ? offer.items.map((it) => `- ${it}`).join('\n')
           : '- Sesuai rincian paket';
@@ -6815,9 +6812,6 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
           ];
           if (offer.note) lines.push('', `Catatan: ${offer.note}`);
           lines.push(
-            '',
-            `Lihat detail penawaran lengkap:`,
-            url,
             '',
             'Bagi yang berminat atau mau tanya-tanya, silakan *balas pesan ini* atau *japri* ya!',
             '',
@@ -6843,9 +6837,6 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
           lines.push('', `Catatan: ${offer.note}`);
         }
         lines.push(
-          '',
-          `Lihat detail penawaran lengkap:`,
-          url,
           '',
           'Jika berminat, balas *YA* ya. Terima kasih!'
         );
