@@ -7351,9 +7351,10 @@ document.getElementById('qpcMemberName').textContent = member.name || '-';
         window.addEventListener('hashchange', checkAndShowPublicOfferFromHash);
         checkAndShowPublicOfferFromHash();
       }
-
+        window.__ekartuGetState = () => state;
     })();
-    // --- 1. KOORDINATOR: Buat link katalog berisi semua paket + profil ketua ---
+
+// --- 1. KOORDINATOR: Encode/Decode link katalog ---
 function encodeDataUntukURL(obj) {
   const jsonStr = JSON.stringify(obj);
   const bytes = new TextEncoder().encode(jsonStr);
@@ -7375,47 +7376,49 @@ function decodeDataDariURL(encoded) {
   }
 }
 
-function bagikanKatalogPaket() {
-  // Ganti 'daftarPaket' dan 'profilKetua' sesuai nama variabel/localStorage di aplikasimu
-  const payload = {
-    k: profilKetua?.nama || 'Koordinator Paket',
-    w: (profilKetua?.wa || '').replace(/\D/g, ''), // pastikan format 628xxxx
-    p: daftarPaket.map((item, idx) => ({
-      no: idx + 1,
-      n: item.nama,
-      h: item.harga,
-      s: item.saranSetoran || 0,
-      i: item.isi // string atau array isi barang
-    }))
-  };
+function buatPesanKatalogWA(leaderName, packages, cleanUrl) {
+  const daftarBullet = (packages || []).map((pkg, idx) => {
+    const nama = pkg.name || pkg.nama || `Paket ${idx + 1}`;
+    const harga = Number(pkg.packagePrice ?? pkg.harga ?? 0);
+    const saran = Number(pkg.defaultAmount ?? pkg.saranSetoran ?? 0);
+    const parts = [];
+    if (harga > 0) parts.push(`Harga Rp ${harga.toLocaleString('id-ID')}`);
+    if (saran > 0) parts.push(`saran setoran Rp ${saran.toLocaleString('id-ID')}`);
+    const info = parts.length ? ` (${parts.join(', ')})` : '';
+    return `- ${nama}${info}`;
+  }).join('\n');
 
-  if (!payload.w) {
-    alert('Nomor WA Ketua di menu 2. Profil Ketua belum diisi.');
-    return;
-  }
-  if (!payload.p.length) {
-    alert('Daftar paket masih kosong.');
-    return;
-  }
-
-  const hashData = encodeDataUntukURL(payload);
-  const baseUrl = window.location.origin + window.location.pathname;
-  const linkKatalog = `${baseUrl}#katalog=${hashData}`;
-
-  // Salin otomatis ke clipboard & opsi buka WhatsApp
-  const pesanShare = `Assalamualaikum Ibu-ibu, berikut katalog *Paket Lebaran* dari ${payload.k}.\nSilakan klik link di bawah untuk melihat isi paket & langsung pilih:\n\n${linkKatalog}`;
-
-  if (navigator.share) {
-    navigator.share({ title: 'Katalog Paket Lebaran', text: pesanShare });
-  } else {
-    navigator.clipboard.writeText(linkKatalog).then(() => {
-      alert('Link katalog berhasil disalin! Silakan tempel di Grup/Status WA.');
-      window.open(`https://wa.me/?text=${encodeURIComponent(pesanShare)}`, '_blank');
-    });
-  }
+  return [
+    `Assalamu'alaikum Ibu/Bapak, info Paket Lebaran — ${leaderName || 'Koordinator Paket'}:`,
+    daftarBullet,
+    `- Cek katalog lengkap: ${cleanUrl}`,
+    '',
+    'Berminat? Balas MAU atau klik paket di katalog untuk langsung WA koordinator.'
+  ].join('\n');
 }
+
+function bagikanKatalogPaket() {
+  const st = typeof window.__ekartuGetState === 'function' ? window.__ekartuGetState() : null;
+  const pkgs = Array.isArray(st?.packages) ? st.packages : [];
+  if (!pkgs.length) {
+    alert('Daftar paket masih kosong. Simpan minimal 1 paket di 3. Daftar Paket.');
+    return;
+  }
+
+  const leader = (st?.leaderName || 'Koordinator Paket').trim();
+  const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+  const pesanShare = buatPesanKatalogWA(leader, pkgs, cleanUrl);
+
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(pesanShare).catch(() => {});
+  }
+  window.open(`https://wa.me/?text=${encodeURIComponent(pesanShare)}`, '_blank', 'noopener,noreferrer');
+}
+
 window.addEventListener('DOMContentLoaded', () => {
-  const hash = window.location.hash;
+  document.getElementById('btnShareCatalogWA')?.addEventListener('click', bagikanKatalogPaket);
+
+  const hash = window.location.hash || '';
   if (!hash.startsWith('#katalog=')) return;
 
   const data = decodeDataDariURL(hash.replace('#katalog=', ''));
@@ -7424,61 +7427,40 @@ window.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // Sembunyikan tampilan utama admin (ganti '#app-admin' dengan ID container utamamu)
-  const appAdmin = document.getElementById('app-admin');
-  if (appAdmin) appAdmin.style.display = 'none';
+  document.getElementById('lockScreenOverlay')?.classList.add('hidden');
+  document.querySelector('header')?.classList.add('hidden');
+  document.querySelector('main')?.classList.add('hidden');
+  document.getElementById('mobileBottomNav')?.classList.add('hidden');
 
   const katalogEl = document.getElementById('mode-katalog');
-  katalogEl.classList.remove('hidden');
-  document.getElementById('katalog-ketua').textContent = `Koordinator: ${data.k}`;
+  katalogEl?.classList.remove('hidden');
+  const ketuaEl = document.getElementById('katalog-ketua');
+  if (ketuaEl) ketuaEl.textContent = `Koordinator: ${data.k || 'Koordinator Paket'}`;
 
   const listEl = document.getElementById('katalog-list');
-  listEl.innerHTML = data.p.map(pkg => {
-    const hargaFmt = Number(pkg.h).toLocaleString('id-ID');
-    const saranFmt = Number(pkg.s || 0).toLocaleString('id-ID');
-    const isiText = Array.isArray(pkg.i) ? pkg.i.join(', ') : (pkg.i || '-');
-
-    return `
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
-        <div class="flex items-start justify-between gap-2">
-          <span class="bg-amber-400 text-emerald-950 font-bold text-xs px-2.5 py-1 rounded-full">
-            Paket No. ${pkg.no}
-          </span>
-          <span class="text-emerald-800 font-bold text-base">Rp ${hargaFmt}</span>
+  if (listEl) {
+    listEl.innerHTML = data.p.map((pkg) => {
+      const hargaFmt = Number(pkg.h || 0).toLocaleString('id-ID');
+      const saranFmt = Number(pkg.s || 0).toLocaleString('id-ID');
+      const isiText = Array.isArray(pkg.i) ? pkg.i.join(', ') : (pkg.i || '-');
+      return `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+          <div class="flex items-start justify-between gap-2">
+            <span class="bg-amber-400 text-emerald-950 font-bold text-xs px-2.5 py-1 rounded-full">Paket No. ${pkg.no}</span>
+            <span class="text-emerald-800 font-bold text-base">Rp ${hargaFmt}</span>
+          </div>
+          <h2 class="font-bold text-gray-900 text-lg mt-2">${pkg.n}</h2>
+          ${pkg.s ? `<p class="text-xs text-gray-600 mt-0.5">Saran setoran: Rp ${saranFmt}</p>` : ''}
+          <p class="text-sm text-gray-700 mt-2 leading-relaxed">${isiText}</p>
+          <button type="button" onclick='pilihPaketWA(${JSON.stringify(data.w || '')}, ${JSON.stringify(pkg)})'
+            class="w-full mt-4 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl transition">
+            Pilih Paket No. ${pkg.no} (Kirim WA)
+          </button>
         </div>
-        <h2 class="font-bold text-gray-900 text-lg mt-2">${pkg.n}</h2>
-        ${pkg.s ? `<p class="text-xs text-gray-600 mt-0.5">Saran setoran: Rp ${saranFmt}</p>` : ''}
-        <p class="text-sm text-gray-700 mt-2 leading-relaxed">${isiText}</p>
-        <button onclick='pilihPaketWA(${JSON.stringify(data.w)}, ${JSON.stringify(pkg)})'
-          class="w-full mt-4 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl transition">
-          Pilih Paket No. ${pkg.no} (Kirim WA)
-        </button>
-      </div>
-    `;
-  }).join('');
-});
-
-function pilihPaketWA(noWaKetua, pkg) {
-  const inputNama = document.getElementById('calon-nama');
-  const nama = inputNama.value.trim();
-
-  if (!nama) {
-    alert('Silakan isi Nama Lengkap Anda terlebih dahulu ya.');
-    inputNama.focus();
-    return;
+      `;
+    }).join('');
   }
-
-  let waTujuan = String(noWaKetua).replace(/\D/g, '');
-  if (waTujuan.startsWith('0')) waTujuan = '62' + waTujuan.slice(1);
-
-  const hargaFmt = Number(pkg.h).toLocaleString('id-ID');
-  const pesan =
-`Assalamualaikum, saya *${nama}* berminat dengan *Paket No. ${pkg.no} — ${pkg.n}* (Harga Rp ${hargaFmt}).
-
-Mohon info pendaftarannya ya. Terima kasih.`;
-
-  window.open(`https://wa.me/${waTujuan}?text=${encodeURIComponent(pesan)}`, '_blank');
-}
-  </script>
+});
+</script>
 </body>
 </html>
