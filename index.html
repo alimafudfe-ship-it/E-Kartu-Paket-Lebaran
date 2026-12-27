@@ -7523,19 +7523,53 @@ window.addEventListener('DOMContentLoaded', () => {
     `;
   }).join('');
 
+window.pilihPaketWA = function pilihPaketWA(noWaKetua, pkg) {
+    const namaInput =
+      document.getElementById('calon-nama') ||
+      document.querySelector('#mode-katalog input[type="text"]');
+    const nama = (namaInput?.value || '').trim();
+
+    if (!nama) {
+      alert('Silakan isi Nama Lengkap Anda terlebih dahulu.');
+      namaInput?.focus();
+      return;
+    }
+
+    let waTujuan = String(noWaKetua || '').replace(/\D/g, '');
+    if (waTujuan.startsWith('0')) waTujuan = '62' + waTujuan.slice(1);
+    if (!waTujuan) {
+      alert('Nomor WA Koordinator belum terbaca. Isi dulu No. HP / WhatsApp Koordinator di 2. Profil Ketua lalu Simpan.');
+      return;
+    }
+
+    const noPaket = pkg?.no ?? 1;
+    const judul = pkg?.n ?? pkg?.nama ?? pkg?.name ?? 'Paket Lebaran';
+    const hargaFmt = Number(pkg?.h ?? pkg?.harga ?? pkg?.packagePrice ?? 0).toLocaleString('id-ID');
+    const saran = Number(pkg?.s ?? pkg?.saranSetoran ?? pkg?.defaultAmount ?? 0);
+    const saranText = saran > 0 ? `\nSaran setoran: Rp ${saran.toLocaleString('id-ID')}` : '';
+
+    const pesan =
+`Assalamu'alaikum, saya *${nama}* berminat mendaftar *Paket No. ${noPaket} — ${judul}* (Harga Rp ${hargaFmt})${saranText}.
+
+Mohon info pendaftarannya ya. Terima kasih.`;
+
+    window.open(
+      `https://wa.me/${waTujuan}?text=${encodeURIComponent(pesan)}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
+  };
+
   listEl.onclick = (e) => {
     const btn = e.target.closest('.btn-pilih-paket-wa');
     if (!btn) return;
+
     const idx = Number(btn.dataset.pkgIdx);
     const pkg = window.__katalogPackages?.[idx];
     if (!pkg) return;
 
     const waTujuan = String(window.__katalogWaKetua || '').replace(/\D/g, '');
-    if (!waTujuan) {
-      alert('Nomor WA Koordinator belum terbaca. Pastikan WA Ketua sudah diisi di Profil Ketua.');
-      return;
-    }
-    pilihPaketWA(waTujuan, pkg);
+    window.pilihPaketWA(waTujuan, pkg);
   };
 });
 </script>
