@@ -3118,7 +3118,7 @@ document.getElementById('btnLockNow')?.addEventListener('click', () => {
         }
       }
 
-      function syncLeaderProfileForm() {
+function syncLeaderProfileForm() {
         const inp = document.getElementById('profileLeaderNameInput');
         if (inp && document.activeElement !== inp) {
           inp.value = state.leaderName || '';
@@ -3129,7 +3129,9 @@ document.getElementById('btnLockNow')?.addEventListener('click', () => {
         }
         const badge = document.getElementById('leaderProfileSummaryBadge');
         if (badge) {
-          badge.textContent = `Ketua: ${state.leaderName || 'Koordinator Paket'}`;
+          const nama = state.leaderName || 'Koordinator Paket';
+          const wa = state.leaderWa ? ` • WA: ${state.leaderWa}` : '';
+          badge.textContent = `Ketua: ${nama}${wa}`;
         }
         renderLeaderSignatureCanvas();
       }
