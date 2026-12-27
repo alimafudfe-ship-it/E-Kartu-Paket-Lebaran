@@ -3087,6 +3087,160 @@ document.getElementById('btnLockNow')?.addEventListener('click', () => {
         }
       }
 
+function getCatalogSimUnit(freq) {
+        if (freq === 'harian') return 'hari';
+        if (freq === 'bulanan') return 'bulan';
+        return 'minggu';
+      }
+
+      function getCatalogSimStep(freq) {
+        return freq === 'bulanan' ? 1000 : 500;
+      }
+
+      function renderCatalogSimulatorHtml(pkgId, price, opts = {}) {
+        const safePrice = Math.max(0, Number(price) || 0);
+        const freq = ['harian', 'mingguan', 'bulanan'].includes(opts.freq) ? opts.freq : 'mingguan';
+        const modeCalc = opts.modeCalc === 'amount' ? 'amount' : 'count';
+        const defaultCount = freq === 'harian' ? 100 : freq === 'bulanan' ? 12 : 40;
+        const count = Math.max(1, Math.min(365, Number(opts.count) || defaultCount));
+        const step = getCatalogSimStep(freq);
+        const estAmount = Math.max(500, Math.ceil(safePrice / count / step) * step);
+        const amount = Math.max(500, Number(opts.amount) || estAmount);
+        const estCount = Math.max(1, Math.ceil(safePrice / amount));
+        const unit = getCatalogSimUnit(freq);
+
+        const summaryText =
+          modeCalc === 'amount'
+            ? `Estimasi: ±${estCount}x cicilan (${unit}) • Total ±Rp ${(estCount * amount).toLocaleString('id-ID')}`
+            : `Estimasi: ±Rp ${estAmount.toLocaleString('id-ID')}/${unit} (${count}x)`;
+
+        const freqBtnClass = (m) =>
+          m === freq
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-800 text-white'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100';
+
+        const modeBtnClass = (m) =>
+          m === modeCalc
+            ? 'px-2 py-1 rounded-md text-[10px] font-extrabold bg-amber-400 text-slate-950'
+            : 'px-2 py-1 rounded-md text-[10px] font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
+
+        return `
+          <div class="catalog-sim-box bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3 space-y-2.5"
+               data-pkg-id="${pkgId}" data-price="${safePrice}" data-freq="${freq}" data-mode-calc="${modeCalc}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex gap-1">
+                <button type="button" class="sim-freq-btn ${freqBtnClass('harian')}" data-freq="harian">Harian</button>
+                <button type="button" class="sim-freq-btn ${freqBtnClass('mingguan')}" data-freq="mingguan">Mingguan</button>
+                <button type="button" class="sim-freq-btn ${freqBtnClass('bulanan')}" data-freq="bulanan">Bulanan</button>
+              </div>
+              <div class="inline-flex gap-1">
+                <button type="button" class="sim-mode-btn ${modeBtnClass('count')}" data-mode-calc="count">Isi Cicilan (x)</button>
+                <button type="button" class="sim-mode-btn ${modeBtnClass('amount')}" data-mode-calc="amount">Isi Nominal</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block">
+                <span class="block text-[10px] font-bold text-slate-600 mb-0.5">Jumlah Cicilan (x)</span>
+                <input type="number" min="1" max="365" value="${modeCalc === 'amount' ? estCount : count}"
+                       class="sim-count-input w-full px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900" />
+              </label>
+              <label class="block">
+                <span class="block text-[10px] font-bold text-slate-600 mb-0.5">Nominal / <span class="sim-unit-label">${unit}</span> (Rp)</span>
+                <input type="number" min="500" step="500" value="${modeCalc === 'count' ? estAmount : amount}"
+                       class="sim-amount-input w-full px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900" />
+              </label>
+            </div>
+
+            <div class="sim-result text-xs font-extrabold text-emerald-950">${summaryText}</div>
+          </div>
+        `;
+      }
+
+      function refreshCatalogSimulatorBox(box, nextFreq = null, nextMode = null) {
+        if (!box) return;
+        const price = Math.max(0, Number(box.dataset.price) || 0);
+        const freq = nextFreq || box.dataset.freq || 'mingguan';
+        const modeCalc = nextMode || box.dataset.modeCalc || 'count';
+        const step = getCatalogSimStep(freq);
+        const unit = getCatalogSimUnit(freq);
+
+        const countInp = box.querySelector('.sim-count-input');
+        const amountInp = box.querySelector('.sim-amount-input');
+        const resultEl = box.querySelector('.sim-result');
+        const unitEl = box.querySelector('.sim-unit-label');
+
+        box.dataset.freq = freq;
+        box.dataset.modeCalc = modeCalc;
+        if (unitEl) unitEl.textContent = unit;
+
+        if (modeCalc === 'amount') {
+          const amount = Math.max(500, Number(amountInp?.value) || 500);
+          const estCount = Math.max(1, Math.ceil(price / amount));
+          if (countInp) countInp.value = estCount;
+          if (resultEl) {
+            resultEl.textContent = `Estimasi: ±${estCount}x cicilan (${unit}) • Total ±Rp ${(estCount * amount).toLocaleString('id-ID')}`;
+          }
+        } else {
+          const count = Math.max(1, Math.min(365, Number(countInp?.value) || 40));
+          const estAmount = Math.max(500, Math.ceil(price / count / step) * step);
+          if (countInp) countInp.value = count;
+          if (amountInp) amountInp.value = estAmount;
+          if (resultEl) {
+            resultEl.textContent = `Estimasi: ±Rp ${estAmount.toLocaleString('id-ID')}/${unit} (${count}x)`;
+          }
+        }
+
+        box.querySelectorAll('.sim-freq-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-freq') === freq;
+          btn.className = active
+            ? 'sim-freq-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-800 text-white'
+            : 'sim-freq-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100';
+        });
+
+        box.querySelectorAll('.sim-mode-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-mode-calc') === modeCalc;
+          btn.className = active
+            ? 'sim-mode-btn px-2 py-1 rounded-md text-[10px] font-extrabold bg-amber-400 text-slate-950'
+            : 'sim-mode-btn px-2 py-1 rounded-md text-[10px] font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
+        });
+      }
+
+      document.addEventListener('click', (e) => {
+        const freqBtn = e.target.closest?.('.sim-freq-btn');
+        if (freqBtn) {
+          const box = freqBtn.closest('.catalog-sim-box');
+          refreshCatalogSimulatorBox(box, freqBtn.getAttribute('data-freq'), null);
+          return;
+        }
+        const modeBtn = e.target.closest?.('.sim-mode-btn');
+        if (modeBtn) {
+          const box = modeBtn.closest('.catalog-sim-box');
+          refreshCatalogSimulatorBox(box, null, modeBtn.getAttribute('data-mode-calc'));
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        const box = e.target.closest?.('.catalog-sim-box');
+        if (!box) return;
+        if (e.target.classList.contains('sim-count-input')) {
+          refreshCatalogSimulatorBox(box, null, 'count');
+        } else if (e.target.classList.contains('sim-amount-input')) {
+          refreshCatalogSimulatorBox(box, null, 'amount');
+        }
+      });
+
+      function getCatalogSimSummaryForCard(btnOrCard) {
+        const card = btnOrCard?.closest?.('[data-pkg-id], .catalog-card, .rounded-3xl, .border') || document;
+        const box = card.querySelector?.('.catalog-sim-box');
+        if (!box) return '';
+        const freq = box.dataset.freq || 'mingguan';
+        const unit = getCatalogSimUnit(freq);
+        const count = Number(box.querySelector('.sim-count-input')?.value || 0);
+        const amount = Number(box.querySelector('.sim-amount-input')?.value || 0);
+        return `Simulasi: ${freq} • ${count}x • ±Rp ${amount.toLocaleString('id-ID')}/${unit}`;
+      }
+
       function refreshCachedSignatureImg() {
         if (!state.leaderSignature) {
           cachedSignatureImg = null;
@@ -7301,12 +7455,16 @@ window.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  listEl.innerHTML = packages.map((pkg, idx) => {
-    const hargaFmt = Number(pkg.h || 0).toLocaleString('id-ID');
+listEl.innerHTML = packages.map((pkg, idx) => {
+    const hargaNum = Number(pkg.h ?? pkg.harga ?? pkg.price ?? 0) || 0;
+    const hargaFmt = hargaNum.toLocaleString('id-ID');
     const saranFmt = Number(pkg.s || 0).toLocaleString('id-ID');
     const isiText = Array.isArray(pkg.i) ? pkg.i.join(', ') : (pkg.i || '-');
+    const simHtml = typeof window.renderCatalogSimulatorHtml === 'function'
+      ? window.renderCatalogSimulatorHtml(pkg.no ?? idx, hargaNum)
+      : '';
     return `
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200" data-pkg-id="${escapeHtml(pkg.no ?? idx)}">
         <div class="flex items-start justify-between gap-2">
           <span class="bg-amber-400 text-emerald-950 font-bold text-xs px-2.5 py-1 rounded-full">Paket No. ${escapeHtml(pkg.no)}</span>
           <span class="text-emerald-800 font-bold text-base">Rp ${hargaFmt}</span>
@@ -7314,6 +7472,9 @@ window.addEventListener('DOMContentLoaded', () => {
         <h2 class="font-bold text-gray-900 text-lg mt-2">${escapeHtml(pkg.n)}</h2>
         ${pkg.s ? `<p class="text-xs text-gray-600 mt-0.5">Saran setoran: Rp ${saranFmt}</p>` : ''}
         <p class="text-sm text-gray-700 mt-2 leading-relaxed">${escapeHtml(isiText)}</p>
+        <div class="mt-3">
+          ${simHtml}
+        </div>
         <button type="button" data-pkg-idx="${idx}"
           class="btn-pilih-paket-wa w-full mt-4 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl transition">
           Pilih Paket No. ${escapeHtml(pkg.no)} (Kirim WA)
@@ -7321,7 +7482,7 @@ window.addEventListener('DOMContentLoaded', () => {
       </div>
     `;
   }).join('');
-
+  
 window.pilihPaketWA = function pilihPaketWA(noWaKetua, pkg) {
     const namaInput =
       document.getElementById('calon-nama') ||
