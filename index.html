@@ -7440,7 +7440,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   const st = typeof window.__ekartuGetState === 'function' ? window.__ekartuGetState() : null;
   const leaderName = data?.k || st?.leaderName || 'Koordinator Paket';
-  const waKetua = (data?.w || st?.leaderWa || st?.wa || '').replace(/\D/g, '');
+  const waKetua = String(data?.w || st?.leaderWa || st?.wa || '').replace(/\D/g, '');
   const packages = Array.isArray(data?.p)
     ? data.p
     : (st?.packages || []).map((pkg, idx) => ({
@@ -7451,37 +7451,62 @@ window.addEventListener('DOMContentLoaded', () => {
         i: pkg.items || pkg.isi || '-'
       }));
 
+  const escapeHtml = (val) => String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
   const ketuaEl = document.getElementById('katalog-ketua');
   if (ketuaEl) ketuaEl.textContent = `Koordinator: ${leaderName}`;
 
+  window.__katalogWaKetua = waKetua;
+  window.__katalogPackages = packages;
+
   const listEl = document.getElementById('katalog-list');
-  if (listEl) {
-    if (!packages.length) {
-      listEl.innerHTML = `<div class="bg-white rounded-2xl p-4 text-sm text-gray-600 border">Belum ada paket yang tampil.</div>`;
+  if (!listEl) return;
+
+  if (!packages.length) {
+    listEl.innerHTML = `<div class="bg-white rounded-2xl p-4 text-sm text-gray-600 border">Belum ada paket yang tampil.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = packages.map((pkg, idx) => {
+    const hargaFmt = Number(pkg.h || 0).toLocaleString('id-ID');
+    const saranFmt = Number(pkg.s || 0).toLocaleString('id-ID');
+    const isiText = Array.isArray(pkg.i) ? pkg.i.join(', ') : (pkg.i || '-');
+    return `
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+        <div class="flex items-start justify-between gap-2">
+          <span class="bg-amber-400 text-emerald-950 font-bold text-xs px-2.5 py-1 rounded-full">Paket No. ${escapeHtml(pkg.no)}</span>
+          <span class="text-emerald-800 font-bold text-base">Rp ${hargaFmt}</span>
+        </div>
+        <h2 class="font-bold text-gray-900 text-lg mt-2">${escapeHtml(pkg.n)}</h2>
+        ${pkg.s ? `<p class="text-xs text-gray-600 mt-0.5">Saran setoran: Rp ${saranFmt}</p>` : ''}
+        <p class="text-sm text-gray-700 mt-2 leading-relaxed">${escapeHtml(isiText)}</p>
+        <button type="button" data-pkg-idx="${idx}"
+          class="btn-pilih-paket-wa w-full mt-4 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl transition">
+          Pilih Paket No. ${escapeHtml(pkg.no)} (Kirim WA)
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  listEl.onclick = (e) => {
+    const btn = e.target.closest('.btn-pilih-paket-wa');
+    if (!btn) return;
+    const idx = Number(btn.dataset.pkgIdx);
+    const pkg = window.__katalogPackages?.[idx];
+    if (!pkg) return;
+
+    const waTujuan = String(window.__katalogWaKetua || '').replace(/\D/g, '');
+    if (!waTujuan) {
+      alert('Nomor WA Koordinator belum terbaca. Pastikan WA Ketua sudah diisi di Profil Ketua.');
       return;
     }
-
-    listEl.innerHTML = packages.map((pkg) => {
-      const hargaFmt = Number(pkg.h || 0).toLocaleString('id-ID');
-      const saranFmt = Number(pkg.s || 0).toLocaleString('id-ID');
-      const isiText = Array.isArray(pkg.i) ? pkg.i.join(', ') : (pkg.i || '-');
-      return `
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
-          <div class="flex items-start justify-between gap-2">
-            <span class="bg-amber-400 text-emerald-950 font-bold text-xs px-2.5 py-1 rounded-full">Paket No. ${pkg.no}</span>
-            <span class="text-emerald-800 font-bold text-base">Rp ${hargaFmt}</span>
-          </div>
-          <h2 class="font-bold text-gray-900 text-lg mt-2">${pkg.n}</h2>
-          ${pkg.s ? `<p class="text-xs text-gray-600 mt-0.5">Saran setoran: Rp ${saranFmt}</p>` : ''}
-          <p class="text-sm text-gray-700 mt-2 leading-relaxed">${isiText}</p>
-          <button type="button" onclick='pilihPaketWA(${JSON.stringify(waKetua)}, ${JSON.stringify(pkg)})'
-            class="w-full mt-4 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl transition">
-            Pilih Paket No. ${pkg.no} (Kirim WA)
-          </button>
-        </div>
-      `;
-    }).join('');
-  }
+    pilihPaketWA(waTujuan, pkg);
+  };
 });
 </script>
 </body>
