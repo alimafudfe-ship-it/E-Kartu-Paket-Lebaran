@@ -45,6 +45,27 @@
       #tab-rekap {
         display: block !important;
       }
+      #tab-rekap table {
+    width: 100%;
+    border-collapse: collapse;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  #tab-rekap thead {
+    display: table-header-group;
+  }
+
+  #tab-rekap tr,
+  #tab-rekap .report-total-row {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .rekap-summary-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
       .shadow-sm,
       .shadow-md,
       .shadow-lg {
