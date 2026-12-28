@@ -1713,7 +1713,7 @@
   </span>
   <button type="button" id="btnShareCatalogWA"
     class="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white transition">
-    📲 Bagikan Paket Katalog KE WA
+    📲 Bagikan Paket Katalog Ke WA
   </button>
 </div>
         </div>
@@ -5896,7 +5896,17 @@ document.getElementById('btnViewGridCalendar')?.addEventListener('click', () => 
             state.members[idx] = { ...state.members[idx], leaderName: nameVal };
           }
         }
-
+const waInput =
+      document.getElementById('profileLeaderWaInput') ||
+      document.getElementById('leaderWaInput') ||
+      document.getElementById('waKetuaInput');
+    if (waInput) {
+      const waRaw = (waInput.value || '').trim();
+      const waDigits = waRaw.replace(/\D/g, '');
+      const waNorm = waDigits.startsWith('0') ? '62' + waDigits.slice(1) : waDigits;
+      state.leaderWa = waNorm || waRaw;
+      state.ketuaWa = state.leaderWa;
+    }
         saveState();
         refreshCachedSignatureImg();
         renderAll();
