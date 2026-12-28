@@ -5906,13 +5906,26 @@ const waInput =
       const waNorm = waDigits.startsWith('0') ? '62' + waDigits.slice(1) : waDigits;
       state.leaderWa = waNorm || waRaw;
       state.ketuaWa = state.leaderWa;
+      localStorage.setItem('ekartu_wa_ketua', state.leaderWa);
     }
         saveState();
         refreshCachedSignatureImg();
         renderAll();
         alert(`Profil ketua & TTD "${nameVal}" berhasil disimpan.`);
       });
-
+setTimeout(() => {
+        const waInput =
+          document.getElementById('profileLeaderWaInput') ||
+          document.getElementById('leaderWaInput') ||
+          document.getElementById('waKetuaInput');
+        const savedWa =
+          (typeof state !== 'undefined' && (state.leaderWa || state.ketuaWa)) ||
+          localStorage.getItem('ekartu_wa_ketua') ||
+          '';
+        if (waInput && savedWa && !waInput.value.trim()) {
+          waInput.value = savedWa;
+        }
+      }, 250);
       document.querySelectorAll('.recap-scope-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           shoppingScope = btn.getAttribute('data-scope') || 'all';
