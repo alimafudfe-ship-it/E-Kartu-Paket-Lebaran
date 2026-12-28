@@ -8023,21 +8023,30 @@ Mohon info pendaftarannya ya. Terima kasih.`;
 
   window.__openAdminGen = openBox;
 
-  const ensureFallbackButton = () => {
-    const closeBtn = document.getElementById('btnCloseLicenseModal');
-    if (!closeBtn || document.getElementById('btnForceAdminGen')) return;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'btnForceAdminGen';
-    btn.textContent = 'Admin';
-    btn.className = 'px-2.5 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-[11px] shrink-0';
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      openBox();
-    });
-    closeBtn.parentElement?.insertBefore(btn, closeBtn);
+  const isVisible = (el) => {
+    if (!el) return false;
+    const cs = getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && !el.classList.contains('hidden');
   };
+
+  document.addEventListener('pointerdown', (e) => {
+    const el = e.target instanceof Element ? e.target : e.target?.parentElement;
+    if (!el) return;
+
+    const modal = document.getElementById('licenseModal');
+    if (!modal || !isVisible(modal) || !modal.contains(el)) return;
+    if (el.closest('#adminLicenseGeneratorBox, #btnForceAdminGen, #btnCloseLicenseModal, button, input, select, textarea, a')) return;
+
+    clicks++;
+    clearTimeout(timer);
+    timer = setTimeout(() => { clicks = 0; }, 4000);
+    console.debug('[Admin5x]', clicks);
+
+    if (clicks >= 5) {
+      clicks = 0;
+      openBox();
+    }
+  }, true);
 
   document.addEventListener('click', (e) => {
     const el = e.target instanceof Element ? e.target : e.target?.parentElement;
@@ -8050,20 +8059,6 @@ Mohon info pendaftarannya ya. Terima kasih.`;
         planKey = p;
         const lbl = document.getElementById('adminSelectedPlanLabel');
         if (lbl) lbl.textContent = PLAN_META[p].label;
-      }
-    }
-
-    const modal = document.getElementById('licenseModal');
-    const isModalVisible = modal && getComputedStyle(modal).display !== 'none' && !modal.classList.contains('hidden');
-    if (isModalVisible && modal.contains(el)) {
-      if (!el.closest('#adminLicenseGeneratorBox, #btnForceAdminGen, #btnCloseLicenseModal')) {
-        clicks++;
-        clearTimeout(timer);
-        timer = setTimeout(() => { clicks = 0; }, 4000);
-        if (clicks >= 5) {
-          clicks = 0;
-          openBox();
-        }
       }
     }
 
@@ -8089,16 +8084,6 @@ Mohon info pendaftarannya ya. Terima kasih.`;
       }
     }
   }, true);
-
-  document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.altKey && e.key.toLowerCase() === 'g') {
-      openBox();
-    }
-  });
-
-  const obs = new MutationObserver(ensureFallbackButton);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-  window.addEventListener('DOMContentLoaded', ensureFallbackButton);
 })();
 </script>
 </body>
