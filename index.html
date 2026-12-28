@@ -7760,139 +7760,142 @@ Mohon info pendaftarannya ya. Terima kasih.`;
 })();
 </script>
 <script>
-    (function () {
-      const PLAN_META = {
-        monthly: { label: 'Bulanan (30 Hari)', code: 'M' },
-        yearly: { label: 'Tahunan (365 Hari)', code: 'Y' }
-      };
+  (function () {
+    const PLAN_META = {
+      monthly: { label: 'Bulanan (30 Hari)', code: 'M' },
+      yearly: { label: 'Tahunan (365 Hari)', code: 'Y' }
+    };
 
-      let adminPlan = 'yearly';
-      let tapCount = 0;
-      let tapTimer = null;
+    const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let adminPlan = 'yearly';
+    let tapCount = 0;
+    let tapTimer = null;
 
-      function syncAdminPlanLabel() {
-        const el = document.getElementById('adminSelectedPlanLabel');
-        if (el) el.textContent = (PLAN_META[adminPlan] || PLAN_META.yearly).label;
-      }
-
-      function hashCode(str) {
-        let h = 2166136261;
-        for (let i = 0; i < str.length; i += 1) {
-          h ^= str.charCodeAt(i);
-          h = Math.imul(h, 16777619);
-        }
-        return (h >>> 0).toString(36).toUpperCase().padStart(6, '0').slice(-6);
-      }
-
-      document.addEventListener('click', (e) => {
-        const target = e.target;
-        if (!(target instanceof Element)) return;
-
-        const card = target.closest('.license-plan-card[data-plan]');
-        if (card) {
-          const p = card.getAttribute('data-plan');
-          if (p === 'monthly' || p === 'yearly') {
-            adminPlan = p;
-            syncAdminPlanLabel();
-          }
-          return;
-        }
-
-        const modal = target.closest('#licenseModal');
-        const deviceEl = modal?.querySelector('#deviceIdDisplay');
-        const deviceBox = deviceEl?.closest('.bg-rose-50\\/70, .border-rose-200\\/80') || deviceEl?.parentElement;
-        if (deviceBox && deviceBox.contains(target) && !target.closest('#btnCopyDeviceId')) {
-          tapCount += 1;
-          clearTimeout(tapTimer);
-          tapTimer = setTimeout(() => { tapCount = 0; }, 2500);
-
-          if (tapCount >= 5) {
-            tapCount = 0;
-            const box = document.getElementById('adminLicenseGeneratorBox');
-            const input = document.getElementById('adminTargetDeviceInput');
-            if (box) {
-              box.classList.remove('hidden');
-              box.classList.add('block');
-              syncAdminPlanLabel();
-              if (input && !input.value.trim() && deviceEl) {
-                const id = deviceEl.textContent.trim();
-                if (id && !id.includes('XXXX')) input.value = id;
-              }
-              input?.focus();
-            }
-          }
-          return;
-        }
-
-        if (target.closest('#btnHideAdminGenerator')) {
-          const box = document.getElementById('adminLicenseGeneratorBox');
-          box?.classList.add('hidden');
-          box?.classList.remove('block');
-          return;
-        }
-
-        if (target.closest('#btnGenerateAdminCode')) {
-          const input = document.getElementById('adminTargetDeviceInput');
-          const row = document.getElementById('adminGeneratedCodeRow');
-          const out = document.getElementById('adminGeneratedCodeOutput');
-          const devId = (input?.value || '').trim().toUpperCase();
-          if (!devId) {
-            input?.focus();
-            return;
-          }
-          const meta = PLAN_META[adminPlan] || PLAN_META.yearly;
-          const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-          const code = typeof window.generateLicenseCode === 'function'
-            ? window.generateLicenseCode(devId, adminPlan)
-            : `EPL-${meta.code}-${ymd}-${hashCode(`${devId}|${adminPlan}|EPL_SECRET_2026`)}`;
-
-          if (out && row) {
-            out.value = code;
-            row.classList.remove('hidden');
-            row.classList.add('flex');
-          }
-          return;
-        }
-
-        if (target.closest('#btnCopyAdminCode')) {
-          const out = document.getElementById('adminGeneratedCodeOutput');
-          const btn = target.closest('#btnCopyAdminCode');
-          if (!out?.value) return;
-          navigator.clipboard?.writeText(out.value).catch(() => {});
-          if (btn) {
-            const prev = btn.textContent;
-            btn.textContent = 'Tersalin';
-            setTimeout(() => { btn.textContent = prev; }, 1200);
-          }
-        }
-      }, true);
-
-      syncAdminPlanLabel();
-    })();
-  </script>
-<script>
-window.addEventListener('DOMContentLoaded', () => {
-  const eplModal = document.getElementById('licenseModal');
-  const eplBox = document.getElementById('adminLicenseGeneratorBox');
-  if (!eplModal || !eplBox) return;
-
-  let eplTaps = 0;
-  let eplTimer = null;
-
-  eplModal.addEventListener('click', (ev) => {
-    if (ev.target.closest('button, input, a, label, #adminLicenseGeneratorBox')) return;
-    eplTaps += 1;
-    clearTimeout(eplTimer);
-    eplTimer = setTimeout(() => { eplTaps = 0; }, 2500);
-
-    if (eplTaps >= 5) {
-      eplTaps = 0;
-      eplBox.classList.remove('hidden');
-      eplBox.style.display = 'block';
-      eplBox.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    function syncAdminPlanLabel() {
+      const el = document.getElementById('adminSelectedPlanLabel');
+      if (el) el.textContent = (PLAN_META[adminPlan] || PLAN_META.yearly).label;
     }
-  });
-});
+
+    function checksumChar(seed) {
+      let sum = 0;
+      for (let i = 0; i < seed.length; i += 1) {
+        sum = (sum * 31 + seed.charCodeAt(i) * (i + 3)) % 9973;
+      }
+      return ALPHABET[sum % ALPHABET.length];
+    }
+
+    function buildActivationCode(deviceId, planKey, ymd) {
+      if (typeof window.generateLicenseCode === 'function') {
+        return String(window.generateLicenseCode(deviceId, planKey) || '').trim().toUpperCase();
+      }
+      const meta = PLAN_META[planKey] || PLAN_META.yearly;
+      const cleanDev = String(deviceId || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+      const cleanDate = String(ymd || '').replace(/[^0-9]/g, '');
+      const base = `${cleanDev}|${meta.code}|${cleanDate}`;
+
+      let h1 = 2166136261;
+      let h2 = 1315423911;
+      for (let i = 0; i < base.length; i += 1) {
+        const ch = base.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 16777619);
+        h2 = ((h2 << 5) + h2 + ch) >>> 0;
+      }
+
+      let body = '';
+      let mix = ((h1 >>> 0) ^ (h2 >>> 0)) >>> 0;
+      for (let i = 0; i < 5; i += 1) {
+        body += ALPHABET[mix % ALPHABET.length];
+        mix = (Math.imul(mix, 1664525) + 1013904223 + i * 97) >>> 0;
+      }
+
+      const chk = checksumChar(cleanDev + meta.code + cleanDate + body);
+      return `EPL-${meta.code}-${cleanDate}-${body}${chk}`;
+    }
+
+    function showGeneratorBox(deviceEl) {
+      const box = document.getElementById('adminLicenseGeneratorBox');
+      const input = document.getElementById('adminTargetDeviceInput');
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.style.display = 'block';
+      syncAdminPlanLabel();
+      if (input && !input.value.trim() && deviceEl) {
+        const id = deviceEl.textContent.trim();
+        if (id && !id.includes('XXXX')) input.value = id;
+      }
+      box.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+
+    document.addEventListener('click', (e) => {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+
+      const card = target.closest('.license-plan-card[data-plan]');
+      if (card) {
+        const p = card.getAttribute('data-plan');
+        if (p === 'monthly' || p === 'yearly') {
+          adminPlan = p;
+          syncAdminPlanLabel();
+        }
+        return;
+      }
+
+      const modal = target.closest('#licenseModal');
+      if (modal && !target.closest('button, input, a, label, #adminLicenseGeneratorBox')) {
+        tapCount += 1;
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => { tapCount = 0; }, 2500);
+        if (tapCount >= 5) {
+          tapCount = 0;
+          showGeneratorBox(modal.querySelector('#deviceIdDisplay'));
+        }
+        return;
+      }
+
+      if (target.closest('#btnHideAdminGenerator')) {
+        const box = document.getElementById('adminLicenseGeneratorBox');
+        if (box) {
+          box.classList.add('hidden');
+          box.style.display = '';
+        }
+        return;
+      }
+
+      if (target.closest('#btnGenerateAdminCode')) {
+        const input = document.getElementById('adminTargetDeviceInput');
+        const row = document.getElementById('adminGeneratedCodeRow');
+        const out = document.getElementById('adminGeneratedCodeOutput');
+        const devId = (input?.value || '').trim().toUpperCase();
+        if (!devId) {
+          input?.focus();
+          return;
+        }
+        const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        const code = buildActivationCode(devId, adminPlan, ymd);
+        if (out && row) {
+          out.value = code;
+          row.classList.remove('hidden');
+          row.classList.add('flex');
+        }
+        return;
+      }
+
+      if (target.closest('#btnCopyAdminCode')) {
+        const out = document.getElementById('adminGeneratedCodeOutput');
+        const btn = target.closest('#btnCopyAdminCode');
+        if (!out?.value) return;
+        navigator.clipboard?.writeText(out.value).catch(() => {});
+        if (btn) {
+          const prev = btn.textContent;
+          btn.textContent = 'Tersalin';
+          setTimeout(() => { btn.textContent = prev; }, 1200);
+        }
+      }
+    }, true);
+
+    window.addEventListener('DOMContentLoaded', syncAdminPlanLabel);
+  })();
 </script>
 </body>
 </html>
