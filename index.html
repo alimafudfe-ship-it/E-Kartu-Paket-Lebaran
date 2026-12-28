@@ -5672,7 +5672,7 @@ if (btnLabel) {
         }
       }
 
-      ensureMemberNumbers();
+ensureMemberNumbers();
       function renderAll() {
         updateQuickTodayCard();
         renderCatalogPackages(document.getElementById('packageLabelInput')?.value || '');
@@ -5686,12 +5686,23 @@ if (btnLabel) {
         updateLicenseHeaderBadge();
         if (typeof renderOfferPackageSelect === 'function') renderOfferPackageSelect();
         if (typeof renderProspectList === 'function') renderProspectList();
+        const waEl = document.getElementById('profileLeaderWaInput');
+        const savedWa = state.leaderWa || state.ketuaWa || localStorage.getItem('ekartu_wa_ketua') || '';
+        if (waEl && savedWa && waEl.value !== savedWa) waEl.value = savedWa;
       }
+
       // Event Listeners
       document.querySelectorAll('.main-tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => setActiveTab(btn.getAttribute('data-tab') || 'tab-anggota', true));
+        btn.addEventListener('click', () => {
+          const targetTab = btn.getAttribute('data-tab') || 'tab-anggota';
+          setActiveTab(targetTab, true);
+          if (/profil|leader|ketua/i.test(targetTab)) {
+            const waEl = document.getElementById('profileLeaderWaInput');
+            const savedWa = state.leaderWa || state.ketuaWa || localStorage.getItem('ekartu_wa_ketua') || '';
+            if (waEl && savedWa) waEl.value = savedWa;
+          }
+        });
       });
-
       document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
         btn.addEventListener('click', () => setActiveTab(btn.getAttribute('data-jump-tab') || 'tab-anggota', true));
       });
