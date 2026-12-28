@@ -35,7 +35,9 @@
   #tab-ketua,
   #tab-paket,
   #mobileBottomNav,
-  .no-print {
+  .no-print,
+  .rekap-summary-card,
+  #recapSection > .grid:first-child {
     display: none !important;
   }
 
@@ -57,6 +59,17 @@
   #tab-rekap,
   #tab-rekap * {
     overflow: visible !important;
+  }
+
+  #recapSection,
+  #recapSection > div,
+  #recapSection .grid > div {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
 
   #recapSection h2,
@@ -88,8 +101,7 @@
   }
 
   #tab-rekap tr,
-  #tab-rekap .report-total-row,
-  .rekap-summary-card {
+  #tab-rekap .report-total-row {
     break-inside: avoid;
     page-break-inside: avoid;
   }
@@ -99,29 +111,6 @@
     padding-top: 4px !important;
     padding-bottom: 4px !important;
     font-size: 11px !important;
-  }
-
-  .shadow-sm,
-  .shadow-md,
-  .shadow-lg {
-    box-shadow: none !important;
-  }
-
-  #recapSection,
-  #recapSection > div,
-  #recapSection .grid > div {
-    background: #FFFFFF !important;
-    border: 1.5px solid #334155 !important;
-    border-radius: 10px !important;
-    box-shadow: none !important;
-  }
-
-  .report-grid-table {
-    border: 1.5px solid #1E293B !important;
-  }
-
-  .report-grid-table th,
-  .report-grid-table td {
     border: 1px solid #334155 !important;
     color: #0F172A !important;
   }
@@ -130,21 +119,26 @@
     background-color: #E2E8F0 !important;
     border-top: 2px solid #0F172A !important;
   }
-}
-    
 
-    /* Mobile-First Emak-Emak Friendly Touch Targets & Layout */
-    @media (max-width: 640px) {
-      button, select, input[type="text"], input[type="number"], input[type="date"], input[type="tel"] {
-        min-height: 44px;
-      }
-      .slot-btn {
-        min-height: 46px !important;
-      }
-    }
-    .bottom-nav-shadow {
-      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
-    }
+  .shadow-sm,
+  .shadow-md,
+  .shadow-lg {
+    box-shadow: none !important;
+  }
+}
+
+/* Mobile-First Emak-Emak Friendly Touch Targets & Layout */
+@media (max-width: 640px) {
+  button, select, input[type="text"], input[type="number"], input[type="date"], input[type="tel"] {
+    min-height: 44px;
+  }
+  .slot-btn {
+    min-height: 46px !important;
+  }
+}
+.bottom-nav-shadow {
+  box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+}
   </style>
   <link rel="icon" href="data:,">
 </head>
