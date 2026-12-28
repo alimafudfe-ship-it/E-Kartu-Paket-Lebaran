@@ -5114,7 +5114,7 @@ function buildWaMessage(member) {
               <div class="pt-3 border-t flex items-end justify-between gap-3 text-[10px] font-semibold" style="border-color: ${theme.boxBorder}; color: ${theme.textMuted};">
                 <div class="space-y-1">
                   <div>Penanggung Jawab Paket Lebaran: <strong style="color: ${theme.textDark};">${escapeHtml(leaderLabel)}</strong></div>
-                  <div>Tanggal: ${todayIso()} • Dokumen Bukti Resmi</div>
+                  <div>Tanggal: ${formatDateDMY(todayIso())} • Dokumen Bukti Resmi</div>
                 </div>
                 <div class="text-right shrink-0">
                   ${
@@ -7930,6 +7930,29 @@ Mohon info pendaftarannya ya. Terima kasih.`;
 </script>
 <script>
 (() => {
+  function formatDateDMY(value) {
+  if (!value) return '';
+  const str = String(value).trim();
+
+  // Cocok untuk format YYYY-MM-DD (mis. 2026-12-28)
+  const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (isoMatch) {
+    return `${isoMatch[3]}-${isoMatch[2]}-${isoMatch[1]}`;
+  }
+
+  // Jika sudah DD-MM-YYYY
+  if (/^\d{2}-\d{2}-\d{4}$/.test(str)) {
+    return str;
+  }
+
+  const dt = new Date(str);
+  if (Number.isNaN(dt.getTime())) return str;
+  const dd = String(dt.getDate()).padStart(2, '0');
+  const mm = String(dt.getMonth() + 1).padStart(2, '0');
+  const yyyy = dt.getFullYear();
+  return `${dd}-${mm}-${yyyy}`;
+}
+window.formatDateDMY = formatDateDMY;
   const REQUIRED_CLICKS = 5;
   const WINDOW_MS = 2500;
   const DEVICE_KEY = 'epl_device_id_v1';
