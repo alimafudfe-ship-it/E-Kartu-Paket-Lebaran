@@ -24,7 +24,7 @@
       border-top: 2px solid #475569;
       font-weight: 800;
     }
-    @media print {
+@media print {
       header,
       #tab-anggota,
       #tab-ketua,
@@ -45,27 +45,28 @@
       #tab-rekap {
         display: block !important;
       }
+      #tab-rekap * {
+        overflow: visible !important;
+      }
       #tab-rekap table {
-    width: 100%;
-    border-collapse: collapse;
-    break-inside: auto;
-    page-break-inside: auto;
-  }
-
-  #tab-rekap thead {
-    display: table-header-group;
-  }
-
-  #tab-rekap tr,
-  #tab-rekap .report-total-row {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .rekap-summary-card {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
+        width: 100%;
+        border-collapse: collapse;
+        break-inside: auto;
+        page-break-inside: auto;
+      }
+      #tab-rekap thead {
+        display: table-header-group;
+      }
+      #tab-rekap tr,
+      #tab-rekap .report-total-row {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .rekap-summary-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
       .shadow-sm,
       .shadow-md,
       .shadow-lg {
