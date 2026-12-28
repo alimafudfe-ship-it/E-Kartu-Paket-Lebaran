@@ -7870,26 +7870,29 @@ Mohon info pendaftarannya ya. Terima kasih.`;
       syncAdminPlanLabel();
     })();
   </script>
-  <script>
-(() => {
-  let tap = 0, timer = null;
-  document.addEventListener('click', (e) => {
-    const modal = document.getElementById('licenseModal');
-    const box = document.getElementById('adminLicenseGeneratorBox');
-    if (!modal || !box || !modal.contains(e.target)) return;
-    if (e.target.closest('button, input, a, label')) return;
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const eplModal = document.getElementById('licenseModal');
+  const eplBox = document.getElementById('adminLicenseGeneratorBox');
+  if (!eplModal || !eplBox) return;
 
-    tap++;
-    clearTimeout(timer);
-    timer = setTimeout(() => (tap = 0), 2500);
-    if (tap >= 5) {
-      tap = 0;
-      box.classList.remove('hidden');
-      box.style.display = 'block';
-      box.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  let eplTaps = 0;
+  let eplTimer = null;
+
+  eplModal.addEventListener('click', (ev) => {
+    if (ev.target.closest('button, input, a, label, #adminLicenseGeneratorBox')) return;
+    eplTaps += 1;
+    clearTimeout(eplTimer);
+    eplTimer = setTimeout(() => { eplTaps = 0; }, 2500);
+
+    if (eplTaps >= 5) {
+      eplTaps = 0;
+      eplBox.classList.remove('hidden');
+      eplBox.style.display = 'block';
+      eplBox.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
   });
-})();
+});
 </script>
 </body>
 </html>
