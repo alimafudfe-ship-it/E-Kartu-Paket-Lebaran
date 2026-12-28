@@ -37,7 +37,10 @@
   #mobileBottomNav,
   .no-print,
   .rekap-summary-card,
-  #recapSection > .grid:first-child {
+  #recapSection > .grid:first-child,
+  #tab-rekap .grid.grid-cols-2,
+  #tab-rekap [class*="grid-cols-2"],
+  #tab-rekap [class*="grid-cols-4"] {
     display: none !important;
   }
 
@@ -138,7 +141,9 @@
 }
 .bottom-nav-shadow {
   box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
-}  </style>
+}
+
+</style>
   <link rel="icon" href="data:,">
 </head>
 <body class="bg-amber-50/60 text-slate-800 min-h-screen">
