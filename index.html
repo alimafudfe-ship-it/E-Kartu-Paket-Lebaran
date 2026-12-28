@@ -7950,154 +7950,131 @@ Mohon info pendaftarannya ya. Terima kasih.`;
   })();
 </script>
 <script>
-  (function () {
-    const PLAN_META = {
-      monthly: { label: 'Bulanan (30 Hari)', code: 'M' },
-      yearly: { label: 'Tahunan (365 Hari)', code: 'Y' }
-    };
+(() => {
+  const PLAN_META = {
+    monthly: { label: 'Bulanan (30 Hari)', code: 'M' },
+    yearly: { label: 'Tahunan (365 Hari)', code: 'Y' }
+  };
+  const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let planKey = 'yearly';
+  let clicks = 0;
+  let timer = null;
 
-    const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let adminPlan = 'yearly';
-    let tapCount = 0;
-    let tapTimer = null;
+  const ymdLocal = () => {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  };
 
-    function syncAdminPlanLabel() {
-      const el = document.getElementById('adminSelectedPlanLabel');
-      if (el) el.textContent = (PLAN_META[adminPlan] || PLAN_META.yearly).label;
+  const checksum = (seed) => {
+    let sum = 0;
+    for (let i = 0; i < seed.length; i++) sum = (sum * 31 + seed.charCodeAt(i) * (i + 3)) % 9973;
+    return ALPHABET[sum % ALPHABET.length];
+  };
+
+  const makeCode = (devId, pKey, ymd) => {
+    if (typeof window.generateLicenseCode === 'function') {
+      const res = String(window.generateLicenseCode(devId, pKey, ymd) || '').trim().toUpperCase();
+      if (res) return res;
     }
-
-    function checksumChar(seed) {
-      let sum = 0;
-      for (let i = 0; i < seed.length; i += 1) {
-        sum = (sum * 31 + seed.charCodeAt(i) * (i + 3)) % 9973;
-      }
-      return ALPHABET[sum % ALPHABET.length];
+    const meta = PLAN_META[pKey] || PLAN_META.yearly;
+    const cleanDev = String(devId || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+    const cleanDate = String(ymd || '').replace(/\D/g, '');
+    const base = `${cleanDev}|${meta.code}|${cleanDate}`;
+    let h1 = 2166136261, h2 = 1315423911;
+    for (let i = 0; i < base.length; i++) {
+      const ch = base.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 16777619);
+      h2 = ((h2 << 5) + h2 + ch) >>> 0;
     }
-
-    function buildActivationCode(deviceId, planKey, ymd) {
-      if (typeof window.generateLicenseCode === 'function') {
-        return String(window.generateLicenseCode(deviceId, planKey, ymd) || '').trim().toUpperCase();
-      }
-      if (typeof window.generateExpectedActivationCode === 'function') {
-        return String(window.generateExpectedActivationCode(deviceId, planKey, ymd) || '').trim().toUpperCase();
-      }
-
-      const meta = PLAN_META[planKey] || PLAN_META.yearly;
-      const cleanDev = String(deviceId || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
-      const cleanDate = String(ymd || '').replace(/[^0-9]/g, '');
-      const base = `${cleanDev}|${meta.code}|${cleanDate}`;
-
-      let h1 = 2166136261;
-      let h2 = 1315423911;
-      for (let i = 0; i < base.length; i += 1) {
-        const ch = base.charCodeAt(i);
-        h1 ^= ch;
-        h1 = Math.imul(h1, 16777619);
-        h2 = ((h2 << 5) + h2 + ch) >>> 0;
-      }
-
-      let body = '';
-      let mix = ((h1 >>> 0) ^ (h2 >>> 0)) >>> 0;
-      for (let i = 0; i < 5; i += 1) {
-        body += ALPHABET[mix % ALPHABET.length];
-        mix = (Math.imul(mix, 1664525) + 1013904223 + i * 97) >>> 0;
-      }
-
-      const chk = checksumChar(cleanDev + meta.code + cleanDate + body);
-      return `EPL-${meta.code}-${cleanDate}-${body}${chk}`;
+    let body = '', mix = (h1 ^ h2) >>> 0;
+    for (let i = 0; i < 5; i++) {
+      body += ALPHABET[mix % ALPHABET.length];
+      mix = (Math.imul(mix, 1664525) + 1013904223 + i * 97) >>> 0;
     }
+    return `EPL-${meta.code}-${cleanDate}-${body}${checksum(cleanDev + meta.code + cleanDate + body)}`;
+  };
 
-    function showGeneratorBox(deviceEl) {
-      const box = document.getElementById('adminLicenseGeneratorBox');
-      const input = document.getElementById('adminTargetDeviceInput');
-      if (!box) return;
-      box.classList.remove('hidden');
+  const openBox = () => {
+    const modal = document.getElementById('licenseModal');
+    const box = document.getElementById('adminLicenseGeneratorBox');
+    const devDisp = document.getElementById('deviceIdDisplay');
+    const targetInp = document.getElementById('adminTargetDeviceInput');
+    const lbl = document.getElementById('adminSelectedPlanLabel');
+
+    if (modal) {
+      modal.classList.remove('hidden', 'is-hidden', 'd-none');
+      modal.style.setProperty('display', 'flex', 'important');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+    if (box) {
+      box.classList.remove('hidden', 'is-hidden', 'd-none');
       box.style.setProperty('display', 'block', 'important');
-      syncAdminPlanLabel();
-      if (input && !input.value.trim() && deviceEl) {
-        const id = deviceEl.textContent.trim();
-        if (id && !id.includes('XXXX')) input.value = id;
+      if (lbl) lbl.textContent = (PLAN_META[planKey] || PLAN_META.yearly).label;
+      if (targetInp && !targetInp.value.trim() && devDisp) {
+        const txt = devDisp.textContent.trim();
+        if (txt && !txt.includes('XXXX')) targetInp.value = txt;
       }
-      box.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  };
+
+  document.addEventListener('pointerdown', (e) => {
+    const el = e.target instanceof Element ? e.target : e.target?.parentElement;
+    if (!el) return;
+
+    const modal = document.getElementById('licenseModal');
+    const isModalOpen = modal && getComputedStyle(modal).display !== 'none' && !modal.classList.contains('hidden');
+    const isExternalTrigger = !!el.closest('[data-license-trigger], #licenseBadge, #licenseTrialBanner');
+    const isInsideOpenModal = isModalOpen && modal.contains(el) && !el.closest('#adminLicenseGeneratorBox, #btnForceAdminGen, #btnCloseLicenseModal, button, input, select, textarea, a');
+
+    if (!isExternalTrigger && !isInsideOpenModal) return;
+
+    clicks++;
+    clearTimeout(timer);
+    timer = setTimeout(() => { clicks = 0; }, 3500);
+    if (clicks >= 5) {
+      clicks = 0;
+      openBox();
+    }
+  }, true);
+
+  document.addEventListener('click', (e) => {
+    const el = e.target instanceof Element ? e.target : e.target?.parentElement;
+    if (!el) return;
+
+    const card = el.closest('.license-plan-card[data-plan]');
+    if (card) {
+      const p = card.getAttribute('data-plan');
+      if (PLAN_META[p]) {
+        planKey = p;
+        const lbl = document.getElementById('adminSelectedPlanLabel');
+        if (lbl) lbl.textContent = PLAN_META[p].label;
+      }
     }
 
-    function isModalVisible(modal) {
-      if (!modal) return false;
-      if (modal.classList.contains('hidden')) return false;
-      return window.getComputedStyle(modal).display !== 'none';
+    if (el.closest('#btnGenerateAdminCode')) {
+      e.preventDefault();
+      const inp = document.getElementById('adminTargetDeviceInput');
+      const row = document.getElementById('adminGeneratedCodeRow');
+      const out = document.getElementById('adminGeneratedCodeOutput');
+      const devId = (inp?.value || '').trim().toUpperCase();
+      if (!devId) return inp?.focus();
+      if (out && row) {
+        out.value = makeCode(devId, planKey, ymdLocal());
+        row.classList.remove('hidden');
+        row.classList.add('flex');
+      }
     }
 
-    document.addEventListener('click', (e) => {
-      const target = e.target instanceof Element ? e.target : e.target?.parentElement;
-      if (!(target instanceof Element)) return;
-
-      const card = target.closest('.license-plan-card[data-plan]');
-      if (card) {
-        const p = card.getAttribute('data-plan');
-        if (p === 'monthly' || p === 'yearly') {
-          adminPlan = p;
-          syncAdminPlanLabel();
-        }
-        return;
+    if (el.closest('#btnHideAdminGenerator')) {
+      const box = document.getElementById('adminLicenseGeneratorBox');
+      if (box) {
+        box.classList.add('hidden');
+        box.style.removeProperty('display');
       }
-
-      const modal = document.getElementById('licenseModal');
-      if (modal && isModalVisible(modal) && modal.contains(target)) {
-        if (!target.closest('button, input, a, label, select, textarea, #adminLicenseGeneratorBox')) {
-          tapCount += 1;
-          clearTimeout(tapTimer);
-          tapTimer = setTimeout(() => { tapCount = 0; }, 2500);
-          if (tapCount >= 5) {
-            tapCount = 0;
-            showGeneratorBox(modal.querySelector('#deviceIdDisplay'));
-          }
-          return;
-        }
-      }
-
-      if (target.closest('#btnHideAdminGenerator')) {
-        const box = document.getElementById('adminLicenseGeneratorBox');
-        if (box) {
-          box.classList.add('hidden');
-          box.style.removeProperty('display');
-        }
-        return;
-      }
-
-      if (target.closest('#btnGenerateAdminCode')) {
-        const input = document.getElementById('adminTargetDeviceInput');
-        const row = document.getElementById('adminGeneratedCodeRow');
-        const out = document.getElementById('adminGeneratedCodeOutput');
-        const devId = (input?.value || '').trim().toUpperCase();
-        if (!devId) {
-          input?.focus();
-          return;
-        }
-        const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-        const code = buildActivationCode(devId, adminPlan, ymd);
-        if (out && row) {
-          out.value = code;
-          row.classList.remove('hidden');
-          row.classList.add('flex');
-        }
-        return;
-      }
-
-      if (target.closest('#btnCopyAdminCode')) {
-        const out = document.getElementById('adminGeneratedCodeOutput');
-        const btn = target.closest('#btnCopyAdminCode');
-        if (!out?.value) return;
-        navigator.clipboard?.writeText(out.value).catch(() => {});
-        if (btn) {
-          const prev = btn.textContent;
-          btn.textContent = 'Tersalin';
-          setTimeout(() => { btn.textContent = prev; }, 1200);
-        }
-      }
-    }, true);
-
-    window.addEventListener('DOMContentLoaded', syncAdminPlanLabel);
-  })();
+    }
+  }, true);
+})();
 </script>
 </body>
 </html>
