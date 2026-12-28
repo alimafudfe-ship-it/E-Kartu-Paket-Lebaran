@@ -7949,5 +7949,144 @@ Mohon info pendaftarannya ya. Terima kasih.`;
     window.addEventListener('DOMContentLoaded', syncAdminPlanLabel);
   })();
 </script>
+<script>
+(() => {
+  const PLAN_META = {
+    monthly: { label: 'Bulanan (30 Hari)', code: 'M' },
+    yearly: { label: 'Tahunan (365 Hari)', code: 'Y' }
+  };
+  const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let planKey = 'yearly';
+  let clicks = 0;
+  let timer = null;
+
+  const ymdLocal = () => {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  };
+
+  const checksum = (seed) => {
+    let sum = 0;
+    for (let i = 0; i < seed.length; i++) sum = (sum * 31 + seed.charCodeAt(i) * (i + 3)) % 9973;
+    return ALPHABET[sum % ALPHABET.length];
+  };
+
+  const makeCode = (devId, pKey, ymd) => {
+    if (typeof window.generateLicenseCode === 'function') {
+      const res = String(window.generateLicenseCode(devId, pKey, ymd) || '').trim().toUpperCase();
+      if (res) return res;
+    }
+    const meta = PLAN_META[pKey] || PLAN_META.yearly;
+    const cleanDev = String(devId || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+    const cleanDate = String(ymd || '').replace(/\D/g, '');
+    const base = `${cleanDev}|${meta.code}|${cleanDate}`;
+    let h1 = 2166136261, h2 = 1315423911;
+    for (let i = 0; i < base.length; i++) {
+      const ch = base.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 16777619);
+      h2 = ((h2 << 5) + h2 + ch) >>> 0;
+    }
+    let body = '', mix = (h1 ^ h2) >>> 0;
+    for (let i = 0; i < 5; i++) {
+      body += ALPHABET[mix % ALPHABET.length];
+      mix = (Math.imul(mix, 1664525) + 1013904223 + i * 97) >>> 0;
+    }
+    return `EPL-${meta.code}-${cleanDate}-${body}${checksum(cleanDev + meta.code + cleanDate + body)}`;
+  };
+
+  const openBox = () => {
+    const box = document.getElementById('adminLicenseGeneratorBox');
+    const devDisp = document.getElementById('deviceIdDisplay');
+    const targetInp = document.getElementById('adminTargetDeviceInput');
+    const lbl = document.getElementById('adminSelectedPlanLabel');
+    if (!box) return;
+    box.classList.remove('hidden');
+    box.style.display = 'block';
+    if (lbl) lbl.textContent = (PLAN_META[planKey] || PLAN_META.yearly).label;
+    if (targetInp && !targetInp.value.trim() && devDisp) {
+      const txt = devDisp.textContent.trim();
+      if (txt && !txt.includes('XXXX')) targetInp.value = txt;
+    }
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  const ensureFallbackButton = () => {
+    const closeBtn = document.getElementById('btnCloseLicenseModal');
+    if (!closeBtn || document.getElementById('btnForceAdminGen')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'btnForceAdminGen';
+    btn.textContent = 'Admin';
+    btn.className = 'px-2.5 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-950 font-extrabold text-[11px] shrink-0';
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openBox();
+    });
+    closeBtn.parentElement?.insertBefore(btn, closeBtn);
+  };
+
+  document.addEventListener('click', (e) => {
+    const el = e.target instanceof Element ? e.target : e.target?.parentElement;
+    if (!el) return;
+
+    const card = el.closest('.license-plan-card[data-plan]');
+    if (card) {
+      const p = card.getAttribute('data-plan');
+      if (PLAN_META[p]) {
+        planKey = p;
+        const lbl = document.getElementById('adminSelectedPlanLabel');
+        if (lbl) lbl.textContent = PLAN_META[p].label;
+      }
+    }
+
+    const modal = document.getElementById('licenseModal');
+    if (modal && !modal.classList.contains('hidden') && modal.contains(el)) {
+      if (!el.closest('#adminLicenseGeneratorBox, #btnForceAdminGen, #btnCloseLicenseModal')) {
+        clicks++;
+        clearTimeout(timer);
+        timer = setTimeout(() => { clicks = 0; }, 4000);
+        if (clicks >= 5) {
+          clicks = 0;
+          openBox();
+        }
+      }
+    }
+
+    if (el.closest('#btnGenerateAdminCode')) {
+      e.preventDefault();
+      const inp = document.getElementById('adminTargetDeviceInput');
+      const row = document.getElementById('adminGeneratedCodeRow');
+      const out = document.getElementById('adminGeneratedCodeOutput');
+      const devId = (inp?.value || '').trim().toUpperCase();
+      if (!devId) return inp?.focus();
+      if (out && row) {
+        out.value = makeCode(devId, planKey, ymdLocal());
+        row.classList.remove('hidden');
+        row.classList.add('flex');
+      }
+    }
+
+    if (el.closest('#btnHideAdminGenerator')) {
+      const box = document.getElementById('adminLicenseGeneratorBox');
+      if (box) {
+        box.classList.add('hidden');
+        box.style.display = '';
+      }
+    }
+  }, true);
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.altKey && e.key.toLowerCase() === 'g') {
+      document.getElementById('licenseModal')?.classList.remove('hidden');
+      openBox();
+    }
+  });
+
+  const obs = new MutationObserver(ensureFallbackButton);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener('DOMContentLoaded', ensureFallbackButton);
+})();
+</script>
 </body>
 </html>
