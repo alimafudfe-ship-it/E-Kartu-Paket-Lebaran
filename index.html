@@ -6157,11 +6157,19 @@ document.getElementById('btnViewGridCalendar')?.addEventListener('click', () => 
           e.target.value = '';
         });
       })();
-
-      document.getElementById('leaderProfileForm')?.addEventListener('submit', (e) => {
+const profileLeaderNameInput = document.getElementById('profileLeaderNameInput');
+      profileLeaderNameInput?.addEventListener('input', () => {
+        state.leaderName = profileLeaderNameInput.value;
+        saveState();
+      });
+document.getElementById('leaderProfileForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
-        const nameVal = (document.getElementById('profileLeaderNameInput')?.value || '').trim();
-        if (!nameVal) return;
+        const nameInp = document.getElementById('profileLeaderNameInput');
+        const nameVal = (nameInp ? nameInp.value : '').trim();
+        if (!nameVal) {
+          nameInp?.focus();
+          return;
+        }
 
         const sigCanvas = document.getElementById('leaderSignatureCanvas');
         if (sigCanvas && !state.leaderSignature) {
