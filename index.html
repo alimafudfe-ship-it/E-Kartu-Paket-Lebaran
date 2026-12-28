@@ -7792,7 +7792,7 @@ Mohon info pendaftarannya ya. Terima kasih.`;
       return ALPHABET[sum % ALPHABET.length];
     }
 
-function buildActivationCode(deviceId, planKey, ymd) {
+    function buildActivationCode(deviceId, planKey, ymd) {
       if (typeof window.generateLicenseCode === 'function') {
         return String(window.generateLicenseCode(deviceId, planKey, ymd) || '').trim().toUpperCase();
       }
@@ -7824,12 +7824,13 @@ function buildActivationCode(deviceId, planKey, ymd) {
       const chk = checksumChar(cleanDev + meta.code + cleanDate + body);
       return `EPL-${meta.code}-${cleanDate}-${body}${chk}`;
     }
+
     function showGeneratorBox(deviceEl) {
       const box = document.getElementById('adminLicenseGeneratorBox');
       const input = document.getElementById('adminTargetDeviceInput');
       if (!box) return;
       box.classList.remove('hidden');
-      box.style.display = 'block';
+      box.style.setProperty('display', 'block', 'important');
       syncAdminPlanLabel();
       if (input && !input.value.trim() && deviceEl) {
         const id = deviceEl.textContent.trim();
@@ -7838,8 +7839,14 @@ function buildActivationCode(deviceId, planKey, ymd) {
       box.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
 
+    function isModalVisible(modal) {
+      if (!modal) return false;
+      if (modal.classList.contains('hidden')) return false;
+      return window.getComputedStyle(modal).display !== 'none';
+    }
+
     document.addEventListener('click', (e) => {
-      const target = e.target;
+      const target = e.target instanceof Element ? e.target : e.target?.parentElement;
       if (!(target instanceof Element)) return;
 
       const card = target.closest('.license-plan-card[data-plan]');
@@ -7852,23 +7859,25 @@ function buildActivationCode(deviceId, planKey, ymd) {
         return;
       }
 
-      const modal = target.closest('#licenseModal');
-      if (modal && !target.closest('button, input, a, label, #adminLicenseGeneratorBox')) {
-        tapCount += 1;
-        clearTimeout(tapTimer);
-        tapTimer = setTimeout(() => { tapCount = 0; }, 2500);
-        if (tapCount >= 5) {
-          tapCount = 0;
-          showGeneratorBox(modal.querySelector('#deviceIdDisplay'));
+      const modal = document.getElementById('licenseModal');
+      if (modal && isModalVisible(modal) && modal.contains(target)) {
+        if (!target.closest('button, input, a, label, select, textarea, #adminLicenseGeneratorBox')) {
+          tapCount += 1;
+          clearTimeout(tapTimer);
+          tapTimer = setTimeout(() => { tapCount = 0; }, 2500);
+          if (tapCount >= 5) {
+            tapCount = 0;
+            showGeneratorBox(modal.querySelector('#deviceIdDisplay'));
+          }
+          return;
         }
-        return;
       }
 
       if (target.closest('#btnHideAdminGenerator')) {
         const box = document.getElementById('adminLicenseGeneratorBox');
         if (box) {
           box.classList.add('hidden');
-          box.style.display = '';
+          box.style.removeProperty('display');
         }
         return;
       }
