@@ -30,17 +30,16 @@
 }
 
 @media print {
-      header,
-      #tab-anggota,
-      #tab-ketua,
-      #tab-paket,
-      #mobileBottomNav,
-      .no-print,
-      .rekap-summary-card,
-      #recapSection > .grid:first-child,
-      #recapSection [class*="grid-cols"] {
-        display: none !important;
-      }
+  header,
+  #tab-anggota,
+  #tab-ketua,
+  #tab-paket,
+  #mobileBottomNav,
+  .no-print,
+  .rekap-summary-card,
+  #recapSection > .grid:first-child {
+    display: none !important;
+  }
 
   body {
     background: #FFFFFF !important;
@@ -139,8 +138,7 @@
 }
 .bottom-nav-shadow {
   box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
-}
-  </style>
+}  </style>
   <link rel="icon" href="data:,">
 </head>
 <body class="bg-amber-50/60 text-slate-800 min-h-screen">
