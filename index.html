@@ -7994,14 +7994,25 @@ Mohon info pendaftarannya ya. Terima kasih.`;
     return `EPL-${meta.code}-${cleanDate}-${body}${checksum(cleanDev + meta.code + cleanDate + body)}`;
   };
 
+  const showModal = (modal) => {
+    if (!modal) return;
+    modal.classList.remove('hidden', 'is-hidden', 'd-none');
+    modal.style.setProperty('display', 'flex', 'important');
+    modal.setAttribute('aria-hidden', 'false');
+  };
+
   const openBox = () => {
+    const modal = document.getElementById('licenseModal');
     const box = document.getElementById('adminLicenseGeneratorBox');
     const devDisp = document.getElementById('deviceIdDisplay');
     const targetInp = document.getElementById('adminTargetDeviceInput');
     const lbl = document.getElementById('adminSelectedPlanLabel');
+
+    showModal(modal);
     if (!box) return;
-    box.classList.remove('hidden');
-    box.style.display = 'block';
+
+    box.classList.remove('hidden', 'is-hidden', 'd-none');
+    box.style.setProperty('display', 'block', 'important');
     if (lbl) lbl.textContent = (PLAN_META[planKey] || PLAN_META.yearly).label;
     if (targetInp && !targetInp.value.trim() && devDisp) {
       const txt = devDisp.textContent.trim();
@@ -8009,6 +8020,8 @@ Mohon info pendaftarannya ya. Terima kasih.`;
     }
     box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
+
+  window.__openAdminGen = openBox;
 
   const ensureFallbackButton = () => {
     const closeBtn = document.getElementById('btnCloseLicenseModal');
@@ -8041,7 +8054,8 @@ Mohon info pendaftarannya ya. Terima kasih.`;
     }
 
     const modal = document.getElementById('licenseModal');
-    if (modal && !modal.classList.contains('hidden') && modal.contains(el)) {
+    const isModalVisible = modal && getComputedStyle(modal).display !== 'none' && !modal.classList.contains('hidden');
+    if (isModalVisible && modal.contains(el)) {
       if (!el.closest('#adminLicenseGeneratorBox, #btnForceAdminGen, #btnCloseLicenseModal')) {
         clicks++;
         clearTimeout(timer);
@@ -8071,14 +8085,13 @@ Mohon info pendaftarannya ya. Terima kasih.`;
       const box = document.getElementById('adminLicenseGeneratorBox');
       if (box) {
         box.classList.add('hidden');
-        box.style.display = '';
+        box.style.removeProperty('display');
       }
     }
   }, true);
 
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.altKey && e.key.toLowerCase() === 'g') {
-      document.getElementById('licenseModal')?.classList.remove('hidden');
       openBox();
     }
   });
