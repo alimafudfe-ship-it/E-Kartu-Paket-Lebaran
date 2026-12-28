@@ -2034,69 +2034,48 @@
         </div>
       </div>
     </section>
-    <!-- 1. Trigger klik (contoh: letakkan di footer / area versi yang terlihat) -->
-<button type="button" id="secretDeviceTrigger" class="text-xs text-slate-400 underline">
-  v1.0
-</button>
+    
+<!-- GANTI #deviceIdModal DENGAN INI -->
+  <div id="eplActivationModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 rounded-2xl w-full max-w-md p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Aktivasi E-KARTU PAKET LEBARAN</h3>
+        <button type="button" id="closeEplActivationModal" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
 
-<!-- 2. Modal Generator ID Perangkat (letakkan tepat sebelum </body>) -->
-<div id="deviceIdModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-  <div class="bg-white text-slate-800 rounded-2xl w-full max-w-md p-5 space-y-3 shadow-xl">
-    <div class="flex items-center justify-between">
-      <h3 class="font-bold text-base">Generator ID Perangkat Pembeli</h3>
-      <button type="button" id="closeDeviceIdModal" class="text-slate-400 hover:text-slate-700">✕</button>
-    </div>
+      <div class="space-y-2 text-sm">
+        <label class="block">
+          <span class="text-xs text-slate-500">ID Perangkat Anda (kirim ke admin)</span>
+          <div class="flex gap-2 mt-1">
+            <input id="eplDeviceIdField" type="text" readonly
+              class="flex-1 border bg-slate-50 rounded-lg px-3 py-2 font-mono text-xs">
+            <button type="button" id="copyEplDeviceId" class="px-3 bg-slate-100 rounded-lg text-xs font-medium">
+              Salin
+            </button>
+          </div>
+        </label>
 
-    <div class="space-y-2 text-sm">
-      <label class="block">
-        <span class="text-xs text-slate-500">Nama Pembeli (wajib untuk mode manual)</span>
-        <input id="buyerNameInput" type="text" class="mt-1 w-full border rounded-lg px-3 py-2" placeholder="Contoh: Bidan Rina">
-      </label>
-      <label class="block">
-        <span class="text-xs text-slate-500">No. WhatsApp Pembeli (opsional)</span>
-        <input id="buyerWaInput" type="text" class="mt-1 w-full border rounded-lg px-3 py-2" placeholder="62812xxxx">
-      </label>
-      <label class="block">
-        <span class="text-xs text-slate-500">Mode</span>
-        <select id="deviceIdMode" class="mt-1 w-full border rounded-lg px-3 py-2">
-          <option value="device">Perangkat Ini (Auto-detect)</option>
-          <option value="manual">Manual / Input Pembeli</option>
-        </select>
-      </label>
-    </div>
+        <label class="block">
+          <span class="text-xs text-slate-500">Masukkan Kode Aktivasi</span>
+          <input id="eplActivationCodeInput" type="text" placeholder="ACT-LIFE-XXXX-XXXX-XXXX"
+            class="mt-1 w-full border rounded-lg px-3 py-2 font-mono uppercase text-sm">
+        </label>
+      </div>
 
-    <div class="flex gap-2">
-      <button type="button" id="btnGenerateDeviceId" class="flex-1 bg-emerald-600 text-white rounded-lg py-2 text-sm font-semibold">
-        Generate ID
-      </button>
-      <button type="button" id="btnCopyDeviceId" class="px-3 bg-slate-100 rounded-lg py-2 text-sm">
-        Salin
-      </button>
-    </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="btnVerifyEplLicense"
+          class="flex-1 bg-emerald-600 text-white rounded-lg py-2 text-sm font-semibold">
+          Aktifkan
+        </button>
+        <a id="btnRequestEplWa" href="#" target="_blank" rel="noopener"
+          class="px-3 bg-green-500 text-white rounded-lg py-2 text-xs font-semibold flex items-center">
+          Minta Kode
+        </a>
+      </div>
 
-    <input id="generatedDeviceIdOutput" type="text" readonly class="w-full border bg-slate-50 rounded-lg px-3 py-2 font-mono text-sm">
-
-    <div class="border-t pt-3 grid grid-cols-2 gap-2 text-xs">
-      <label>
-        <span class="text-slate-500">Prefix</span>
-        <input id="cfgPrefix" type="text" maxlength="8" class="mt-1 w-full border rounded-lg px-2 py-1.5 uppercase">
-      </label>
-      <label>
-        <span class="text-slate-500">Jumlah Klik</span>
-        <input id="cfgRequiredClicks" type="number" min="1" max="30" class="mt-1 w-full border rounded-lg px-2 py-1.5">
-      </label>
-    </div>
-
-    <div class="flex gap-2 pt-1">
-      <button type="button" id="btnSaveDeviceCfg" class="flex-1 bg-slate-800 text-white rounded-lg py-2 text-xs font-semibold">
-        Simpan Pengaturan Klik & Prefix
-      </button>
-      <a id="btnShareDeviceWa" href="#" target="_blank" rel="noopener" class="px-3 bg-green-500 text-white rounded-lg py-2 text-xs font-semibold flex items-center">
-        WA
-      </a>
+      <p id="eplActivationStatus" class="text-xs text-slate-500"></p>
     </div>
   </div>
-</div>
   </main>
 
   <!-- Navigasi Bawah Khusus HP (Mobile-First) -->
@@ -7832,125 +7811,98 @@ Mohon info pendaftarannya ya. Terima kasih.`;
 </script>
 <script>
 (() => {
-  const CFG_KEY = 'device_id_generator_cfg_v1';
-  const DEFAULT_CFG = {
-    prefix: 'EPL',
-    requiredClicks: 5,     // bisa diubah (mis. 5, 7, 10)
-    windowMs: 2500,        // jeda maksimal antar klik (ms)
-    groupLength: 4,
-    groups: 2
-  };
+  const REQUIRED_CLICKS = 5;
+  const WINDOW_MS = 2500;
+  const DEVICE_KEY = 'epl_device_id_v1';
+  const LICENSE_KEY = 'epl_license_v1';
+  const SECRET_SALT = 'GANTI-RAHASIA-KAMU-2026'; // samakan persis dengan admin-keygen.html
 
-  let tapTimes = [];
+  let taps = [];
 
-  function loadCfg() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
-      return {
-        ...DEFAULT_CFG,
-        prefix: String(raw.prefix || DEFAULT_CFG.prefix).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'EPL',
-        requiredClicks: Math.max(1, Math.min(30, parseInt(raw.requiredClicks, 10) || DEFAULT_CFG.requiredClicks)),
-        windowMs: Math.max(500, Math.min(15000, parseInt(raw.windowMs, 10) || DEFAULT_CFG.windowMs))
-      };
-    } catch {
-      return { ...DEFAULT_CFG };
-    }
-  }
-
-  function saveCfg(nextCfg) {
-    const clean = {
-      prefix: String(nextCfg.prefix || 'EPL').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'EPL',
-      requiredClicks: Math.max(1, Math.min(30, parseInt(nextCfg.requiredClicks, 10) || 5)),
-      windowMs: Math.max(500, Math.min(15000, parseInt(nextCfg.windowMs, 10) || 2500)),
-      groupLength: 4,
-      groups: 2
-    };
-    localStorage.setItem(CFG_KEY, JSON.stringify(clean));
-    return clean;
-  }
-
-  function getBrowserDeviceSeed() {
-    const key = 'buyer_device_seed_v1';
-    let seed = localStorage.getItem(key);
-    if (!seed) {
-      seed = [
+  async function getDeviceId() {
+    let id = localStorage.getItem(DEVICE_KEY);
+    if (!id) {
+      const seed = [
         navigator.platform || 'DEV',
         screen.width + 'x' + screen.height,
-        Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
         crypto.randomUUID ? crypto.randomUUID() : (Date.now() + '-' + Math.random())
       ].join('|');
-      localStorage.setItem(key, seed);
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(seed));
+      const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+      id = `EPL-${hex.slice(0, 4)}-${hex.slice(4, 8)}`;
+      localStorage.setItem(DEVICE_KEY, id);
     }
-    return seed;
+    return id;
   }
 
-  async function generateDeviceId({ buyerName = '', buyerContact = '', mode = 'device', customCfg = null } = {}) {
-    const cfg = customCfg ? saveCfg(customCfg) : loadCfg();
-    const rawSource = mode === 'device'
-      ? `${getBrowserDeviceSeed()}|${buyerName.trim().toLowerCase()}|${buyerContact.trim()}`
-      : `${buyerName.trim().toLowerCase()}|${buyerContact.trim()}|${Date.now()}`;
-
-    const buf = new TextEncoder().encode(rawSource);
-    const hashBuf = await crypto.subtle.digest('SHA-256', buf);
-    const hex = Array.from(new Uint8Array(hashBuf))
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('')
-      .toUpperCase();
-
-    // Konversi hex ke karakter alfanumerik tanpa karakter ambigu (0/O, 1/I)
-    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let body = '';
-    for (let i = 0; i < cfg.groupLength * cfg.groups; i++) {
-      const val = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
-      body += alphabet[val % alphabet.length];
-    }
-
-    const parts = [];
-    for (let i = 0; i < body.length; i += cfg.groupLength) {
-      parts.push(body.slice(i, i + cfg.groupLength));
-    }
-
-    return `${cfg.prefix}-${parts.join('-')}`;
+  async function signCode(deviceId, plan) {
+    const key = await crypto.subtle.importKey(
+      'raw', new TextEncoder().encode(SECRET_SALT),
+      { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
+    );
+    const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${deviceId}|${plan}`));
+    const hex = Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    return `ACT-${plan}-${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`;
   }
 
-  function bindSecretTap(selector, onUnlock) {
-    const el = document.querySelector(selector);
-    if (!el) return;
+  document.addEventListener('DOMContentLoaded', async () => {
+    const trigger = document.getElementById('eplActivationTrigger');
+    const modal = document.getElementById('eplActivationModal');
+    const closeBtn = document.getElementById('closeEplActivationModal');
+    const devField = document.getElementById('eplDeviceIdField');
+    const copyBtn = document.getElementById('copyEplDeviceId');
+    const codeInput = document.getElementById('eplActivationCodeInput');
+    const verifyBtn = document.getElementById('btnVerifyEplLicense');
+    const statusEl = document.getElementById('eplActivationStatus');
+    const waBtn = document.getElementById('btnRequestEplWa');
 
-    el.addEventListener('click', () => {
-      const cfg = loadCfg();
+    const deviceId = await getDeviceId();
+    if (devField) devField.value = deviceId;
+    if (waBtn) {
+      waBtn.href = `https://wa.me/?text=${encodeURIComponent(`Halo, mohon kode aktivasi E-KARTU PAKET LEBARAN. ID Perangkat: ${deviceId}`)}`;
+    }
+
+    trigger?.addEventListener('click', () => {
       const now = Date.now();
-      tapTimes = tapTimes.filter(t => now - t <= cfg.windowMs);
-      tapTimes.push(now);
-
-      if (tapTimes.length >= cfg.requiredClicks) {
-        tapTimes = [];
-        onUnlock(cfg);
+      taps = taps.filter(t => now - t <= WINDOW_MS);
+      taps.push(now);
+      if (taps.length >= REQUIRED_CLICKS) {
+        taps = [];
+        const saved = JSON.parse(localStorage.getItem(LICENSE_KEY) || 'null');
+        if (statusEl) {
+          statusEl.textContent = saved?.code ? `Status: Aktif (${saved.plan})` : 'Status: Belum aktif';
+        }
+        modal?.classList.remove('hidden');
       }
     });
-  }
 
-  // Ekspos ke window agar mudah dipanggil dari tombol/modal atau DevTools
-  window.DeviceIdGenerator = {
-    loadCfg,
-    saveCfg,
-    generateDeviceId,
-    bindSecretTap
-  };
+    closeBtn?.addEventListener('click', () => modal?.classList.add('hidden'));
 
-  // Contoh aktivasi: klik 5x (atau sesuai CFG_KEY) pada #secretDeviceTrigger
-  document.addEventListener('DOMContentLoaded', () => {
-    bindSecretTap('#secretDeviceTrigger', async (cfg) => {
-      const sampleId = await generateDeviceId({ mode: 'device', customCfg: cfg });
-      const modal = document.getElementById('deviceIdModal');
-      const output = document.getElementById('generatedDeviceIdOutput');
-      const clicksInput = document.getElementById('cfgRequiredClicks');
-      const prefixInput = document.getElementById('cfgPrefix');
+    copyBtn?.addEventListener('click', async () => {
+      if (!devField?.value) return;
+      try {
+        await navigator.clipboard?.writeText(devField.value);
+        if (statusEl) statusEl.textContent = 'ID perangkat disalin.';
+      } catch {
+        if (statusEl) statusEl.textContent = 'Gagal menyalin otomatis, blok manual ID.';
+      }
+    });
 
-      if (output) output.value = sampleId;
-      if (clicksInput) clicksInput.value = cfg.requiredClicks;
-      if (prefixInput) prefixInput.value = cfg.prefix;
-      if (modal) modal.classList.remove('hidden');
+    verifyBtn?.addEventListener('click', async () => {
+      const inputCode = (codeInput?.value || '').trim().toUpperCase();
+      const parts = inputCode.split('-');
+      const plan = parts[1] || '';
+      if (!['LIFE', '12M', '1M'].includes(plan)) {
+        if (statusEl) statusEl.textContent = 'Format kode aktivasi tidak valid.';
+        return;
+      }
+      const expected = await signCode(deviceId, plan);
+      if (inputCode !== expected) {
+        if (statusEl) statusEl.textContent = 'Kode aktivasi tidak cocok dengan ID perangkat ini.';
+        return;
+      }
+      localStorage.setItem(LICENSE_KEY, JSON.stringify({ deviceId, plan, code: inputCode, activatedAt: Date.now() }));
+      if (statusEl) statusEl.textContent = `Berhasil diaktifkan (${plan}).`;
     });
   });
 })();
