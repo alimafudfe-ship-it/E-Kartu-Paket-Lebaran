@@ -2493,14 +2493,47 @@ const LEBARAN_MONTHS = [
         };
       }
 
-      function isLicenseActive() {
-        if (!licenseState.active) return false;
-        if (licenseState.expiresAt && Date.now() > Number(licenseState.expiresAt)) {
-          licenseState.active = false;
-          saveLicenseState();
+function isLegacyLicenseActive() {
+        try {
+          const raw = localStorage.getItem('epl_license_v1');
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== 'object') return false;
+
+          const expiresAt = data.expiresAt || data.exp || data.expiry || null;
+          if (expiresAt) {
+            const ms = Number.isFinite(Number(expiresAt))
+              ? Number(expiresAt)
+              : Date.parse(String(expiresAt));
+            if (Number.isFinite(ms) && Date.now() > ms) return false;
+          }
+
+          if (data.active === true || data.status === 'active' || data.valid === true) {
+            return true;
+          }
+          if (typeof data.key === 'string' && /^(EPL-|ACT-)/i.test(data.key.trim())) {
+            return true;
+          }
+          if (typeof data.code === 'string' && /^(EPL-|ACT-)/i.test(data.code.trim())) {
+            return true;
+          }
           return false;
+        } catch (_) {
+          const raw = (localStorage.getItem('epl_license_v1') || '').trim();
+          return /^(EPL-|ACT-)/i.test(raw);
         }
-        return true;
+      }
+
+      function isLicenseActive() {
+        if (typeof licenseState !== 'undefined' && licenseState && licenseState.active) {
+          if (licenseState.expiresAt && Date.now() > Number(licenseState.expiresAt)) {
+            licenseState.active = false;
+            if (typeof saveLicenseState === 'function') saveLicenseState();
+          } else {
+            return true;
+          }
+        }
+        return isLegacyLicenseActive();
       }
 
       function getMemberCount() {
@@ -2511,7 +2544,6 @@ const LEBARAN_MONTHS = [
         if (isLicenseActive()) return false;
         return getMemberCount() >= TRIAL_MEMBER_LIMIT;
       }
-
 function updateOrderWaLink() {
         const waEl = document.getElementById('btnOrderLicenseWa');
         if (!waEl) return;
@@ -2671,6 +2703,7 @@ function updateOrderWaLink() {
             expiresAt: res.expiresAt
           };
           saveLicenseState();
+          localStorage.setItem('epl_license_v1', JSON.stringify(licenseState));
           updateLicenseHeaderBadge();
 
           if (errEl) errEl.classList.add('hidden');
