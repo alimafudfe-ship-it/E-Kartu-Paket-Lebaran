@@ -30,16 +30,17 @@
 }
 
 @media print {
-  header,
-  #tab-anggota,
-  #tab-ketua,
-  #tab-paket,
-  #mobileBottomNav,
-  .no-print,
-  .rekap-summary-card,
-  #recapSection > .grid:first-child {
-    display: none !important;
-  }
+      header,
+      #tab-anggota,
+      #tab-ketua,
+      #tab-paket,
+      #mobileBottomNav,
+      .no-print,
+      .rekap-summary-card,
+      #recapSection > .grid:first-child,
+      #recapSection [class*="grid-cols"] {
+        display: none !important;
+      }
 
   body {
     background: #FFFFFF !important;
