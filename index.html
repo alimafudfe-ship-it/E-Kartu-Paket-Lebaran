@@ -586,7 +586,64 @@
         </button>
       </div>
 
-      <!-- Pilihan Paket Lisensi -->
+      <!-- Panel Rahasia Admin (Muncul setelah 5x klik ID Perangkat) -->
+      <div id="adminLicenseGeneratorBox" class="hidden bg-slate-900 text-slate-100 rounded-2xl p-3.5 space-y-2.5 border border-slate-700">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+            Mode Admin • Generator Kode
+          </span>
+          <button
+            type="button"
+            id="btnHideAdminGenerator"
+            class="text-[11px] font-bold text-slate-400 hover:text-white"
+          >
+            Sembunyikan
+          </button>
+        </div>
+
+        <div class="space-y-1">
+          <label for="adminTargetDeviceInput" class="block text-[11px] font-bold text-slate-300">
+            ID Perangkat Pembeli (HP / PC)
+          </label>
+          <input
+            type="text"
+            id="adminTargetDeviceInput"
+            placeholder="Contoh: EPL-9F3K-22A1"
+            class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs font-extrabold uppercase tracking-wider text-white focus:outline-none focus:border-amber-400"
+          />
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-300">
+          <span>Paket terpilih:</span>
+          <strong id="adminSelectedPlanLabel" class="text-emerald-400">Tahunan (365 Hari)</strong>
+        </div>
+
+        <button
+          type="button"
+          id="btnGenerateAdminCode"
+          class="w-full py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition"
+        >
+          Generate Kode Aktivasi
+        </button>
+
+        <div id="adminGeneratedCodeRow" class="hidden flex items-center gap-2 pt-1">
+          <input
+            type="text"
+            id="adminGeneratedCodeOutput"
+            readonly
+            class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-black tracking-wider text-emerald-300"
+          />
+          <button
+            type="button"
+            id="btnCopyAdminCode"
+            class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shrink-0"
+          >
+            Salin
+          </button>
+        </div>
+      </div>
+
+<!-- Pilihan Paket Lisensi -->
       <div class="space-y-2" role="radiogroup" aria-label="Pilihan Paket Lisensi">
         <button
           type="button"
@@ -598,7 +655,7 @@
               <span class="text-sm font-extrabold text-slate-900">Bulanan (30 Hari)</span>
               <span class="text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">Fleksibel</span>
             </div>
-            <div class="text-xs font-extrabold text-emerald-700 mt-0.5">Rp 29.000 / bulan</div>
+            <div class="text-xs font-extrabold text-emerald-700 mt-0.5">Rp 19.000 / bulan</div>
           </div>
           <span class="plan-radio w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
         </button>
@@ -617,23 +674,7 @@
           </div>
           <span class="plan-radio w-5 h-5 rounded-full bg-rose-600 border-2 border-rose-600 text-white text-[11px] font-black flex items-center justify-center shrink-0">&#10003;</span>
         </button>
-
-        <button
-          type="button"
-          data-plan="permanent"
-          class="license-plan-card w-full text-left p-3 rounded-2xl border-2 border-slate-200 hover:border-rose-300 bg-white flex items-center justify-between gap-2 transition"
-        >
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-extrabold text-slate-900">Permanen</span>
-              <span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">Sekali Bayar</span>
-            </div>
-            <div class="text-xs font-extrabold text-emerald-700 mt-0.5">Rp 299.000 / permanen</div>
-          </div>
-          <span class="plan-radio w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
-        </button>
       </div>
-
       <!-- Langkah 1: Pemesanan & Pembayaran via WA -->
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
         <div class="text-xs font-extrabold text-slate-900">Langkah 1: Pemesanan &amp; Aktivasi</div>
@@ -678,6 +719,7 @@
       </form>
     </div>
   </div>
+
 
   <!-- ===================================================================== -->
   <!-- MODAL BUKTI BAYAR SIAP KIRIM (OTOMATIS MUNCUL SETELAH BAYAR CICILAN)  -->
@@ -7717,5 +7759,118 @@ Mohon info pendaftarannya ya. Terima kasih.`;
   }
 })();
 </script>
+<script>
+    (function initAdminLicenseTapGenerator() {
+      const modal = document.getElementById('licenseModal');
+      const deviceDisplay = document.getElementById('deviceIdDisplay');
+      const triggerEl = deviceDisplay ? deviceDisplay.parentElement : null;
+      const adminBox = document.getElementById('adminLicenseGeneratorBox');
+      const btnHide = document.getElementById('btnHideAdminGenerator');
+      const targetInput = document.getElementById('adminTargetDeviceInput');
+      const planLabel = document.getElementById('adminSelectedPlanLabel');
+      const btnGenerate = document.getElementById('btnGenerateAdminCode');
+      const codeRow = document.getElementById('adminGeneratedCodeRow');
+      const codeOutput = document.getElementById('adminGeneratedCodeOutput');
+      const btnCopy = document.getElementById('btnCopyAdminCode');
+
+      if (!modal || !triggerEl || !adminBox) return;
+
+      let selectedPlan = 'yearly';
+      let tapCount = 0;
+      let tapTimer = null;
+
+      const PLAN_META = {
+        monthly: { label: 'Bulanan (30 Hari)', code: 'M' },
+        yearly: { label: 'Tahunan (365 Hari)', code: 'Y' }
+      };
+
+      function syncPlanUI() {
+        const meta = PLAN_META[selectedPlan] || PLAN_META.yearly;
+        if (planLabel) planLabel.textContent = meta.label;
+      }
+
+      modal.querySelectorAll('.license-plan-card[data-plan]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const plan = card.getAttribute('data-plan');
+          if (plan === 'monthly' || plan === 'yearly') {
+            selectedPlan = plan;
+            syncPlanUI();
+          }
+        });
+      });
+
+      triggerEl.addEventListener('click', () => {
+        tapCount += 1;
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => {
+          tapCount = 0;
+        }, 1800);
+
+        if (tapCount >= 5) {
+          tapCount = 0;
+          adminBox.classList.remove('hidden');
+          syncPlanUI();
+          if (targetInput && !targetInput.value.trim() && deviceDisplay) {
+            const currentId = deviceDisplay.textContent.trim();
+            if (currentId && !currentId.includes('XXXX')) targetInput.value = currentId;
+          }
+          targetInput?.focus();
+        }
+      });
+
+      btnHide?.addEventListener('click', () => {
+        adminBox.classList.add('hidden');
+      });
+
+      function fallbackHash(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i += 1) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(36).toUpperCase().padStart(6, '0').slice(-6);
+      }
+
+      btnGenerate?.addEventListener('click', () => {
+        const rawId = (targetInput?.value || '').trim().toUpperCase();
+        if (!rawId) {
+          targetInput?.focus();
+          return;
+        }
+
+        const meta = PLAN_META[selectedPlan] || PLAN_META.yearly;
+        const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+
+        let generated = '';
+        if (typeof window.generateLicenseCode === 'function') {
+          generated = window.generateLicenseCode(rawId, selectedPlan);
+        } else {
+          const sig = fallbackHash(`${rawId}|${selectedPlan}|SALT_RAHASIA_ANDA`);
+          generated = `EPL-${meta.code}-${today}-${sig}`;
+        }
+
+        if (codeOutput && codeRow) {
+          codeOutput.value = generated;
+          codeRow.classList.remove('hidden');
+        }
+      });
+
+      btnCopy?.addEventListener('click', async () => {
+        if (!codeOutput?.value) return;
+        try {
+          await navigator.clipboard.writeText(codeOutput.value);
+          btnCopy.textContent = 'Tersalin';
+          setTimeout(() => {
+            btnCopy.textContent = 'Salin';
+          }, 1200);
+        } catch (_) {
+          codeOutput.select();
+          document.execCommand('copy');
+        }
+      });
+
+      syncPlanUI();
+    })();
+  </script>
 </body>
 </html>
