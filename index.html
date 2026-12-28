@@ -2034,6 +2034,69 @@
         </div>
       </div>
     </section>
+    <!-- 1. Trigger klik (contoh: letakkan di footer / area versi yang terlihat) -->
+<button type="button" id="secretDeviceTrigger" class="text-xs text-slate-400 underline">
+  v1.0
+</button>
+
+<!-- 2. Modal Generator ID Perangkat (letakkan tepat sebelum </body>) -->
+<div id="deviceIdModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+  <div class="bg-white text-slate-800 rounded-2xl w-full max-w-md p-5 space-y-3 shadow-xl">
+    <div class="flex items-center justify-between">
+      <h3 class="font-bold text-base">Generator ID Perangkat Pembeli</h3>
+      <button type="button" id="closeDeviceIdModal" class="text-slate-400 hover:text-slate-700">✕</button>
+    </div>
+
+    <div class="space-y-2 text-sm">
+      <label class="block">
+        <span class="text-xs text-slate-500">Nama Pembeli (wajib untuk mode manual)</span>
+        <input id="buyerNameInput" type="text" class="mt-1 w-full border rounded-lg px-3 py-2" placeholder="Contoh: Bidan Rina">
+      </label>
+      <label class="block">
+        <span class="text-xs text-slate-500">No. WhatsApp Pembeli (opsional)</span>
+        <input id="buyerWaInput" type="text" class="mt-1 w-full border rounded-lg px-3 py-2" placeholder="62812xxxx">
+      </label>
+      <label class="block">
+        <span class="text-xs text-slate-500">Mode</span>
+        <select id="deviceIdMode" class="mt-1 w-full border rounded-lg px-3 py-2">
+          <option value="device">Perangkat Ini (Auto-detect)</option>
+          <option value="manual">Manual / Input Pembeli</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="flex gap-2">
+      <button type="button" id="btnGenerateDeviceId" class="flex-1 bg-emerald-600 text-white rounded-lg py-2 text-sm font-semibold">
+        Generate ID
+      </button>
+      <button type="button" id="btnCopyDeviceId" class="px-3 bg-slate-100 rounded-lg py-2 text-sm">
+        Salin
+      </button>
+    </div>
+
+    <input id="generatedDeviceIdOutput" type="text" readonly class="w-full border bg-slate-50 rounded-lg px-3 py-2 font-mono text-sm">
+
+    <div class="border-t pt-3 grid grid-cols-2 gap-2 text-xs">
+      <label>
+        <span class="text-slate-500">Prefix</span>
+        <input id="cfgPrefix" type="text" maxlength="8" class="mt-1 w-full border rounded-lg px-2 py-1.5 uppercase">
+      </label>
+      <label>
+        <span class="text-slate-500">Jumlah Klik</span>
+        <input id="cfgRequiredClicks" type="number" min="1" max="30" class="mt-1 w-full border rounded-lg px-2 py-1.5">
+      </label>
+    </div>
+
+    <div class="flex gap-2 pt-1">
+      <button type="button" id="btnSaveDeviceCfg" class="flex-1 bg-slate-800 text-white rounded-lg py-2 text-xs font-semibold">
+        Simpan Pengaturan Klik & Prefix
+      </button>
+      <a id="btnShareDeviceWa" href="#" target="_blank" rel="noopener" class="px-3 bg-green-500 text-white rounded-lg py-2 text-xs font-semibold flex items-center">
+        WA
+      </a>
+    </div>
+  </div>
+</div>
   </main>
 
   <!-- Navigasi Bawah Khusus HP (Mobile-First) -->
@@ -7768,312 +7831,128 @@ Mohon info pendaftarannya ya. Terima kasih.`;
 })();
 </script>
 <script>
-  (function () {
-    const PLAN_META = {
-      monthly: { label: 'Bulanan (30 Hari)', code: 'M' },
-      yearly: { label: 'Tahunan (365 Hari)', code: 'Y' }
-    };
-
-    const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let adminPlan = 'yearly';
-    let tapCount = 0;
-    let tapTimer = null;
-
-    function syncAdminPlanLabel() {
-      const el = document.getElementById('adminSelectedPlanLabel');
-      if (el) el.textContent = (PLAN_META[adminPlan] || PLAN_META.yearly).label;
-    }
-
-    function getLocalYmd() {
-      const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}${m}${day}`;
-    }
-
-    function checksumChar(seed) {
-      let sum = 0;
-      for (let i = 0; i < seed.length; i += 1) {
-        sum = (sum * 31 + seed.charCodeAt(i) * (i + 3)) % 9973;
-      }
-      return ALPHABET[sum % ALPHABET.length];
-    }
-
-    function buildActivationCode(deviceId, planKey, ymd) {
-      if (typeof window.generateLicenseCode === 'function') {
-        return String(window.generateLicenseCode(deviceId, planKey, ymd) || '').trim().toUpperCase();
-      }
-      if (typeof window.generateExpectedActivationCode === 'function') {
-        return String(window.generateExpectedActivationCode(deviceId, planKey, ymd) || '').trim().toUpperCase();
-      }
-
-      const meta = PLAN_META[planKey] || PLAN_META.yearly;
-      const cleanDev = String(deviceId || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
-      const cleanDate = String(ymd || '').replace(/[^0-9]/g, '');
-      const base = `${cleanDev}|${meta.code}|${cleanDate}`;
-
-      let h1 = 2166136261;
-      let h2 = 1315423911;
-      for (let i = 0; i < base.length; i += 1) {
-        const ch = base.charCodeAt(i);
-        h1 ^= ch;
-        h1 = Math.imul(h1, 16777619);
-        h2 = ((h2 << 5) + h2 + ch) >>> 0;
-      }
-
-      let body = '';
-      let mix = ((h1 >>> 0) ^ (h2 >>> 0)) >>> 0;
-      for (let i = 0; i < 5; i += 1) {
-        body += ALPHABET[mix % ALPHABET.length];
-        mix = (Math.imul(mix, 1664525) + 1013904223 + i * 97) >>> 0;
-      }
-
-      const chk = checksumChar(cleanDev + meta.code + cleanDate + body);
-      return `EPL-${meta.code}-${cleanDate}-${body}${chk}`;
-    }
-
-    function showGeneratorHint(modal, count) {
-      let badge = document.getElementById('adminTapHintBadge');
-      if (!badge && modal) {
-        badge = document.createElement('div');
-        badge.id = 'adminTapHintBadge';
-        badge.className = 'text-[10px] font-extrabold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full text-center';
-        const header = modal.querySelector('h2')?.parentElement;
-        if (header) header.appendChild(badge);
-      }
-      if (badge) {
-        badge.textContent = `Mode Admin: ${count}/5 ketukan`;
-        badge.classList.remove('hidden');
-      }
-    }
-
-    function showGeneratorBox(deviceEl) {
-      const box = document.getElementById('adminLicenseGeneratorBox');
-      const input = document.getElementById('adminTargetDeviceInput');
-      const badge = document.getElementById('adminTapHintBadge');
-      if (badge) badge.classList.add('hidden');
-      if (!box) return;
-      box.classList.remove('hidden');
-      box.style.setProperty('display', 'block', 'important');
-      syncAdminPlanLabel();
-      if (input && !input.value.trim() && deviceEl) {
-        const id = deviceEl.textContent.trim();
-        if (id && !id.includes('XXXX')) input.value = id;
-      }
-      box.scrollIntoView({ behavior: 'smooth', block: 'end' });
-    }
-
-    function isModalVisible(modal) {
-      if (!modal) return false;
-      if (modal.classList.contains('hidden')) return false;
-      return window.getComputedStyle(modal).display !== 'none';
-    }
-
-    document.addEventListener('click', (e) => {
-      const target = e.target instanceof Element ? e.target : e.target?.parentElement;
-      if (!(target instanceof Element)) return;
-
-      const card = target.closest('.license-plan-card[data-plan]');
-      if (card) {
-        const p = card.getAttribute('data-plan');
-        if (p === 'monthly' || p === 'yearly') {
-          adminPlan = p;
-          syncAdminPlanLabel();
-        }
-      }
-
-      const modal = document.getElementById('licenseModal');
-      if (modal && isModalVisible(modal) && modal.contains(target)) {
-        const isTriggerArea =
-          Boolean(target.closest('#deviceIdDisplay')) ||
-          !target.closest('#adminLicenseGeneratorBox, #btnCloseLicenseModal, #activateLicenseForm, #btnOrderLicenseWa');
-
-        if (isTriggerArea && !target.closest('#adminLicenseGeneratorBox')) {
-          tapCount += 1;
-          clearTimeout(tapTimer);
-          tapTimer = setTimeout(() => {
-            tapCount = 0;
-            document.getElementById('adminTapHintBadge')?.classList.add('hidden');
-          }, 3500);
-
-          if (tapCount >= 5) {
-            tapCount = 0;
-            showGeneratorBox(modal.querySelector('#deviceIdDisplay'));
-          } else if (tapCount >= 2) {
-            showGeneratorHint(modal, tapCount);
-          }
-        }
-      }
-
-      if (target.closest('#btnHideAdminGenerator')) {
-        const box = document.getElementById('adminLicenseGeneratorBox');
-        if (box) {
-          box.classList.add('hidden');
-          box.style.removeProperty('display');
-        }
-        return;
-      }
-
-      if (target.closest('#btnGenerateAdminCode')) {
-        const input = document.getElementById('adminTargetDeviceInput');
-        const row = document.getElementById('adminGeneratedCodeRow');
-        const out = document.getElementById('adminGeneratedCodeOutput');
-        const devId = (input?.value || '').trim().toUpperCase();
-        if (!devId) {
-          input?.focus();
-          return;
-        }
-        const code = buildActivationCode(devId, adminPlan, getLocalYmd());
-        if (out && row) {
-          out.value = code;
-          row.classList.remove('hidden');
-          row.classList.add('flex');
-        }
-        return;
-      }
-
-      if (target.closest('#btnCopyAdminCode')) {
-        const out = document.getElementById('adminGeneratedCodeOutput');
-        const btn = target.closest('#btnCopyAdminCode');
-        if (!out?.value) return;
-        navigator.clipboard?.writeText(out.value).catch(() => {});
-        if (btn) {
-          const prev = btn.textContent;
-          btn.textContent = 'Tersalin';
-          setTimeout(() => { btn.textContent = prev; }, 1200);
-        }
-      }
-    }, true);
-
-    window.addEventListener('DOMContentLoaded', syncAdminPlanLabel);
-  })();
-</script>
-<script>
 (() => {
-  const PLAN_META = {
-    monthly: { label: 'Bulanan (30 Hari)', code: 'M' },
-    yearly: { label: 'Tahunan (365 Hari)', code: 'Y' }
-  };
-  const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let planKey = 'yearly';
-  let clicks = 0;
-  let timer = null;
-
-  const ymdLocal = () => {
-    const d = new Date();
-    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  const CFG_KEY = 'device_id_generator_cfg_v1';
+  const DEFAULT_CFG = {
+    prefix: 'EPL',
+    requiredClicks: 5,     // bisa diubah (mis. 5, 7, 10)
+    windowMs: 2500,        // jeda maksimal antar klik (ms)
+    groupLength: 4,
+    groups: 2
   };
 
-  const checksum = (seed) => {
-    let sum = 0;
-    for (let i = 0; i < seed.length; i++) sum = (sum * 31 + seed.charCodeAt(i) * (i + 3)) % 9973;
-    return ALPHABET[sum % ALPHABET.length];
-  };
+  let tapTimes = [];
 
-  const makeCode = (devId, pKey, ymd) => {
-    if (typeof window.generateLicenseCode === 'function') {
-      const res = String(window.generateLicenseCode(devId, pKey, ymd) || '').trim().toUpperCase();
-      if (res) return res;
+  function loadCfg() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+      return {
+        ...DEFAULT_CFG,
+        prefix: String(raw.prefix || DEFAULT_CFG.prefix).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'EPL',
+        requiredClicks: Math.max(1, Math.min(30, parseInt(raw.requiredClicks, 10) || DEFAULT_CFG.requiredClicks)),
+        windowMs: Math.max(500, Math.min(15000, parseInt(raw.windowMs, 10) || DEFAULT_CFG.windowMs))
+      };
+    } catch {
+      return { ...DEFAULT_CFG };
     }
-    const meta = PLAN_META[pKey] || PLAN_META.yearly;
-    const cleanDev = String(devId || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
-    const cleanDate = String(ymd || '').replace(/\D/g, '');
-    const base = `${cleanDev}|${meta.code}|${cleanDate}`;
-    let h1 = 2166136261, h2 = 1315423911;
-    for (let i = 0; i < base.length; i++) {
-      const ch = base.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 16777619);
-      h2 = ((h2 << 5) + h2 + ch) >>> 0;
-    }
-    let body = '', mix = (h1 ^ h2) >>> 0;
-    for (let i = 0; i < 5; i++) {
-      body += ALPHABET[mix % ALPHABET.length];
-      mix = (Math.imul(mix, 1664525) + 1013904223 + i * 97) >>> 0;
-    }
-    return `EPL-${meta.code}-${cleanDate}-${body}${checksum(cleanDev + meta.code + cleanDate + body)}`;
-  };
+  }
 
-  const openBox = () => {
-    const modal = document.getElementById('licenseModal');
-    const box = document.getElementById('adminLicenseGeneratorBox');
-    const devDisp = document.getElementById('deviceIdDisplay');
-    const targetInp = document.getElementById('adminTargetDeviceInput');
-    const lbl = document.getElementById('adminSelectedPlanLabel');
+  function saveCfg(nextCfg) {
+    const clean = {
+      prefix: String(nextCfg.prefix || 'EPL').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'EPL',
+      requiredClicks: Math.max(1, Math.min(30, parseInt(nextCfg.requiredClicks, 10) || 5)),
+      windowMs: Math.max(500, Math.min(15000, parseInt(nextCfg.windowMs, 10) || 2500)),
+      groupLength: 4,
+      groups: 2
+    };
+    localStorage.setItem(CFG_KEY, JSON.stringify(clean));
+    return clean;
+  }
 
-    if (modal) {
-      modal.classList.remove('hidden', 'is-hidden', 'd-none');
-      modal.style.setProperty('display', 'flex', 'important');
-      modal.setAttribute('aria-hidden', 'false');
+  function getBrowserDeviceSeed() {
+    const key = 'buyer_device_seed_v1';
+    let seed = localStorage.getItem(key);
+    if (!seed) {
+      seed = [
+        navigator.platform || 'DEV',
+        screen.width + 'x' + screen.height,
+        Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+        crypto.randomUUID ? crypto.randomUUID() : (Date.now() + '-' + Math.random())
+      ].join('|');
+      localStorage.setItem(key, seed);
     }
-    if (box) {
-      box.classList.remove('hidden', 'is-hidden', 'd-none');
-      box.style.setProperty('display', 'block', 'important');
-      if (lbl) lbl.textContent = (PLAN_META[planKey] || PLAN_META.yearly).label;
-      if (targetInp && !targetInp.value.trim() && devDisp) {
-        const txt = devDisp.textContent.trim();
-        if (txt && !txt.includes('XXXX')) targetInp.value = txt;
-      }
-      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  };
+    return seed;
+  }
 
-  document.addEventListener('pointerdown', (e) => {
-    const el = e.target instanceof Element ? e.target : e.target?.parentElement;
+  async function generateDeviceId({ buyerName = '', buyerContact = '', mode = 'device', customCfg = null } = {}) {
+    const cfg = customCfg ? saveCfg(customCfg) : loadCfg();
+    const rawSource = mode === 'device'
+      ? `${getBrowserDeviceSeed()}|${buyerName.trim().toLowerCase()}|${buyerContact.trim()}`
+      : `${buyerName.trim().toLowerCase()}|${buyerContact.trim()}|${Date.now()}`;
+
+    const buf = new TextEncoder().encode(rawSource);
+    const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+    const hex = Array.from(new Uint8Array(hashBuf))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('')
+      .toUpperCase();
+
+    // Konversi hex ke karakter alfanumerik tanpa karakter ambigu (0/O, 1/I)
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let body = '';
+    for (let i = 0; i < cfg.groupLength * cfg.groups; i++) {
+      const val = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+      body += alphabet[val % alphabet.length];
+    }
+
+    const parts = [];
+    for (let i = 0; i < body.length; i += cfg.groupLength) {
+      parts.push(body.slice(i, i + cfg.groupLength));
+    }
+
+    return `${cfg.prefix}-${parts.join('-')}`;
+  }
+
+  function bindSecretTap(selector, onUnlock) {
+    const el = document.querySelector(selector);
     if (!el) return;
 
-    const modal = document.getElementById('licenseModal');
-    const isModalOpen = modal && getComputedStyle(modal).display !== 'none' && !modal.classList.contains('hidden');
-    const isExternalTrigger = !!el.closest('[data-license-trigger], #licenseBadge, #licenseTrialBanner');
-    const isInsideOpenModal = isModalOpen && modal.contains(el) && !el.closest('#adminLicenseGeneratorBox, #btnForceAdminGen, #btnCloseLicenseModal, button, input, select, textarea, a');
+    el.addEventListener('click', () => {
+      const cfg = loadCfg();
+      const now = Date.now();
+      tapTimes = tapTimes.filter(t => now - t <= cfg.windowMs);
+      tapTimes.push(now);
 
-    if (!isExternalTrigger && !isInsideOpenModal) return;
-
-    clicks++;
-    clearTimeout(timer);
-    timer = setTimeout(() => { clicks = 0; }, 3500);
-    if (clicks >= 5) {
-      clicks = 0;
-      openBox();
-    }
-  }, true);
-
-  document.addEventListener('click', (e) => {
-    const el = e.target instanceof Element ? e.target : e.target?.parentElement;
-    if (!el) return;
-
-    const card = el.closest('.license-plan-card[data-plan]');
-    if (card) {
-      const p = card.getAttribute('data-plan');
-      if (PLAN_META[p]) {
-        planKey = p;
-        const lbl = document.getElementById('adminSelectedPlanLabel');
-        if (lbl) lbl.textContent = PLAN_META[p].label;
+      if (tapTimes.length >= cfg.requiredClicks) {
+        tapTimes = [];
+        onUnlock(cfg);
       }
-    }
+    });
+  }
 
-    if (el.closest('#btnGenerateAdminCode')) {
-      e.preventDefault();
-      const inp = document.getElementById('adminTargetDeviceInput');
-      const row = document.getElementById('adminGeneratedCodeRow');
-      const out = document.getElementById('adminGeneratedCodeOutput');
-      const devId = (inp?.value || '').trim().toUpperCase();
-      if (!devId) return inp?.focus();
-      if (out && row) {
-        out.value = makeCode(devId, planKey, ymdLocal());
-        row.classList.remove('hidden');
-        row.classList.add('flex');
-      }
-    }
+  // Ekspos ke window agar mudah dipanggil dari tombol/modal atau DevTools
+  window.DeviceIdGenerator = {
+    loadCfg,
+    saveCfg,
+    generateDeviceId,
+    bindSecretTap
+  };
 
-    if (el.closest('#btnHideAdminGenerator')) {
-      const box = document.getElementById('adminLicenseGeneratorBox');
-      if (box) {
-        box.classList.add('hidden');
-        box.style.removeProperty('display');
-      }
-    }
-  }, true);
+  // Contoh aktivasi: klik 5x (atau sesuai CFG_KEY) pada #secretDeviceTrigger
+  document.addEventListener('DOMContentLoaded', () => {
+    bindSecretTap('#secretDeviceTrigger', async (cfg) => {
+      const sampleId = await generateDeviceId({ mode: 'device', customCfg: cfg });
+      const modal = document.getElementById('deviceIdModal');
+      const output = document.getElementById('generatedDeviceIdOutput');
+      const clicksInput = document.getElementById('cfgRequiredClicks');
+      const prefixInput = document.getElementById('cfgPrefix');
+
+      if (output) output.value = sampleId;
+      if (clicksInput) clicksInput.value = cfg.requiredClicks;
+      if (prefixInput) prefixInput.value = cfg.prefix;
+      if (modal) modal.classList.remove('hidden');
+    });
+  });
 })();
 </script>
 </body>
