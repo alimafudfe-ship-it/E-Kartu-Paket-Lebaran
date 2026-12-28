@@ -2035,32 +2035,115 @@
       </div>
     </section>
 
-<!-- GANTI #deviceIdModal DENGAN INI -->
-  <div id="eplActivationModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white text-slate-800 rounded-2xl w-full max-w-md p-5 space-y-3 shadow-xl">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">Aktivasi E-KARTU PAKET LEBARAN</h3>
-        <button type="button" id="closeEplActivationModal" class="text-slate-400 hover:text-slate-700">✕</button>
+<div class="text-center pt-2 no-print">
+  <button
+    type="button"
+    id="eplActivationTrigger"
+    aria-label="Info versi"
+    class="text-[10px] leading-none text-amber-50/0 hover:text-slate-300/40 select-none cursor-default px-4 py-2"
+  >
+    v1.0
+  </button>
+</div>
+</main>
+
+<!-- Modal Lisensi (Tab Generator Admin terkunci PIN + Tab Aktivasi Pembeli) -->
+<div id="eplActivationModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+  <div class="bg-white text-slate-800 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-xl">
+    <div class="flex items-center justify-between">
+      <h3 class="font-bold text-base">Lisensi E-KARTU PAKET LEBARAN</h3>
+      <button type="button" id="closeEplActivationModal" class="text-slate-400 hover:text-slate-700 text-lg leading-none">✕</button>
+    </div>
+
+    <!-- Pilihan Tab -->
+    <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+      <button type="button" id="tabBtnAdmin" class="py-2 rounded-lg bg-white text-emerald-700 shadow-sm">
+        Generator Admin
+      </button>
+      <button type="button" id="tabBtnBuyer" class="py-2 rounded-lg text-slate-500">
+        Aktivasi HP Ini
+      </button>
+    </div>
+
+    <!-- TAB 1: GENERATOR KHUSUS ADMIN (TERKUNCI PIN) -->
+    <div id="tabPanelAdmin" class="space-y-3 text-sm">
+      <div id="adminPinGate" class="space-y-2">
+        <label class="block">
+          <span class="text-xs text-slate-500">Masukkan PIN Admin</span>
+          <input id="adminPinInput" type="password" inputmode="numeric" placeholder="••••••"
+            class="mt-1 w-full border rounded-lg px-3 py-2 font-mono text-center tracking-widest text-base">
+        </label>
+        <button type="button" id="btnUnlockAdmin"
+          class="w-full bg-slate-800 hover:bg-slate-900 text-white rounded-lg py-2.5 text-sm font-semibold">
+          Buka Generator
+        </button>
+        <p id="adminPinError" class="text-xs text-red-600 hidden"></p>
       </div>
 
-      <div class="space-y-2 text-sm">
+      <div id="adminKeygenBox" class="hidden space-y-3">
         <label class="block">
-          <span class="text-xs text-slate-500">ID Perangkat Anda (kirim ke admin)</span>
-          <div class="flex gap-2 mt-1">
-            <input id="eplDeviceIdField" type="text" readonly
-              class="flex-1 border bg-slate-50 rounded-lg px-3 py-2 font-mono text-xs">
-            <button type="button" id="copyEplDeviceId" class="px-3 bg-slate-100 rounded-lg text-xs font-medium">
+          <span class="text-xs text-slate-500">ID Perangkat HP/PC Pembeli</span>
+          <input id="keygenBuyerDeviceId" type="text" placeholder="Tempel ID, misal: EPL-09C5-D32A"
+            class="mt-1 w-full border rounded-lg px-3 py-2 font-mono uppercase text-sm">
+        </label>
+
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block">
+            <span class="text-xs text-slate-500">Paket</span>
+            <select id="keygenPlan" class="mt-1 w-full border rounded-lg px-2.5 py-2 text-sm bg-white">
+              <option value="LIFE">Lifetime (LIFE)</option>
+              <option value="12M">12 Bulan (12M)</option>
+              <option value="1M">1 Bulan (1M)</option>
+            </select>
+          </label>
+          <label class="block">
+            <span class="text-xs text-slate-500">WA Pembeli (opsional)</span>
+            <input id="keygenBuyerWa" type="tel" placeholder="0812xxxx"
+              class="mt-1 w-full border rounded-lg px-2.5 py-2 text-sm">
+          </label>
+        </div>
+
+        <button type="button" id="btnGenerateActivationKey"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg py-2.5 text-sm font-semibold">
+          Generate Kode Aktivasi
+        </button>
+
+        <div class="space-y-2 pt-1 border-t">
+          <span class="block text-xs text-slate-500">Hasil Kode Aktivasi</span>
+          <div class="flex gap-2">
+            <input id="keygenOutputCode" type="text" readonly placeholder="ACT-LIFE-XXXX-XXXX-XXXX"
+              class="flex-1 border bg-emerald-50 text-emerald-900 rounded-lg px-3 py-2 font-mono text-xs font-bold">
+            <button type="button" id="btnCopyKeygenCode"
+              class="px-3 bg-slate-800 text-white rounded-lg text-xs font-semibold">
               Salin
             </button>
           </div>
-        </label>
-
-        <label class="block">
-          <span class="text-xs text-slate-500">Masukkan Kode Aktivasi</span>
-          <input id="eplActivationCodeInput" type="text" placeholder="ACT-LIFE-XXXX-XXXX-XXXX"
-            class="mt-1 w-full border rounded-lg px-3 py-2 font-mono uppercase text-sm">
-        </label>
+          <a id="btnSendKeygenWa" href="#" target="_blank" rel="noopener"
+            class="block text-center w-full bg-green-600 hover:bg-green-700 text-white rounded-lg py-2 text-xs font-semibold">
+            Kirim Kode via WhatsApp
+          </a>
+        </div>
       </div>
+    </div>
+
+    <!-- TAB 2: AKTIVASI PERANGKAT INI -->
+    <div id="tabPanelBuyer" class="hidden space-y-3 text-sm">
+      <label class="block">
+        <span class="text-xs text-slate-500">ID Perangkat Anda (kirim ke admin)</span>
+        <div class="flex gap-2 mt-1">
+          <input id="eplDeviceIdField" type="text" readonly
+            class="flex-1 border bg-slate-50 rounded-lg px-3 py-2 font-mono text-xs">
+          <button type="button" id="copyEplDeviceId" class="px-3 bg-slate-100 rounded-lg text-xs font-medium">
+            Salin
+          </button>
+        </div>
+      </label>
+
+      <label class="block">
+        <span class="text-xs text-slate-500">Masukkan Kode Aktivasi</span>
+        <input id="eplActivationCodeInput" type="text" placeholder="ACT-LIFE-XXXX-XXXX-XXXX"
+          class="mt-1 w-full border rounded-lg px-3 py-2 font-mono uppercase text-sm">
+      </label>
 
       <div class="flex gap-2 pt-1">
         <button type="button" id="btnVerifyEplLicense"
@@ -2076,15 +2159,6 @@
       <p id="eplActivationStatus" class="text-xs text-slate-500"></p>
     </div>
   </div>
-<div class="text-center pt-2 no-print">
-  <button
-    type="button"
-    id="eplActivationTrigger"
-    aria-label="Info versi"
-    class="text-[10px] leading-none text-amber-50/0 hover:text-slate-300/40 select-none cursor-default px-4 py-2"
-  >
-    v1.0
-  </button>
 </div>
   </main>
   </main>
@@ -7826,7 +7900,8 @@ Mohon info pendaftarannya ya. Terima kasih.`;
   const WINDOW_MS = 2500;
   const DEVICE_KEY = 'epl_device_id_v1';
   const LICENSE_KEY = 'epl_license_v1';
-  const SECRET_SALT = 'GANTI-RAHASIA-KAMU-2026'; // samakan persis dengan admin-keygen.html
+  const SECRET_SALT = 'GANTI-RAHASIA-KAMU-2026'; // ganti kode rahasia kamu sendiri
+  const ADMIN_PIN = '202699';                    // ganti PIN admin kamu sendiri
 
   let taps = [];
 
@@ -7847,31 +7922,112 @@ Mohon info pendaftarannya ya. Terima kasih.`;
   }
 
   async function signCode(deviceId, plan) {
+    const cleanId = deviceId.trim().toUpperCase();
     const key = await crypto.subtle.importKey(
       'raw', new TextEncoder().encode(SECRET_SALT),
       { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
     );
-    const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${deviceId}|${plan}`));
+    const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${cleanId}|${plan}`));
     const hex = Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
     return `ACT-${plan}-${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`;
+  }
+
+  async function copyTextSafe(text, btnEl, defaultLabel) {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    if (btnEl) {
+      btnEl.textContent = 'Tersalin!';
+      setTimeout(() => { btnEl.textContent = defaultLabel; }, 1500);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
     const trigger = document.getElementById('eplActivationTrigger');
     const modal = document.getElementById('eplActivationModal');
     const closeBtn = document.getElementById('closeEplActivationModal');
+
+    // Elemen Tab
+    const tabBtnAdmin = document.getElementById('tabBtnAdmin');
+    const tabBtnBuyer = document.getElementById('tabBtnBuyer');
+    const tabPanelAdmin = document.getElementById('tabPanelAdmin');
+    const tabPanelBuyer = document.getElementById('tabPanelBuyer');
+
+    // Elemen Admin Keygen
+    const pinGate = document.getElementById('adminPinGate');
+    const pinInput = document.getElementById('adminPinInput');
+    const pinErr = document.getElementById('adminPinError');
+    const btnUnlock = document.getElementById('btnUnlockAdmin');
+    const keygenBox = document.getElementById('adminKeygenBox');
+    const buyerDevInput = document.getElementById('keygenBuyerDeviceId');
+    const planSelect = document.getElementById('keygenPlan');
+    const buyerWaInput = document.getElementById('keygenBuyerWa');
+    const btnGenKey = document.getElementById('btnGenerateActivationKey');
+    const keyOut = document.getElementById('keygenOutputCode');
+    const btnCopyKey = document.getElementById('btnCopyKeygenCode');
+    const btnSendWa = document.getElementById('btnSendKeygenWa');
+
+    // Elemen Pembeli
     const devField = document.getElementById('eplDeviceIdField');
-    const copyBtn = document.getElementById('copyEplDeviceId');
+    const copyDevBtn = document.getElementById('copyEplDeviceId');
     const codeInput = document.getElementById('eplActivationCodeInput');
     const verifyBtn = document.getElementById('btnVerifyEplLicense');
     const statusEl = document.getElementById('eplActivationStatus');
-    const waBtn = document.getElementById('btnRequestEplWa');
+    const waReqBtn = document.getElementById('btnRequestEplWa');
 
     const deviceId = await getDeviceId();
     if (devField) devField.value = deviceId;
-    if (waBtn) {
-      waBtn.href = `https://wa.me/?text=${encodeURIComponent(`Halo, mohon kode aktivasi E-KARTU PAKET LEBARAN. ID Perangkat: ${deviceId}`)}`;
+    if (waReqBtn) {
+      waReqBtn.href = `https://wa.me/?text=${encodeURIComponent(`Halo, mohon kode aktivasi E-KARTU PAKET LEBARAN. ID Perangkat: ${deviceId}`)}`;
     }
+
+    function switchTab(mode) {
+      const isAdmin = mode === 'admin';
+      tabPanelAdmin?.classList.toggle('hidden', !isAdmin);
+      tabPanelBuyer?.classList.toggle('hidden', isAdmin);
+      if (tabBtnAdmin && tabBtnBuyer) {
+        tabBtnAdmin.className = isAdmin
+          ? 'py-2 rounded-lg bg-white text-emerald-700 shadow-sm'
+          : 'py-2 rounded-lg text-slate-500';
+        tabBtnBuyer.className = !isAdmin
+          ? 'py-2 rounded-lg bg-white text-emerald-700 shadow-sm'
+          : 'py-2 rounded-lg text-slate-500';
+      }
+    }
+
+    function lockAdminPanel() {
+      if (pinInput) pinInput.value = '';
+      pinErr?.classList.add('hidden');
+      pinGate?.classList.remove('hidden');
+      keygenBox?.classList.add('hidden');
+    }
+
+    function unlockAdminPanel() {
+      if ((pinInput?.value || '').trim() !== ADMIN_PIN) {
+        if (pinErr) {
+          pinErr.textContent = 'PIN salah.';
+          pinErr.classList.remove('hidden');
+        }
+        return;
+      }
+      pinErr?.classList.add('hidden');
+      pinGate?.classList.add('hidden');
+      keygenBox?.classList.remove('hidden');
+      buyerDevInput?.focus();
+    }
+
+    tabBtnAdmin?.addEventListener('click', () => switchTab('admin'));
+    tabBtnBuyer?.addEventListener('click', () => switchTab('buyer'));
+    btnUnlock?.addEventListener('click', unlockAdminPanel);
+    pinInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') unlockAdminPanel(); });
 
     trigger?.addEventListener('click', () => {
       const now = Date.now();
@@ -7879,25 +8035,52 @@ Mohon info pendaftarannya ya. Terima kasih.`;
       taps.push(now);
       if (taps.length >= REQUIRED_CLICKS) {
         taps = [];
-        const saved = JSON.parse(localStorage.getItem(LICENSE_KEY) || 'null');
-        if (statusEl) {
-          statusEl.textContent = saved?.code ? `Status: Aktif (${saved.plan})` : 'Status: Belum aktif';
+        lockAdminPanel();
+        switchTab('admin');
+        try {
+          const saved = JSON.parse(localStorage.getItem(LICENSE_KEY) || 'null');
+          if (statusEl) statusEl.textContent = saved?.code ? `Status: Aktif (${saved.plan})` : 'Status: Belum aktif';
+        } catch {
+          if (statusEl) statusEl.textContent = 'Status: Belum aktif';
         }
         modal?.classList.remove('hidden');
       }
     });
 
-    closeBtn?.addEventListener('click', () => modal?.classList.add('hidden'));
+    closeBtn?.addEventListener('click', () => {
+      lockAdminPanel();
+      modal?.classList.add('hidden');
+    });
 
-    copyBtn?.addEventListener('click', async () => {
-      if (!devField?.value) return;
-      try {
-        await navigator.clipboard?.writeText(devField.value);
-        if (statusEl) statusEl.textContent = 'ID perangkat disalin.';
-      } catch {
-        if (statusEl) statusEl.textContent = 'Gagal menyalin otomatis, blok manual ID.';
+    // Generate Kode Aktivasi di HP Admin
+    btnGenKey?.addEventListener('click', async () => {
+      const targetId = (buyerDevInput?.value || '').trim().toUpperCase();
+      if (!targetId) {
+        alert('Tempel ID Perangkat pembeli dulu (contoh: EPL-09C5-D32A).');
+        return;
+      }
+      const plan = planSelect?.value || 'LIFE';
+      const code = await signCode(targetId, plan);
+      if (keyOut) keyOut.value = code;
+
+      const rawPhone = (buyerWaInput?.value || '').replace(/\D/g, '').replace(/^0/, '62');
+      const msg = encodeURIComponent(`Halo, berikut kode aktivasi E-KARTU PAKET LEBARAN:\nID Perangkat: ${targetId}\nKode Aktivasi: ${code}`);
+      if (btnSendWa) {
+        btnSendWa.href = rawPhone ? `https://wa.me/${rawPhone}?text=${msg}` : `https://wa.me/?text=${msg}`;
       }
     });
+
+    btnCopyKey?.addEventListener('click', () => copyTextSafe(keyOut?.value, btnCopyKey, 'Salin'));
+
+    btnSendWa?.addEventListener('click', (e) => {
+      if (!keyOut?.value) {
+        e.preventDefault();
+        alert('Klik Generate Kode Aktivasi dulu sebelum kirim WA.');
+      }
+    });
+
+    // Verifikasi di Tab Pembeli
+    copyDevBtn?.addEventListener('click', () => copyTextSafe(devField?.value, copyDevBtn, 'Salin'));
 
     verifyBtn?.addEventListener('click', async () => {
       const inputCode = (codeInput?.value || '').trim().toUpperCase();
