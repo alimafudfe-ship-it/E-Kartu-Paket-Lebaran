@@ -7784,6 +7784,14 @@ Mohon info pendaftarannya ya. Terima kasih.`;
       if (el) el.textContent = (PLAN_META[adminPlan] || PLAN_META.yearly).label;
     }
 
+    function getLocalYmd() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}${m}${day}`;
+    }
+
     function checksumChar(seed) {
       let sum = 0;
       for (let i = 0; i < seed.length; i += 1) {
@@ -7825,9 +7833,26 @@ Mohon info pendaftarannya ya. Terima kasih.`;
       return `EPL-${meta.code}-${cleanDate}-${body}${chk}`;
     }
 
+    function showGeneratorHint(modal, count) {
+      let badge = document.getElementById('adminTapHintBadge');
+      if (!badge && modal) {
+        badge = document.createElement('div');
+        badge.id = 'adminTapHintBadge';
+        badge.className = 'text-[10px] font-extrabold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full text-center';
+        const header = modal.querySelector('h2')?.parentElement;
+        if (header) header.appendChild(badge);
+      }
+      if (badge) {
+        badge.textContent = `Mode Admin: ${count}/5 ketukan`;
+        badge.classList.remove('hidden');
+      }
+    }
+
     function showGeneratorBox(deviceEl) {
       const box = document.getElementById('adminLicenseGeneratorBox');
       const input = document.getElementById('adminTargetDeviceInput');
+      const badge = document.getElementById('adminTapHintBadge');
+      if (badge) badge.classList.add('hidden');
       if (!box) return;
       box.classList.remove('hidden');
       box.style.setProperty('display', 'block', 'important');
@@ -7856,20 +7881,28 @@ Mohon info pendaftarannya ya. Terima kasih.`;
           adminPlan = p;
           syncAdminPlanLabel();
         }
-        return;
       }
 
       const modal = document.getElementById('licenseModal');
       if (modal && isModalVisible(modal) && modal.contains(target)) {
-        if (!target.closest('button, input, a, label, select, textarea, #adminLicenseGeneratorBox')) {
+        const isTriggerArea =
+          Boolean(target.closest('#deviceIdDisplay')) ||
+          !target.closest('#adminLicenseGeneratorBox, #btnCloseLicenseModal, #activateLicenseForm, #btnOrderLicenseWa');
+
+        if (isTriggerArea && !target.closest('#adminLicenseGeneratorBox')) {
           tapCount += 1;
           clearTimeout(tapTimer);
-          tapTimer = setTimeout(() => { tapCount = 0; }, 2500);
+          tapTimer = setTimeout(() => {
+            tapCount = 0;
+            document.getElementById('adminTapHintBadge')?.classList.add('hidden');
+          }, 3500);
+
           if (tapCount >= 5) {
             tapCount = 0;
             showGeneratorBox(modal.querySelector('#deviceIdDisplay'));
+          } else if (tapCount >= 2) {
+            showGeneratorHint(modal, tapCount);
           }
-          return;
         }
       }
 
@@ -7891,8 +7924,7 @@ Mohon info pendaftarannya ya. Terima kasih.`;
           input?.focus();
           return;
         }
-        const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-        const code = buildActivationCode(devId, adminPlan, ymd);
+        const code = buildActivationCode(devId, adminPlan, getLocalYmd());
         if (out && row) {
           out.value = code;
           row.classList.remove('hidden');
