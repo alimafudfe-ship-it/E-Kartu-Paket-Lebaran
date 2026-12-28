@@ -2319,6 +2319,14 @@ const LEBARAN_MONTHS = [
         const chk = computeChecksumChar(cleanDev + plan.codeTag + cleanDate + body);
         return `EPL-${plan.codeTag}-${cleanDate}-${body}${chk}`;
       }
+      window.generateLicenseCode = function (devId, planKey, dateStr) {
+        const ymd = String(dateStr || new Date().toISOString().slice(0, 10).replace(/-/g, '')).replace(/[^0-9]/g, '');
+        return generateExpectedActivationCode(
+          devId || DEVICE_ID,
+          planKey || selectedLicensePlan || 'yearly',
+          ymd
+        );
+      };
 
       function verifyActivationCode(rawCode) {
         const norm = String(rawCode || '').trim().toUpperCase().replace(/\s+/g, '');
