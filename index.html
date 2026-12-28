@@ -24,74 +24,89 @@
       border-top: 2px solid #475569;
       font-weight: 800;
     }
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
 @media print {
-      header,
-      #tab-anggota,
-      #tab-ketua,
-      #tab-paket,
-      #mobileBottomNav,
-      .no-print {
-        display: none !important;
-      }
-      body {
-        background: #FFFFFF !important;
-        color: #0F172A !important;
-      }
-      main {
-        max-width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      #tab-rekap {
-        display: block !important;
-      }
-      #tab-rekap * {
-        overflow: visible !important;
-      }
-      #tab-rekap table {
-        width: 100%;
-        border-collapse: collapse;
-        break-inside: auto;
-        page-break-inside: auto;
-      }
-      #tab-rekap thead {
-        display: table-header-group;
-      }
-      #tab-rekap tr,
-      #tab-rekap .report-total-row {
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
-      .rekap-summary-card {
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
-    }
-      .shadow-sm,
-      .shadow-md,
-      .shadow-lg {
-        box-shadow: none !important;
-      }
-      #recapSection,
-      #recapSection > div,
-      #recapSection .grid > div {
-        background: #FFFFFF !important;
-        border: 1.5px solid #334155 !important;
-        border-radius: 10px !important;
-        box-shadow: none !important;
-      }
-      .report-grid-table {
-        border: 1.5px solid #1E293B !important;
-      }
-      .report-grid-table th,
-      .report-grid-table td {
-        border: 1px solid #334155 !important;
-        color: #0F172A !important;
-      }
-      .report-total-row td {
-        background-color: #E2E8F0 !important;
-        border-top: 2px solid #0F172A !important;
-      }
+  header,
+  #tab-anggota,
+  #tab-ketua,
+  #tab-paket,
+  #mobileBottomNav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  #tab-rekap {
+    display: block !important;
+  }
+  #tab-rekap,
+  #tab-rekap * {
+    overflow: visible !important;
+  }
+  #tab-rekap table {
+    width: 100%;
+    border-collapse: collapse;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+  #tab-rekap thead {
+    display: table-header-group;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  #tab-rekap tbody {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+  #tab-rekap tr,
+  #tab-rekap .report-total-row,
+  .rekap-summary-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  #tab-rekap th,
+  #tab-rekap td {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    font-size: 11px !important;
+  }
+  .shadow-sm,
+  .shadow-md,
+  .shadow-lg {
+    box-shadow: none !important;
+  }
+  #recapSection,
+  #recapSection > div,
+  #recapSection .grid > div {
+    background: #FFFFFF !important;
+    border: 1.5px solid #334155 !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+  }
+  .report-grid-table {
+    border: 1.5px solid #1E293B !important;
+  }
+  .report-grid-table th,
+  .report-grid-table td {
+    border: 1px solid #334155 !important;
+    color: #0F172A !important;
+  }
+  .report-total-row td {
+    background-color: #E2E8F0 !important;
+    border-top: 2px solid #0F172A !important;
+  }
+}
     
 
     /* Mobile-First Emak-Emak Friendly Touch Targets & Layout */
