@@ -4429,9 +4429,10 @@ function getNextMemberNumber(members = []) {
           return;
         }
 
-        document.getElementById('formTitle').textContent = `Edit Anggota: ${member.name}`;
-        document.getElementById('activeMemberBadge').classList.remove('hidden');
-        document.getElementById('btnDeleteMember').classList.remove('hidden');
+const formTitleEl = document.getElementById('formTitle');
+        if (formTitleEl) formTitleEl.textContent = `Edit Anggota: ${member.name}`;
+        document.getElementById('activeMemberBadge')?.classList.remove('hidden');
+        document.getElementById('btnDeleteMember')?.classList.remove('hidden');
 
         ensureMemberNumbers();
         isAkadUnlockedForEdit = false;
