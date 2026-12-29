@@ -8088,23 +8088,25 @@ window.formatDateDMY = formatDateDMY;
     btnUnlock?.addEventListener('click', unlockAdminPanel);
     pinInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') unlockAdminPanel(); });
 
-    trigger?.addEventListener('click', () => {
-      const now = Date.now();
-      taps = taps.filter(t => now - t <= WINDOW_MS);
-      taps.push(now);
-      if (taps.length >= REQUIRED_CLICKS) {
-        taps = [];
-        lockAdminPanel();
-        switchTab('admin');
-        try {
-          const saved = JSON.parse(localStorage.getItem(LICENSE_KEY) || 'null');
-          if (statusEl) statusEl.textContent = saved?.code ? `Status: Aktif (${saved.plan})` : 'Status: Belum aktif';
-        } catch {
-          if (statusEl) statusEl.textContent = 'Status: Belum aktif';
+const REQUIRED_CLICKS = 9; // ubah angkanya sesuai kebutuhan
+
+      trigger?.addEventListener('click', () => {
+        const now = Date.now();
+        taps = taps.filter(t => now - t <= WINDOW_MS);
+        taps.push(now);
+        if (taps.length >= REQUIRED_CLICKS) {
+          taps = [];
+          lockAdminPanel();
+          switchTab('admin');
+          try {
+            const saved = JSON.parse(localStorage.getItem(LICENSE_KEY) || 'null');
+            if (statusEl) statusEl.textContent = saved?.code ? `Status: Aktif (${saved.plan})` : 'Status: Belum aktif';
+          } catch {
+            if (statusEl) statusEl.textContent = 'Status: Belum aktif';
+          }
+          modal?.classList.remove('hidden');
         }
-        modal?.classList.remove('hidden');
-      }
-    });
+      });
 
     closeBtn?.addEventListener('click', () => {
       lockAdminPanel();
