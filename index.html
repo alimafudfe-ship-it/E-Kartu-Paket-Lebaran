@@ -3779,31 +3779,36 @@ function normalizeLeaderWa(val) {
         return Array.from(map.values()).sort((a, b) => b.memberCount - a.memberCount || a.displayName.localeCompare(b.displayName, 'id'));
       }
 
-      function renderThemeSelector() {
+function renderThemeSelector() {
         const grid = document.getElementById('themeSelectorGrid');
         const activeTheme = getActiveTheme();
         const activeThemeNameEl = document.getElementById('activeThemeName');
         if (activeThemeNameEl) activeThemeNameEl.textContent = activeTheme.name;
         if (!grid) return;
 
+        grid.className = 'flex flex-wrap items-center gap-1.5';
+
         grid.innerHTML = Object.entries(CARD_THEMES)
           .map(([key, theme]) => {
             const active = key === state.themeKey;
+            const safeName = escapeHtml(theme.name);
             return `
               <button
                 type="button"
                 data-theme-key="${key}"
-                class="theme-btn p-2 rounded-xl border text-left transition flex flex-col gap-1.5 ${
+                title="${safeName}"
+                aria-label="${safeName}"
+                class="theme-btn inline-flex items-center gap-1.5 px-2 py-1 rounded-full border text-[11px] font-bold transition ${
                   active
-                    ? 'border-emerald-700 ring-2 ring-emerald-500/40 bg-emerald-50/50'
-                    : 'border-slate-200 hover:border-slate-300 bg-white'
+                    ? 'border-emerald-800 ring-2 ring-emerald-500/40 bg-emerald-50 text-emerald-950'
+                    : 'border-slate-200 hover:border-slate-300 bg-white text-slate-700'
                 }"
               >
                 <span
-                  class="block h-5 w-full rounded-lg border border-black/10"
-                  style="background: linear-gradient(135deg, ${theme.bgGradient[0]}, ${theme.bgGradient[1]});"
+                  class="w-3.5 h-3.5 rounded-full shrink-0 border border-black/15"
+                  style="background: linear-gradient(135deg, ${theme.bgGradient[0]}, ${theme.accentPrimary});"
                 ></span>
-                <span class="block text-[10px] font-extrabold text-slate-800 truncate">${escapeHtml(theme.name)}</span>
+                <span class="hidden sm:inline">${safeName}</span>
               </button>
             `;
           })
@@ -3820,7 +3825,6 @@ function normalizeLeaderWa(val) {
           });
         });
       }
-
       function renderSummary() {
         let collected = 0;
         let target = 0;
